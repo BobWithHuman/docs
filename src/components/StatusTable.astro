@@ -1,0 +1,28 @@
+---
+// Implementation status table generated from src/data/status.json (same source as the heading labels).
+import status from '../data/status.json';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const tone = { 구현됨: 'done', 예정: 'planned', 미정: 'open' };
+const rows = Object.entries(status).filter(([key]) => !key.startsWith('$'));
+const modules = [...new Set(rows.map(([, item]) => item.module))];
+---
+
+<table class="status-table">
+  <thead>
+    <tr><th>모듈</th><th>항목</th><th>상태</th></tr>
+  </thead>
+  <tbody>
+    {modules.map((module) =>
+      rows
+        .filter(([, item]) => item.module === module)
+        .map(([, item], i, list) => (
+          <tr>
+            {i === 0 && <td rowspan={list.length}><strong>{module}</strong></td>}
+            <td>{item.page ? <a href={base + item.page}>{item.title}</a> : item.title}</td>
+            <td><span class={`status-pill status-${tone[item.status] ?? 'unknown'}`}>{item.status}</span></td>
+          </tr>
+        ))
+    )}
+  </tbody>
+</table>

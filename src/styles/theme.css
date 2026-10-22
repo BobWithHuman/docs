@@ -5,6 +5,9 @@
   --sl-color-accent-high: #d6e8ff;
   /* Pretendard for Hangul; its Latin glyphs are Inter-based so mixed text stays even */
   --sl-font: 'Pretendard Variable', Pretendard, 'Inter', system-ui, sans-serif;
+  /* Status colors: 예정 = orange, 미정 = pink */
+  --wh-status-planned: #fb923c;
+  --wh-status-open: #f472b6;
 }
 :root[data-theme='light'] {
   --sl-color-accent-low: #eaf3ff;
@@ -14,6 +17,8 @@
   --sl-color-bg-sidebar: #faf9f7;
   --sl-color-hairline-light: #e8e4df;
   --sl-color-hairline: #ebe7e2;
+  --wh-status-planned: #ea580c;
+  --wh-status-open: #db2777;
 }
 h1 {
   font-weight: 800 !important;
@@ -171,4 +176,139 @@ site-search dialog {
 }
 .sl-markdown-content tr:last-child td:not(:where(.not-content *)) {
   border-bottom: none;
+}
+/* Status labels next to headings: <span data-status="key"></span>.
+   Only '미정' items get a label (see StatusStyles.astro, src/data/status.json).
+   Unknown keys fall back to a red "?" so typos are visible. */
+[data-status]::after {
+  content: '?';
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0.0625rem 0.4375rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--sl-color-red);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+/* Status column in the Current Status table */
+.status-pill {
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+}
+.status-done { color: var(--sl-color-green); }
+.status-planned { color: var(--wh-status-planned); }
+.status-open { color: var(--wh-status-open); }
+.status-unknown { color: var(--sl-color-red); }
+/* Pages on hold (frontmatter `hold: true`): red title and red sidebar link */
+.sidebar-content a.sidebar-hold,
+.sidebar-content a.sidebar-hold[aria-current='page'] {
+  color: var(--sl-color-red);
+}
+.page-hold h1 {
+  color: var(--sl-color-red);
+}
+/* Inline SVG diagrams in docs pages (<figure class="flow-figure not-content">) */
+.flow-figure {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 0.75rem;
+  overflow-x: auto;
+}
+.flow-figure svg {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  height: auto;
+  font-family: var(--sl-font);
+}
+/* Sections on hold: add <span data-hold></span> to the heading text for a red heading */
+.sl-markdown-content :is(h2, h3, h4):has([data-hold]) {
+  color: var(--sl-color-red);
+}
+/* Engine Overview: shortcut cards */
+.nav-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.nav-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  background: var(--sl-color-bg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 6px rgb(0 0 0 / 0.04);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.nav-card:hover {
+  border-color: var(--sl-color-accent);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.1);
+  transform: translateY(-1px);
+}
+.nav-q {
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-sm);
+  line-height: 1.55;
+}
+.nav-q code {
+  font-size: 0.85em;
+  padding: 0.05em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--sl-color-gray-6);
+}
+.nav-go {
+  color: var(--sl-color-text-accent);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+}
+.nav-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  font-size: var(--sl-text-xs);
+}
+.nav-meta a { color: var(--sl-color-text-accent); font-weight: 600; text-decoration: none; }
+.nav-badge {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 999px;
+  color: var(--sl-color-gray-2);
+  font-family: var(--sl-font-mono);
+}
+.flow-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.flow-chips span {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 999px;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+}
+.flow-chips i { color: var(--sl-color-gray-3); font-style: normal; }
+/* Highlight for key phrases in prose: <mark>…</mark> */
+.sl-markdown-content mark {
+  padding: 0.05em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-weight: 600;
 }

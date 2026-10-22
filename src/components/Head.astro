@@ -2,6 +2,7 @@
 import Default from '@astrojs/starlight/components/Head.astro';
 import { getImage } from 'astro:assets';
 import logo from '../assets/logo.png';
+import StatusStyles from './StatusStyles.astro';
 
 const favicon = await getImage({ src: logo, width: 64, height: 64, format: 'png' });
 // Replace Starlight's default favicon.svg link with the logo
@@ -11,4 +12,5 @@ route.head = route.head.filter((t) => !(t.tag === 'link' && t.attrs?.rel === 'sh
 
 <Default />
 <link rel="icon" type="image/png" href={favicon.src} />
+<StatusStyles />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />

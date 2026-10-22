@@ -1,0 +1,19 @@
+---
+// Draws the small status label next to headings marked with <span data-status="key"></span>.
+// Labels come from src/data/status.json. Only items whose status is '미정' get a label;
+// '구현됨' and '예정' draw nothing, so changing the status in one file updates every page.
+// The label is drawn with CSS ::after, so it is not part of the heading text, anchor id or search index.
+import status from '../data/status.json';
+
+const LABELED = ['미정'];
+const rules = Object.entries(status)
+  .filter(([key]) => !key.startsWith('$'))
+  .map(([key, item]) => {
+    // `html` prefix outranks the base [data-status]::after rule in theme.css regardless of load order
+    const sel = `html [data-status="${key}"]::after`;
+    return LABELED.includes(item.status) ? `${sel}{content:"${item.status}";color:var(--wh-status-open)}` : `${sel}{content:none}`;
+  })
+  .join('');
+---
+
+<style is:global set:html={rules}></style>

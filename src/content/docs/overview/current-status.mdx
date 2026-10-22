@@ -1,0 +1,40 @@
+---
+title: Current Status
+description: 이 문서가 기준으로 삼는 엔진 버전과 모듈별 구현 상태입니다.
+---
+
+import StatusTable from '../../../components/StatusTable.astro';
+
+## 기준 버전
+
+| 항목 | 값 |
+|---|---|
+| I/O, Collector 기준 커밋 | `665abbf` ([withhuman-core](https://github.com/BobWithHuman/withhuman-core/commit/665abbf), 2026-10-21). 서버를 나눈 새 엔진 저장소 |
+| 그 밖의 모듈 기준 커밋 | `16dca83` (2026-10-18). 서버를 나누기 전 엔진 |
+| 배포 묶음 | 0.1.0 |
+| 배포 묶음 기준 커밋 | `TODO` |
+
+각 페이지 맨 위의 `기준 커밋` 표시가 그 페이지가 따르는 코드입니다. Generator, Decision Module, Jev, Storage는 해당 장을 다시 쓸 때 `withhuman-core` 기준으로 바꿉니다. `665abbf`에서 동작하는 서비스는 Collector이고, Generator와 Decision Module은 계약만 정의되어 있습니다.
+
+## 구성별 차이
+
+엔진은 실행 구성에 따라 이벤트 경로와 기본 모드가 다릅니다.
+
+| 구성 | 이벤트 경로 | 기본 모드 | MCP 도구 집행 |
+|---|---|---|---|
+| 엔진 저장소, 벤치 | Hook → AI Gateway(`:3000`) → 엔진(`:8080`) | `record` | AI Gateway extAuthz |
+| 배포 묶음 0.1.0 | Hook → 엔진(`:8080`) 직접 | `shadow` | 없음 (게이트웨이를 거치지 않음) |
+
+모드별 동작은 [Modes](/docs/engine/io/modes/)를 보세요.
+
+## 구현 상태
+
+| 상태 | 뜻 |
+|---|---|
+| 구현됨 | 기준 커밋에 코드가 있습니다. |
+| 예정 | 방식은 정했고 구현할 예정입니다. 데이터 칸만 있는 경우도 여기에 들어갑니다. |
+| 미정 | 방식을 아직 정하지 않았습니다. |
+
+<StatusTable />
+
+이 표와 각 페이지 제목 옆의 상태 라벨은 같은 파일(`src/data/status.json`)에서 만들어집니다. 상태를 바꾸는 방법은 [How to Read](/docs/overview/how-to-read/#상태-라벨)를 보세요.

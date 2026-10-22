@@ -14,6 +14,8 @@ const findTrail = (entries) => {
   }
 };
 const trail = findTrail(sidebar) ?? [];
+// Pages on hold (frontmatter `hold: true`) show a red title
+const hold = entry.data.hold === true;
 ---
 
 <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -22,7 +24,7 @@ const trail = findTrail(sidebar) ?? [];
   <Icon name="right-caret" />
   <span aria-current="page">{entry.data.title}</span>
 </nav>
-<Default />
+<div class:list={{ 'page-hold': hold }}><Default /></div>
 {entry.data.description && <p class="lead">{entry.data.description}</p>}
 
 <style>
@@ -43,7 +45,7 @@ const trail = findTrail(sidebar) ?? [];
   .lead {
     margin-top: 0.5rem;
     max-width: 40rem;
-    font-size: var(--sl-text-xl);
+    font-size: var(--sl-text-lg);
     color: var(--sl-color-gray-2);
   }
 </style>

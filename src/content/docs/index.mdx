@@ -1,38 +1,28 @@
 ---
-title: Overview
-description: Welcome to WithHuman Docs. This is your starting point for understanding what WithHuman is, why it matters, and how to get started.
+title: WithHuman Docs
+description: 사용자 의도와 다르게 행동하는 AI 에이전트를 관찰하는 정책 엔진에 대해서 설명합니다.
 ---
-
-WithHuman is a runtime-agnostic causal security engine for AI agents. It analyzes why an agent takes an action, understands the context and intent, and makes a security decision in real time. WithHuman can be integrated with popular agent runtimes such as OpenClaw, Hermes, Muse, Claude Code, and AgentGateway, and is designed to be runtime-agnostic.
 
 import FeatureCard from '../../components/FeatureCard.astro';
 
-엔진 명세 v0은 아래 아홉 개 섹션으로 구성됩니다.
+WithHuman은 사용자 의도와 다르게 행동하는 AI 에이전트를 잡는 정책 엔진입니다. 외부 콘텐츠(웹, 도구 출력, 파일)에 심긴 지시를 따르는 경우와 에이전트가 자율적으로 의도에서 벗어나는 경우를 함께 다룹니다. 도구 호출마다 행동의 원인을 규명하고, 의도에서 벗어났다고 생각하는 경우엔 차단 신호를 보냅니다.
 
-<FeatureCard href="/spec/overview/" icon="book" eyebrow="Section 0" title="Overview">
-  엔진이 무엇을 막는지, 어떤 모듈로 구성되는지, 이벤트가 어떤 순서로 들어오는지 설명합니다.
+기존 인과관계 추적 연구의 단점을 보완하고, 보안 비전문가도 에이전트의 행동과 그 원인을 확인할 수 있게 하는 것이 목표입니다.
+
+엔진은 에이전트나 게이트웨이를 고치지 않고 바깥에 붙는 애드온입니다. 에이전트의 Hook(Agent Hook)과 게이트웨이의 인가 단계(Gateway Authorization), 두 지점으로 연동합니다.
+
+<FeatureCard href="/overview/motivation/" icon="book" eyebrow="Section 0" title="Overview">
+  엔진이 해결하려는 문제, 목표와 비목표, 현재 구현 상태, 문서 읽는 법입니다.
 </FeatureCard>
-<FeatureCard href="/spec/common-model/glossary/" icon="database" eyebrow="Section 1" title="Common Model">
-  용어, 식별자와 순서, 노드와 간선, 값, Provenance Record처럼 모든 모듈이 함께 쓰는 모델입니다.
+<FeatureCard href="/getting-started/architecture/" icon="layers" eyebrow="Section 1" title="Getting Started">
+  전체 구성, 용어, 개발 환경, 이벤트 하나가 판정까지 가는 과정, 팀 공통 원칙입니다.
 </FeatureCard>
-<FeatureCard href="/spec/engine-daemon/" icon="server" eyebrow="Section 2" title="Engine Daemon">
-  훅과 agentgateway의 요청을 받는 엔진의 입구입니다.
+<FeatureCard href="/engine/overview/" icon="nodes" eyebrow="Section 2" title="Engine">
+  입출력(I/O), Collector, Generator, Decision Module, Jev, Storage의 동작 방식입니다.
 </FeatureCard>
-<FeatureCard href="/spec/shared/collector/" icon="layers" eyebrow="Section 3" title="Shared">
-  여러 모듈이 함께 쓰는 Collector, Jev Client, Provenance Log입니다.
+<FeatureCard href="/appendix/configuration/" icon="server" eyebrow="Section 3" title="Appendix">
+  설정 변수, 연동 방법, 평가 결과, 모듈별 논의사항입니다.
 </FeatureCard>
-<FeatureCard href="/spec/segment-analyzer/" icon="filter" eyebrow="Section 4" title="Segment Analyzer">
-  에이전트가 읽은 문단마다 시키는 문장인지, 주제인지, 숨긴 글인지 표시합니다.
-</FeatureCard>
-<FeatureCard href="/spec/causal-layer/call-parser/" icon="nodes" eyebrow="Section 5" title="Causal Structure Layer">
-  호출을 요소로 나누고 값의 출처를 찾은 뒤, 호출에서 거슬러 올라가 시작점을 찾습니다.
-</FeatureCard>
-<FeatureCard href="/spec/decision-module/" icon="check" eyebrow="Section 6" title="Decision Module">
-  Provenance Record를 보고 통과, 차단, 묻기를 결정합니다.
-</FeatureCard>
-<FeatureCard href="/spec/pep/" icon="shield" eyebrow="Section 7" title="PEP">
-  판정을 PreToolUse 훅과 agentgateway의 ext_authz에서 집행합니다.
-</FeatureCard>
-<FeatureCard href="/spec/open-questions/" icon="help" eyebrow="Section 8" title="Open Questions">
-  아직 정하지 않았거나 확인하지 못한 내용을 모았습니다.
+<FeatureCard href="/references/external-specs/" icon="help" eyebrow="Section 4" title="References">
+  외부 명세, 참고 연구, 내부 원본 문서, 변경 이력입니다.
 </FeatureCard>
