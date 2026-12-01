@@ -18,6 +18,7 @@ export default defineConfig({
       sidebar: [
         pages('Overview', 'overview', ['motivation', 'goals', 'current-status', 'how-to-read']),
         pages('Getting Started', 'getting-started', ['architecture', 'walkthrough', 'quickstart', 'supported-agents']),
+        pages('Security Operations', 'operations', ['inventory-and-keys', 'triage-and-evidence', 'edr-wazuh', 'viewer-and-maintenance']),
         {
           label: 'Engine',
           items: [
