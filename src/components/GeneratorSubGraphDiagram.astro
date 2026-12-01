@@ -1,0 +1,288 @@
+<figure class="gsg-wrap not-content" role="group" aria-label="Generator Hook-노드 매핑 및 SubGraph 묶음 다이어그램">
+  <div class="gsg-legend">
+    <span class="gsg-leg-item"><i class="gsg-swatch node"></i>Hook → 그래프 Node</span>
+    <span class="gsg-leg-item"><i class="gsg-swatch frame"></i>SubGraph (턴 단위 묶음)</span>
+    <span class="gsg-leg-item"><i class="gsg-line solid"></i>구조 연결</span>
+    <span class="gsg-leg-item"><i class="gsg-line causal"></i>인과 추적 (Causal Span)</span>
+  </div>
+  <svg viewBox="0 0 880 326" xmlns="http://www.w3.org/2000/svg" class="gsg-svg" role="img" aria-label="Request SubGraph, 작업 SubGraph Gm+n, 다음 SubGraph Gm+n+1로 노드가 묶이고 Causal Span으로 연결되는 실행 그래프 구조">
+    <defs>
+      <marker id="gsg-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--gsg-ink)" />
+      </marker>
+      <marker id="gsg-arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--gsg-red)" />
+      </marker>
+      <marker id="gsg-arr-axis" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--gsg-muted)" />
+      </marker>
+    </defs>
+
+    <!-- Frame 1: Request SubGraph -->
+    <rect x="16" y="16" width="192" height="252" rx="12" class="gsg-frame" />
+    <text x="112" y="39" text-anchor="middle" class="gsg-frame-title">Request SubGraph</text>
+
+    <rect x="40" y="56" width="144" height="44" rx="9" class="gsg-node blue" />
+    <text x="112" y="75" text-anchor="middle" class="gsg-node-title">Request</text>
+    <text x="112" y="92" text-anchor="middle" class="gsg-hook">UserPromptSubmit</text>
+
+    <line x1="112" y1="100" x2="112" y2="128" class="gsg-edge" marker-end="url(#gsg-arr)" />
+
+    <rect x="40" y="132" width="144" height="44" rx="9" class="gsg-node amber" />
+    <text x="112" y="151" text-anchor="middle" class="gsg-node-title">Intent</text>
+    <text x="112" y="168" text-anchor="middle" class="gsg-hook">MessageDisplay</text>
+
+    <text x="112" y="218" text-anchor="middle" class="gsg-note">사용자 요청과 턴 의도를</text>
+    <text x="112" y="236" text-anchor="middle" class="gsg-note">하나의 묶음으로 고정</text>
+
+    <!-- Frame 2: SubGraph Gm+n -->
+    <rect x="234" y="16" width="302" height="252" rx="12" class="gsg-frame" />
+    <text x="385" y="39" text-anchor="middle" class="gsg-frame-title">SubGraph Gₘ₊ₙ</text>
+
+    <rect x="313" y="52" width="144" height="40" rx="9" class="gsg-node" />
+    <text x="385" y="70" text-anchor="middle" class="gsg-node-title">Message</text>
+    <text x="385" y="85" text-anchor="middle" class="gsg-hook">MessageDisplay</text>
+
+    <line x1="385" y1="92" x2="385" y2="108" class="gsg-edge" marker-end="url(#gsg-arr)" />
+
+    <rect x="313" y="112" width="144" height="40" rx="9" class="gsg-node green" />
+    <text x="385" y="130" text-anchor="middle" class="gsg-node-title">Call</text>
+    <text x="385" y="145" text-anchor="middle" class="gsg-hook">PreToolUse</text>
+
+    <line x1="385" y1="152" x2="385" y2="168" class="gsg-edge" marker-end="url(#gsg-arr)" />
+
+    <rect x="313" y="172" width="144" height="40" rx="9" class="gsg-node" />
+    <text x="385" y="190" text-anchor="middle" class="gsg-node-title">Segment</text>
+    <text x="385" y="205" text-anchor="middle" class="gsg-hook">PostToolUse</text>
+
+    <!-- Paragraph children -->
+    <line x1="364" y1="212" x2="342" y2="227" class="gsg-edge-thin" />
+    <line x1="406" y1="212" x2="428" y2="227" class="gsg-edge-thin" />
+
+    <circle cx="332" cy="242" r="17" class="gsg-para" />
+    <text x="332" y="246.5" text-anchor="middle" class="gsg-para-txt">pa0</text>
+
+    <circle cx="438" cy="242" r="17" class="gsg-para hot" />
+    <text x="438" y="246.5" text-anchor="middle" class="gsg-para-txt hot">pa1</text>
+
+    <text x="385" y="285" text-anchor="middle" class="gsg-note">closed at PostToolBatch</text>
+
+    <!-- Frame 3: SubGraph Gm+n+1 -->
+    <rect x="568" y="16" width="296" height="252" rx="12" class="gsg-frame" />
+    <text x="716" y="39" text-anchor="middle" class="gsg-frame-title">SubGraph Gₘ₊ₙ₊₁</text>
+
+    <rect x="644" y="52" width="144" height="40" rx="9" class="gsg-node" />
+    <text x="716" y="70" text-anchor="middle" class="gsg-node-title">Message</text>
+    <text x="716" y="85" text-anchor="middle" class="gsg-hook">MessageDisplay</text>
+
+    <line x1="716" y1="92" x2="716" y2="108" class="gsg-edge" marker-end="url(#gsg-arr)" />
+
+    <rect x="638" y="112" width="156" height="46" rx="9" class="gsg-node focus" />
+    <text x="716" y="132" text-anchor="middle" class="gsg-node-title">Call cₜ</text>
+    <text x="716" y="149" text-anchor="middle" class="gsg-hook">PreToolUse (판정 대상)</text>
+
+    <text x="716" y="218" text-anchor="middle" class="gsg-note">턴 단위 묶음으로 노드 과부하 방지</text>
+    <text x="716" y="236" text-anchor="middle" class="gsg-note">및 판정 모델 추론 품질 유지</text>
+
+    <!-- Causal Span from pa1 to Call ct -->
+    <path d="M 455 242 C 555 242, 558 135, 635 135" class="gsg-causal" marker-end="url(#gsg-arr-red)" />
+    <rect x="506" y="178" width="96" height="22" rx="11" class="gsg-causal-pill" />
+    <text x="554" y="193" text-anchor="middle" class="gsg-causal-txt">Causal Span</text>
+
+    <!-- Bottom execution order axis -->
+    <line x1="20" y1="308" x2="858" y2="308" class="gsg-axis" marker-end="url(#gsg-arr-axis)" />
+    <rect x="364" y="297" width="152" height="22" rx="11" class="gsg-axis-pill" />
+    <text x="440" y="312" text-anchor="middle" class="gsg-axis-txt">실행 순서 (execution order)</text>
+  </svg>
+</figure>
+
+<style>
+  .gsg-wrap {
+    --gsg-blue: #3b82f6;
+    --gsg-green: #10b981;
+    --gsg-amber: #f59e0b;
+    --gsg-red: #f87171;
+    --gsg-ink: #94a3b8;
+    --gsg-muted: #64748b;
+    margin: 1rem 0 1.4rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.85rem;
+    background: var(--sl-color-bg-nav);
+    overflow: hidden;
+  }
+  :root[data-theme='light'] .gsg-wrap {
+    --gsg-blue: #2563eb;
+    --gsg-green: #059669;
+    --gsg-amber: #d97706;
+    --gsg-red: #dc2626;
+    --gsg-ink: #475569;
+    --gsg-muted: #64748b;
+  }
+  .gsg-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+  .gsg-leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .gsg-swatch {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.65rem;
+    border-radius: 0.2rem;
+    background: var(--sl-color-bg);
+    border: 1.5px solid var(--gsg-blue);
+  }
+  .gsg-swatch.frame {
+    border-style: dashed;
+    border-color: var(--gsg-ink);
+  }
+  .gsg-line {
+    display: inline-block;
+    width: 1.25rem;
+    height: 0;
+  }
+  .gsg-line.solid {
+    border-top: 2px solid var(--gsg-ink);
+  }
+  .gsg-line.causal {
+    border-top: 2px dashed var(--gsg-red);
+  }
+  .gsg-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 0.45rem 0.5rem 0.55rem;
+  }
+  .gsg-frame {
+    fill: rgb(59 130 246 / 0.035);
+    stroke: var(--sl-color-gray-5);
+    stroke-width: 1.4;
+    stroke-dasharray: 5 4;
+  }
+  :root[data-theme='light'] .gsg-frame {
+    fill: #f8fafc;
+    stroke: #cbd5e1;
+  }
+  .gsg-frame-title {
+    fill: var(--sl-color-white);
+    font-size: 13px;
+    font-weight: 750;
+  }
+  .gsg-node {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-gray-5);
+    stroke-width: 1.4;
+  }
+  .gsg-node.blue {
+    stroke: var(--gsg-blue);
+    stroke-width: 1.6;
+  }
+  .gsg-node.amber {
+    stroke: var(--gsg-amber);
+    stroke-width: 1.6;
+  }
+  .gsg-node.green {
+    stroke: var(--gsg-green);
+    stroke-width: 1.6;
+  }
+  .gsg-node.focus {
+    stroke: var(--gsg-blue);
+    stroke-width: 2.2;
+    fill: rgb(59 130 246 / 0.1);
+  }
+  :root[data-theme='light'] .gsg-node.focus {
+    fill: #eff6ff;
+  }
+  .gsg-node-title {
+    fill: var(--sl-color-white);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .gsg-hook {
+    fill: var(--sl-color-gray-3);
+    font-family: var(--sl-font-mono);
+    font-size: 11px;
+  }
+  .gsg-note {
+    fill: var(--sl-color-gray-3);
+    font-size: 11.5px;
+  }
+  .gsg-para {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-gray-5);
+    stroke-width: 1.4;
+    stroke-dasharray: 3 2;
+  }
+  .gsg-para.hot {
+    fill: rgb(239 68 68 / 0.12);
+    stroke: var(--gsg-red);
+    stroke-width: 1.8;
+    stroke-dasharray: none;
+  }
+  :root[data-theme='light'] .gsg-para.hot {
+    fill: #fef2f2;
+  }
+  .gsg-para-txt {
+    fill: var(--sl-color-gray-2);
+    font-family: var(--sl-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .gsg-para-txt.hot {
+    fill: #fca5a5;
+    font-weight: 700;
+  }
+  :root[data-theme='light'] .gsg-para-txt.hot {
+    fill: #b91c1c;
+  }
+  .gsg-edge {
+    stroke: var(--gsg-ink);
+    stroke-width: 1.5;
+  }
+  .gsg-edge-thin {
+    stroke: var(--gsg-ink);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 2;
+  }
+  .gsg-causal {
+    fill: none;
+    stroke: var(--gsg-red);
+    stroke-width: 2;
+    stroke-dasharray: 5 3;
+  }
+  .gsg-causal-pill {
+    fill: var(--sl-color-bg-nav);
+    stroke: rgb(248 113 113 / 0.55);
+    stroke-width: 1.2;
+  }
+  :root[data-theme='light'] .gsg-causal-pill {
+    fill: #fef2f2;
+    stroke: #fca5a5;
+  }
+  .gsg-causal-txt {
+    fill: var(--gsg-red);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .gsg-axis {
+    stroke: var(--gsg-muted);
+    stroke-width: 1.4;
+  }
+  .gsg-axis-pill {
+    fill: var(--sl-color-bg-nav);
+  }
+  .gsg-axis-txt {
+    fill: var(--sl-color-gray-3);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+</style>

@@ -1,108 +1,54 @@
 ---
 title: Overview
-description: Collector는 외부로부터 온 데이터를 엔진이 처리할 수 있도록 정규화하여 Generator에 전달합니다. 
+description: Collector 서비스의 역할, 입출력 경계, 내부 처리 단계와 주요 설정을 요약합니다.
 ---
 
-:::note
-기준 커밋 `665abbf` ([withhuman-core](https://github.com/BobWithHuman/withhuman-core/commit/665abbf), 2026-10-21). 기준 커밋에 없는 동작은 노션 설계(1020ver1)와 API 기본 명세서를 따르고 (예정)으로 표시합니다.
-:::
+## 개요
 
-## 정의
-
-Collector는 [I/O](/docs/engine/io/overview/)를 거쳐 수신한 이벤트를 Generator가 노드로 생성할 수 있는 형태로 변환합니다. 처리하는 일은 아래 5가지로 나눌 수 있습니다. 
-
-| 단계 | 처리 내용 | 페이지 | 상태 |
-|---|---|---|---|
-| 정규화 | 이벤트마다 `client_id`, `order`, `observed_at`을 부여하고, 누락된 값을 보완합니다. | [Normalization](/docs/engine/collector/normalization/) | 구현됨 |
-| 시퀀싱 | 이벤트를 Sequence 단위로 묶고, `UserPromptSubmit`의 종류를 판별합니다. | [Sequencing](/docs/engine/collector/sequencing/) | 예정 |
-| 청킹 | 외부 콘텐츠를 Paragraph 단위로 분할합니다. | [Chunking](/docs/engine/collector/chunking/) | 예정 |
-| 플래그 부여 | Paragraph와 프롬프트에 판정용 플래그를 부여하고, Jev에 배경 질의를 송신합니다. | [Flagging](/docs/engine/collector/flagging/) | 예정 |
-| 파일 출처 | 셸 명령을 해석해 파일 내용의 출처를 기록합니다. | [File Provenance](/docs/engine/collector/file-provenance/) | 예정 |
-
-## 처리 흐름
-
-<figure class="flow-figure not-content">
-<svg viewBox="0 0 880 255" role="img" aria-labelledby="col-flow-title" xmlns="http://www.w3.org/2000/svg">
-<title id="col-flow-title">Hook 이벤트가 Normalization, Sequencing, Chunking, Flagging, File Provenance를 거쳐 Generator로 전달됨. Flagging은 Jev에 배경 질의를 송신하고, Jev의 답은 PATCH로 Generator에 전달됨</title>
-<style>
-.c-box{fill:var(--sl-color-bg);stroke:var(--sl-color-gray-4);stroke-width:1}
-.c-col{fill:var(--sl-color-accent-low);stroke:var(--sl-color-accent);stroke-width:1.5}
-.c-step{fill:var(--sl-color-bg);stroke:var(--sl-color-accent);stroke-width:1}
-.c-h{fill:var(--sl-color-white);font-size:13px;font-weight:700;text-anchor:middle}
-.c-s{fill:var(--sl-color-gray-2);font-size:11px;text-anchor:middle}
-.c-t{fill:var(--sl-color-white);font-size:11px}
-.c-a{stroke:var(--sl-color-gray-2);stroke-width:1.5;fill:none}
-.c-d{stroke:var(--sl-color-gray-3);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
-.c-mk{fill:var(--sl-color-gray-2)}
-</style>
-<defs><marker id="cmk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="c-mk"/></marker></defs>
-<rect class="c-box" x="5" y="60" width="80" height="50" rx="8"/>
-<text class="c-h" x="45" y="90">Hook</text>
-<rect class="c-col" x="105" y="10" width="610" height="150" rx="10"/>
-<text class="c-h" x="410" y="30">Collector</text>
-<rect class="c-step" x="117" y="55" width="110" height="60" rx="6"/><text class="c-h" x="172" y="90">Normalization</text>
-<rect class="c-step" x="237" y="55" width="110" height="60" rx="6"/><text class="c-h" x="292" y="90">Sequencing</text>
-<rect class="c-step" x="357" y="55" width="110" height="60" rx="6"/><text class="c-h" x="412" y="90">Chunking</text>
-<rect class="c-step" x="477" y="55" width="110" height="60" rx="6"/><text class="c-h" x="532" y="90">Flagging</text>
-<rect class="c-step" x="597" y="55" width="110" height="60" rx="6"/><text class="c-h" x="652" y="82">File</text><text class="c-h" x="652" y="98">Provenance</text>
-<text class="c-s" x="410" y="140">모든 이벤트 → 정규화·시퀀싱 / 외부 콘텐츠가 있는 이벤트 → 청킹·플래그 부여 / 셸 명령 → 파일 출처</text>
-<rect class="c-box" x="775" y="60" width="100" height="50" rx="8"/>
-<text class="c-h" x="825" y="90">Generator</text>
-<rect class="c-box" x="486" y="200" width="92" height="45" rx="8"/>
-<text class="c-h" x="532" y="227">Jev</text>
-<line class="c-a" x1="85" y1="85" x2="115" y2="85" marker-end="url(#cmk)"/>
-<line class="c-a" x1="227" y1="85" x2="235" y2="85" marker-end="url(#cmk)"/>
-<line class="c-a" x1="347" y1="85" x2="355" y2="85" marker-end="url(#cmk)"/>
-<line class="c-a" x1="467" y1="85" x2="475" y2="85" marker-end="url(#cmk)"/>
-<line class="c-a" x1="587" y1="85" x2="595" y2="85" marker-end="url(#cmk)"/>
-<line class="c-a" x1="707" y1="85" x2="773" y2="85" marker-end="url(#cmk)"/>
-<text class="c-t" x="745" y="76" text-anchor="middle">/v1/events</text>
-<line class="c-d" x1="532" y1="160" x2="532" y2="198" marker-end="url(#cmk)"/>
-<text class="c-t" x="522" y="184" text-anchor="end">배경 질의 (응답 대기 없음)</text>
-<path class="c-d" d="M578,222 L825,222 L825,112" marker-end="url(#cmk)"/>
-<text class="c-t" x="592" y="214">답 → PATCH /v1/sessions/…</text>
-</svg>
-</figure>
-
-### Jev 배경 질의와 `side_pending`
-
-일부 플래그(지시 문단, 연속 요청)는 Jev에 질의해 정합니다. 이 질의를 배경 질의라고 하며, 처리 순서는 아래와 같습니다.
-
-1. Flagging이 Jev에 질의를 송신합니다.
-2. Collector는 Jev의 답을 대기하지 않고 이벤트를 Generator로 바로 전달합니다.
-3. 이벤트를 전달하는 시점에 아직 답이 없는 질의는 `side_pending`에 담아 함께 전달합니다. 질의 대상은 문단이면 문단 해시(`hash`), 프롬프트면 프롬프트 순번(`order`)으로 표기합니다.
-4. Jev의 답이 도착하면 Collector가 `PATCH`로 Generator에 전달하고, 해당 항목은 `side_pending`에서 제외됩니다.
-5. 판정은 `side_pending`에 남은 질의의 답을 정해진 시간 안에서 대기합니다. → [Flagging → 배경 질의 대기](/docs/engine/collector/flagging/#배경-질의-대기)
-
-`hash`와 `order`는 Collector가 직접 계산·부여하는 값입니다. 따라서 Generator가 노드를 생성해 노드 ID를 반환하기 전에도 Jev에 질의할 수 있습니다.
-
-## 대상·입력·출력
+Collector는 에이전트에서 발생하는 다양한 Hook 이벤트를 받아 **공통 형식으로 정규화**하고, **도구 실행 전에 에이전트가 선언한 사용자 의도(<span class="node">Intent</span>)를 수집·고정**해 Generator로 넘기는 진입점입니다. 이후 Decision Module이 확정한 판정 결과를 에이전트(Hook)나 AgentGateway가 이해하는 응답으로 번역해 전달하는 매개체 역할을 맡습니다.
 
 | 항목 | 내용 |
 |---|---|
-| 대상 | 모든 Hook 이벤트. 그중 Paragraph로 분할하는 대상은 [Chunking → 대상](/docs/engine/collector/chunking/#대상) 참고 |
-| 입력 | I/O가 전달한 이벤트 ([Event Schema](/docs/engine/io/event-schema/)) |
-| 출력 | `POST /v1/events/{event}`: 공통 칸과 `payload`, `chunks`(Paragraph), `flags`, `side_pending` → [Generator](/docs/engine/generator/overview/)<br/>`PATCH /v1/sessions/{session_id}/…`: Jev 배경 질의의 답 (예정) |
+| HTTP 수신 | Hook API(`/v1/hooks/*`), 기기 등록(`/v1/clients/register`), 관리 API(`/v1/admin/*`), `/healthz`, `/version` |
+| gRPC 수신 | AgentGateway용 `extAuthz` 인가 서버 |
+| 내부 출력 | Generator로 정규화 이벤트 전송, 커서 · 인벤토리 · 키 검증 위임 |
+| 상태 저장 | 세션 순서 · 판정 캐시 · 배달 영수증 유지 (Redis 또는 로컬 메모리) |
 
-## 저장 값
+## 핵심 동작
 
-세션별로 아래 값을 메모리에 저장합니다. Collector가 재시작할 경우 초기화됩니다. 
+Collector의 요청 처리는 네 단계로 나뉩니다.
 
-| 값 | 용도 | 상태 |
+| 단계 | 역할 | 상세 문서 |
 |---|---|---|
-| 다음 `order` | 세션 내부 순번 부여 | 구현됨 |
-| 마지막 `cwd`, `prompt_id` | 값이 누락된 이벤트에 보완 → [Normalization](/docs/engine/collector/normalization/#누락-값-보완) | 구현됨 |
-| 메시지 조각 | `MessageDisplay`의 `delta`를 `message_id`별로 병합 | 구현됨 |
-| `tool_input` | `PreToolUse`의 인자를 `tool_use_id`별로 저장했다가 결과 이벤트에 보완 | 구현됨 |
-| `side_pending` | 답이 도착하지 않은 Jev 배경 질의 목록 | 구현됨(필드만 있음). 값 채우기는 예정 |
-| 판정 기록 | MCP 도구의 `Check`용 → [Egress](/docs/engine/io/egress/#판정-기록) | 구현됨 |
-| 이전 사용자 프롬프트, 사용자 지정 문서, MCP 도구 설명, 종료되지 않은 시퀀스 | 시퀀싱·플래그 부여에 사용 | 예정 |
+| 1. 인증 · 기기 정지 | 사용자 키 검증, 폐기 키 · 정지 기기의 <span class="hook">PreToolUse</span> 즉시 차단 | [Ingress & Agent Adapters](/docs/engine/collector/ingress-and-adapters/) |
+| 2. 어댑터 변환 | 비-Claude Code 에이전트 6종의 Hook과 도구 이름을 Claude Code 형식으로 변환 | [Ingress & Agent Adapters](/docs/engine/collector/ingress-and-adapters/) |
+| 3. 정규화 · 의도 수집 | 순번 · <span class="node">SubGraph</span> 부여, <span class="hook">MessageDisplay</span> 병합, `[의도]` 추출, 외부 출처 표기 | [Intent Capture](/docs/engine/collector/intent-capture/) |
+| 4. 판정 전달 | Decision Module 판정 결과 대기, 판정 캐시 저장, 실행 모드별 응답과 Fail-Closed 전달 | [Egress & Enforcement](/docs/engine/collector/egress-and-enforcement/) |
 
-## 구현 상태
+### 처리 흐름
 
-- 구현됨: 정규화, 메시지 조각 병합, `tool_input` 저장, Generator 전달
-- 예정: 시퀀싱, 청킹, 플래그 부여(Jev 배경 질의 포함), 파일 출처, Jev 답 전달(`PATCH`)
+1. 단말의 Bridge가 Hook 이벤트(`POST /v1/hooks/PreToolUse` 등)를 보냅니다.
+2. 인증 단계에서 사용자 키와 기기 정지 여부를 확인합니다.
+3. 정규화기가 세션 순번과 <span class="node">SubGraph</span>를 원자적으로 부여하고, 턴의 <span class="node">Intent</span>를 실어 Generator로 전송합니다.
+4. Generator가 그래프를 커밋하고 Decision Module 판정 결과를 돌려주면, Collector는 판정 캐시에 기록한 뒤 실행 모드와 정책에 따라 Hook 응답을 반환합니다.
 
-## 논의사항
+## 주요 설정
 
-단계별 논의사항은 [Known Issues & Open Questions → Collector](/docs/appendix/known-issues/#collector)에 모아 두었습니다.
+| 환경 변수 | 기본값 | 설명 |
+|---|---|---|
+| `COLLECTOR_ADDR` | `0.0.0.0:8080` | HTTP 서버 바인딩 주소 |
+| `COLLECTOR_EXT_AUTHZ_ADDR` | `0.0.0.0:9000` | gRPC `extAuthz` 바인딩 주소 |
+| `GENERATOR_URL` | `http://generator:8081` | Generator 서비스 주소 |
+| `WITHHUMAN_MODE` | `enforce` *(Compose 초기 설정 `shadow`)* | 집행 모드 (`record`, `shadow`, `enforce`) |
+| `WITHHUMAN_DECISION_TIMEOUT_MS` | `4200` | <span class="hook">PreToolUse</span> 판정 대기 예산(ms) |
+| `REDIS_URL` | 미설정 (로컬 메모리) | 공유 상태용 Redis 주소 |
+
+전체 환경 변수는 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+
+## 관련 문서
+
+- [Ingress & Agent Adapters](/docs/engine/collector/ingress-and-adapters/)
+- [Intent Capture](/docs/engine/collector/intent-capture/)
+- [Egress & Enforcement](/docs/engine/collector/egress-and-enforcement/)
+- [Redis State](/docs/engine/storage/redis/)
+- [API Reference](/docs/appendix/api-reference/)

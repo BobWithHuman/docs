@@ -1,106 +1,79 @@
 ---
 title: Overview
-description: 엔진을 개발하기 위한 상세 설명 페이지입니다. 모듈별 동작, 규칙, 데이터 형식을 다룹니다.
+description: WithHuman 엔진을 구성하는 Collector, Generator, Decision Module, Storage의 내부 동작과 데이터 흐름을 안내합니다.
 ---
 
-Engine 섹션은 엔진을 구현·수정하는 개발자를 위한 상세 설명입니다. 모듈마다 무엇을 받고, 어떤 규칙으로 처리하고, 무엇을 내보내는지 적습니다. 전체 구성을 먼저 보려면 [Architecture at a Glance](/docs/getting-started/architecture/)를 참고하세요.
+Engine 섹션은 WithHuman 엔진의 내부 구조를 다루는 개발자 레퍼런스입니다. 각 서비스가 어떤 입력을 받아 어떤 규칙으로 처리하고 저장하는지 정리합니다. 전체 네트워크 경계와 다이어그램은 [Architecture at a Glance](/docs/getting-started/architecture/)를 참고하세요.
 
-## 처리 순서
+## 처리 흐름
 
-<div class="flow-chips not-content"><span>Hook</span><i>→</i><span>I/O</span><i>→</i><span>Collector</span><i>→</i><span>Generator</span><i>→</i><span>Decision Module</span><i>→</i><span>I/O</span><i>→</i><span>Hook 응답 · Check</span></div>
+<div class="flow-chips not-content"><span>Hook (Bridge)</span><i>→</i><span>Collector</span><i>→</i><span>Generator</span><i>→</i><span>Decision Module</span><i>→</i><span>판정 집행 (Hook · extAuthz)</span></div>
 
-Jev는 Collector(배경 질의)와 Decision Module(판정 질의)이 호출하고, Storage는 Generator와 Decision Module이 사용합니다.
+Collector는 세션 상태와 판정 캐시를 유지합니다. Generator와 Decision Module은 PostgreSQL의 실행 그래프를 공유하며, Decision Module은 판정이 필요한 호출마다 판정 모델(Jev · JevStyle)에 질의합니다.
 
-## 페이지 읽는 법
+## 핵심 구현 원칙
 
-- 페이지 상단의 **기준 커밋**은 그 페이지가 어느 코드를 기준으로 쓰였는지 나타냅니다. I/O와 Collector는 `665abbf`, 그 밖의 모듈은 `16dca83` 기준이며 순서대로 다시 작성합니다.
-- 기준 커밋에 없는 동작은 <span class="status-pill status-planned">예정</span>, 정해지지 않은 항목은 <span class="status-pill status-open">미정</span>으로 표시합니다. 전체 현황은 [Current Status](/docs/overview/current-status/)에 있습니다.
+- **에이전트 비침습 애드온 구조**: 에이전트 코드 수정이나 LLM 재호출·재학습 없이 Hook 바깥에서 붙어 동작하므로, Claude Code 기준 계약 하나로 7종 에이전트에 동일한 판정 파이프라인을 적용합니다.
+- **<span class="node">SubGraph</span> 단위 묶음과 과부하 방지**: 세션이 길어져 노드가 누적되더라도 에이전트의 메시지·도구 호출·결과를 턴 단위 <span class="node">SubGraph</span>로 묶어 기록·조회합니다. 그래프 탐색 과부하를 막고 판정 모델의 추론 품질과 응답 속도를 일정하게 유지합니다.
+- **PDP / PEP 분리**: Collector는 수신·정규화·차단 집행(PEP)만 맡고, 판정(PDP)은 Decision Module이 전담합니다.
+- **단방향 판정 강화**: Safeguard, 불신 출처 검증 등 후속 제어 단계는 앞선 판정을 더 엄격하게(<span class="verdict allow">ALLOW</span> → <span class="verdict review">REVIEW</span> → <span class="verdict deny">DENY</span>) 만들 뿐 완화하지 않습니다.
+- **저장소 쓰기 책임 분리**: 세션 이벤트와 그래프 구조는 Generator가 세션 단위 잠금 트랜잭션으로 직렬 커밋하고, Decision Module은 판정 결과와 <span class="node">CauseEdge</span>만 기록합니다.
+- **Fail-Closed와 최소 안내**: 엔진 오류나 타임아웃 시 기본 동작은 차단이며, 에이전트에는 내부 근거를 숨기고 최소 안내만 반환합니다.
+- **저장·전송 전 마스킹**: 민감값(비밀번호, API 키, JWT 등)은 PostgreSQL 저장과 외부 판정 모델 전송 전에 마스킹합니다.
 
 ## 자주 찾는 문서
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/appendix/configuration/"><span class="nav-q">환경 변수와 기본값을 확인하고 싶다면</span><span class="nav-go">Configuration 바로가기 →</span></a>
-<a class="nav-card" href="/docs/appendix/api-reference/"><span class="nav-q">서버 간 요청·응답 형식이 궁금하신가요?</span><span class="nav-go">API Reference 바로가기 →</span></a>
-<a class="nav-card" href="/docs/appendix/known-issues/"><span class="nav-q">아직 정하지 않은 항목과 알려진 문제를 확인하고 싶다면</span><span class="nav-go">Known Issues 바로가기 →</span></a>
-<a class="nav-card" href="/docs/overview/current-status/"><span class="nav-q">모듈별 구현 상태가 궁금하신가요?</span><span class="nav-go">Current Status 바로가기 →</span></a>
-</div>
-
-## I/O
-
-엔진과 바깥(Hook, AI Gateway)이 만나는 경계입니다.
-
-<p class="nav-meta not-content"><span class="nav-badge">기준 커밋 665abbf</span><a href="/docs/engine/io/overview/">모듈 개요 보기 →</a></p>
-
-<div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/io/ingress/"><span class="nav-q">Hook 이벤트가 엔진에 어떻게 들어오는지 궁금하신가요?</span><span class="nav-go">Ingress 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/io/event-schema/"><span class="nav-q">이벤트마다 엔진이 어떤 값을 읽는지 확인하고 싶다면</span><span class="nav-go">Event Schema 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/io/egress/"><span class="nav-q">판정이 어떻게 차단으로 이어지는지 궁금하신가요?</span><span class="nav-go">Egress 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/io/modes/"><span class="nav-q">record·shadow·enforce의 차이를 확인하고 싶다면</span><span class="nav-go">Modes 바로가기 →</span></a>
+<a class="nav-card" href="/docs/appendix/configuration/"><span class="nav-q">환경 변수와 기본값을 한눈에 확인하고 싶다면</span><span class="nav-go">Configuration 바로가기 →</span></a>
+<a class="nav-card" href="/docs/appendix/api-reference/"><span class="nav-q">서비스 간 HTTP · gRPC 요청과 응답 형식이 궁금하다면</span><span class="nav-go">API Reference 바로가기 →</span></a>
+<a class="nav-card" href="/docs/getting-started/walkthrough/"><span class="nav-q">실제 도구 호출 1건이 판정까지 이어지는 예시를 보려면</span><span class="nav-go">Walkthrough 바로가기 →</span></a>
+<a class="nav-card" href="/docs/appendix/known-issues/"><span class="nav-q">알려진 제약과 운영 시 주의사항을 확인하고 싶다면</span><span class="nav-go">Known Issues 바로가기 →</span></a>
 </div>
 
 ## Collector
 
-이벤트를 정규화하고, 외부 콘텐츠를 분할해 플래그를 부여합니다.
+에이전트별 Hook을 수신해 공통 이벤트로 정규화·의도 수집 후 Generator로 넘기고, Decision Module의 판정 결과를 Hook 응답이나 AgentGateway로 전달하는 매개체입니다.
 
-<p class="nav-meta not-content"><span class="nav-badge">기준 커밋 665abbf</span><a href="/docs/engine/collector/overview/">모듈 개요 보기 →</a></p>
+<p class="nav-meta not-content"><a href="/docs/engine/collector/overview/">모듈 개요 보기 →</a></p>
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/collector/normalization/"><span class="nav-q"><code>order</code>, <code>client_id</code> 같은 값을 누가 부여하는지 궁금하신가요?</span><span class="nav-go">Normalization 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/collector/sequencing/"><span class="nav-q">이벤트를 시퀀스로 묶는 규칙을 확인하고 싶다면</span><span class="nav-go">Sequencing 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/collector/chunking/"><span class="nav-q">외부 콘텐츠를 Paragraph·Segment로 나누는 규칙이 궁금하신가요?</span><span class="nav-go">Chunking 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/collector/flagging/"><span class="nav-q">은닉 콘텐츠·지시 문단 같은 플래그를 확인하고 싶다면</span><span class="nav-go">Flagging 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/collector/file-provenance/"><span class="nav-q">다운로드한 파일의 출처를 어떻게 기록하는지 궁금하신가요?</span><span class="nav-go">File Provenance 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/collector/ingress-and-adapters/"><span class="nav-q">7종 에이전트 어댑터 변환과 정규화(순번 부여 · <span class="node">SubGraph</span>)가 궁금하다면</span><span class="nav-go">Ingress &amp; Agent Adapters 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/collector/intent-capture/"><span class="nav-q">[의도] 라인 주입·추출·화면 숨김 방식을 확인하고 싶다면</span><span class="nav-go">Intent Capture 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/collector/egress-and-enforcement/"><span class="nav-q"><span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span> 집행과 extAuthz · Fail-Closed 정책을 보려면</span><span class="nav-go">Egress &amp; Enforcement 바로가기 →</span></a>
 </div>
 
 ## Generator
 
-노드와 엣지로 세션 그래프를 만들고, 값의 첫 출처를 색인합니다.
+정규화된 이벤트를 PostgreSQL 실행 그래프로 기록하고, 도구 결과 분할·은닉 콘텐츠 탐지·토큰 색인과 민감값 마스킹을 수행합니다.
 
-<p class="nav-meta not-content"><span class="nav-badge">기준 커밋 16dca83</span><a href="/docs/engine/generator/overview/">모듈 개요 보기 →</a></p>
+<p class="nav-meta not-content"><a href="/docs/engine/generator/overview/">모듈 개요 보기 →</a></p>
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/generator/nodes/"><span class="nav-q">이벤트마다 어떤 노드가 생성되는지 궁금하신가요?</span><span class="nav-go">Nodes 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/generator/edges/"><span class="nav-q">노드 사이의 연결(엣지) 종류를 확인하고 싶다면</span><span class="nav-go">Edges 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/generator/call-risk/"><span class="nav-q">도구 호출의 위험도 0~3을 어떻게 정하는지 궁금하신가요?</span><span class="nav-go">Call Risk 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/generator/token-index/"><span class="nav-q">URL·경로 같은 값이 처음 나온 곳을 확인하고 싶다면</span><span class="nav-go">Token Index 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/generator/graph-model/"><span class="nav-q"><span class="node">Session</span> · <span class="node">SubGraph</span> · <span class="node">Node</span> · <span class="node">CauseEdge</span> 구조를 확인하고 싶다면</span><span class="nav-go">Graph Model 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/generator/chunking-and-hidden/"><span class="nav-q"><span class="node">Paragraph</span> 분할, 출처 분류, 은닉 콘텐츠 탐지 규칙이 궁금하다면</span><span class="nav-go">Chunking &amp; Hidden Content 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/generator/token-index-and-masking/"><span class="nav-q"><span class="node">Token</span> 색인, 저장 전 마스킹, 과거 세션 소급 마스킹을 보려면</span><span class="nav-go">Token Index &amp; Secret Masking 바로가기 →</span></a>
 </div>
 
 ## Decision Module
 
-`PreToolUse`마다 호출의 원인을 정하고 ALLOW·DENY·REVIEW를 판정합니다.
+<span class="hook">PreToolUse</span>마다 호출 등급, Safeguard 규칙, 원인 추적, 2차 프롬프트 대조, 다중 홉 인과 경로를 거쳐 <span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span>를 판정합니다.
 
-<p class="nav-meta not-content"><span class="nav-badge">기준 커밋 16dca83</span><a href="/docs/engine/decision-module/overview/">모듈 개요 보기 →</a></p>
-
-<div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/decision-module/fact-check/"><span class="nav-q">Jev 없이 사실만으로 판정하는 경우가 궁금하신가요?</span><span class="nav-go">Fact Check 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision-module/early-exit/"><span class="nav-q">Jev에 질의하지 않고 끝나는 경우를 확인하고 싶다면</span><span class="nav-go">Early Exit 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision-module/candidates/"><span class="nav-q">원인 후보 명단을 어떻게 만드는지 궁금하신가요?</span><span class="nav-go">Candidates 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision-module/jev-query/"><span class="nav-q">판정마다 Jev에 보내는 요청을 확인하고 싶다면</span><span class="nav-go">Jev Query 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision-module/reconciliation/"><span class="nav-q">Jev 답으로 원인의 확신도를 정하는 방법이 궁금하신가요?</span><span class="nav-go">Reconciliation 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision-module/decision-table/"><span class="nav-q">최종 판정 규칙(판정 표)을 확인하고 싶다면</span><span class="nav-go">Decision Table 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision-module/provenance-record/"><span class="nav-q">호출마다 남기는 판정 기록이 궁금하신가요?</span><span class="nav-go">Provenance Record 바로가기 →</span></a>
-</div>
-
-## Jev
-
-판정에 필요한 질문에 답하는 모델입니다.
-
-<p class="nav-meta not-content"><span class="nav-badge">기준 커밋 16dca83</span><a href="/docs/engine/jev/overview/">모듈 개요 보기 →</a></p>
+<p class="nav-meta not-content"><a href="/docs/engine/decision/overview/">모듈 개요 보기 →</a></p>
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/jev/states/"><span class="nav-q">질의에 함께 넣는 상황(State)이 궁금하신가요?</span><span class="nav-go">States 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/jev/questions/"><span class="nav-q">QA-01 같은 질문 목록과 기준값을 확인하고 싶다면</span><span class="nav-go">Questions 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/jev/limits-and-logs/"><span class="nav-q">Jev 호출 제한과 응답 시간, 로그가 궁금하신가요?</span><span class="nav-go">Limits & Logs 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/decision/grading-and-rules/"><span class="nav-q">호출 등급(0~3-2), Safeguard 보호, 자원 고갈 규칙을 확인하고 싶다면</span><span class="nav-go">Grading &amp; Safeguard Rules 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/decision/trace-and-check/"><span class="nav-q">1차 원인 추적·이탈도 산정과 2차 프롬프트 대조가 궁금하다면</span><span class="nav-go">Trace, Deviation &amp; Second-Pass Check 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/decision/causal-path/"><span class="nav-q">다중 홉 인과 추적·반사실 검증과 불신 출처 규칙을 보려면</span><span class="nav-go">Causal Path &amp; Distrusted Sources 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/decision/jev-and-degraded-mode/"><span class="nav-q">Jev · JevStyle · 규칙 프로바이더와 장애 시 Degraded Mode를 보려면</span><span class="nav-go">JevStyle &amp; Degraded Mode 바로가기 →</span></a>
 </div>
 
 ## Storage
 
-세션 그래프, 세션 파일, 인증 정보를 저장합니다.
+실행 그래프·인벤토리·트리아지를 저장하는 PostgreSQL과 세션 상태·판정 캐시를 관리하는 Redis 구조를 설명합니다.
 
-<p class="nav-meta not-content"><span class="nav-badge">기준 커밋 16dca83</span><a href="/docs/engine/storage/overview/">모듈 개요 보기 →</a></p>
+<p class="nav-meta not-content"><a href="/docs/engine/storage/overview/">모듈 개요 보기 →</a></p>
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/storage/neo4j/"><span class="nav-q">세션 그래프를 Neo4j에 어떻게 저장하는지 궁금하신가요?</span><span class="nav-go">Neo4j 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/storage/session-files/"><span class="nav-q">세션 JSON과 jsonl 로그를 확인하고 싶다면</span><span class="nav-go">Session Files 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/storage/auth-db/"><span class="nav-q"><code>client_id</code>·<code>user_id</code>를 어디에 저장하는지 궁금하신가요?</span><span class="nav-go">Auth DB 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/storage/postgresql/"><span class="nav-q">실행 그래프·토큰·인벤토리·EDR 테이블과 읽기 전용 Viewer 권한을 보려면</span><span class="nav-go">PostgreSQL Schema 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/storage/redis/"><span class="nav-q">세션 순서, 판정 캐시 TTL, 재전송 영수증의 Redis 키 구조를 확인하고 싶다면</span><span class="nav-go">Redis State 바로가기 →</span></a>
 </div>
