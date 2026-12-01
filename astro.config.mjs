@@ -17,7 +17,7 @@ export default defineConfig({
       components: { Header: './src/components/Header.astro', SocialIcons: './src/components/HeaderNav.astro', PageTitle: './src/components/PageTitle.astro', Head: './src/components/Head.astro', ThemeSelect: './src/components/ThemeSelect.astro' },
       sidebar: [
         pages('Overview', 'overview', ['motivation', 'goals', 'current-status', 'how-to-read']),
-        pages('Getting Started', 'getting-started', ['architecture', 'glossary', 'design-principles', 'dev-environment', 'walkthrough']),
+        pages('Getting Started', 'getting-started', ['architecture', 'walkthrough', 'quickstart', 'supported-agents']),
         {
           label: 'Engine',
           items: [
@@ -31,16 +31,19 @@ export default defineConfig({
           ],
         },
         {
-          label: 'Appendix',
+          label: 'Reference',
           items: [
             'appendix/configuration',
             'appendix/api-reference',
             pages('Integrations', 'appendix/integrations', ['agent-hook', 'gateway-authorization', 'adapter-contract']),
             'appendix/evaluation',
             'appendix/known-issues',
+            'references/research',
+            'references/external-specs',
+            'references/internal-docs',
+            'references/changelog',
           ],
         },
-        pages('References', 'references', ['external-specs', 'research', 'internal-docs', 'changelog']),
       ],
     }),
   ],

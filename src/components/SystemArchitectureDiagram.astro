@@ -1,0 +1,341 @@
+---
+// Macro Network & Core Policy Engine Architecture with Enterprise / Personal toggle
+---
+
+<figure class="wh-arch not-content" data-wh-arch>
+  <div class="wh-toolbar">
+    <div class="wh-legend">
+      <span class="wh-swatch wh-swatch-core"></span><span>핵심 엔진 (CORE)</span>
+      <span class="wh-swatch wh-swatch-ext"></span><span>외부 네트워크</span>
+    </div>
+    <div class="wh-toggle" role="group" aria-label="실행 프로파일 전환">
+      <button type="button" class="active" data-mode="enterprise">Enterprise</button>
+      <button type="button" data-mode="personal">Personal (withhuman-local)</button>
+    </div>
+  </div>
+
+  <div class="wh-scroll">
+    <svg viewBox="0 0 1190 540" role="img" aria-label="전체 네트워크 및 핵심 엔진 구조도">
+      <defs>
+        <marker id="wh-a-pri" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="var(--sl-color-accent)" />
+        </marker>
+        <marker id="wh-a-mut" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="var(--sl-color-gray-3)" />
+        </marker>
+        <marker id="wh-a-err" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="var(--sl-color-red)" />
+        </marker>
+      </defs>
+
+      <!-- INTERNAL / LOCAL NETWORK -->
+      <rect x="14" y="14" width="844" height="512" rx="20" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.6" />
+      <text data-el="net-label" x="38" y="42" font-size="14" font-weight="700" fill="var(--sl-color-white)">사내 네트워크 (Internal Network)</text>
+
+      <!-- ENDPOINTS -->
+      <rect x="36" y="72" width="196" height="310" rx="14" fill="var(--sl-color-bg)" stroke="var(--sl-color-hairline-light)" stroke-width="1.2" />
+      <text x="134" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sl-color-white)">사용자 단말 (Endpoints)</text>
+
+      <rect x="52" y="114" width="164" height="72" rx="10" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" />
+      <text x="134" y="140" text-anchor="middle" font-size="13" font-weight="600" fill="var(--sl-color-white)">User &amp; AI Agents</text>
+      <text x="134" y="160" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">Claude · Codex · Cursor 등</text>
+
+      <line x1="134" y1="186" x2="134" y2="218" stroke="var(--sl-color-accent)" stroke-width="1.8" marker-start="url(#wh-a-pri)" marker-end="url(#wh-a-pri)" />
+
+      <!-- Hook Pill -->
+      <rect x="52" y="220" width="164" height="60" rx="30" fill="#1a6fe8" />
+      <text x="134" y="246" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Hook</text>
+      <text x="134" y="266" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="#e0edff">Bridge</text>
+
+      <text x="134" y="322" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">에이전트 무수정 플러그인</text>
+      <text x="134" y="344" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">deploy/client/*</text>
+
+      <!-- VIEWER / ADMIN -->
+      <rect x="36" y="422" width="196" height="68" rx="12" fill="var(--sl-color-bg)" stroke="var(--sl-color-hairline-light)" stroke-width="1.2" />
+      <text data-el="viewer-label" x="134" y="451" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sl-color-white)">Viewer · Admin Dashboard</text>
+      <text x="134" y="472" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">인과 그래프 · Triage · 격리</text>
+
+      <!-- CORE: WITHHUMAN ENGINE -->
+      <rect x="338" y="72" width="500" height="400" rx="18" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="3" />
+      <!-- Badge shifted right of x=440 so Gateway's upward LLM rail at x=395 has a clear path -->
+      <rect x="456" y="59" width="206" height="26" rx="8" fill="#1a6fe8" />
+      <text data-el="engine-badge" x="559" y="76" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">CORE · WithHuman Engine</text>
+
+      <!-- Gateway -->
+      <g data-el="gw-group">
+        <rect x="356" y="120" width="78" height="232" rx="12" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.4" />
+        <text x="395" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sl-color-white)">Agent</text>
+        <text x="395" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sl-color-white)">Gateway</text>
+        <text x="395" y="258" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">진입점 · MCP</text>
+      </g>
+
+      <!-- Collector -->
+      <rect x="456" y="120" width="112" height="132" rx="12" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.6" />
+      <text x="512" y="148" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--sl-color-white)">Collector</text>
+      <text x="512" y="168" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">정규화 · PEP</text>
+      <rect x="466" y="184" width="92" height="24" rx="6" fill="var(--sl-color-bg)" stroke="var(--sl-color-hairline-light)" />
+      <text x="512" y="200" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">Agent</text>
+      <rect x="466" y="214" width="92" height="24" rx="6" fill="var(--sl-color-bg)" stroke="var(--sl-color-hairline-light)" />
+      <text x="512" y="230" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">Normalizer</text>
+
+      <!-- Generator -->
+      <rect x="590" y="120" width="112" height="132" rx="12" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.6" />
+      <text x="646" y="148" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--sl-color-white)">Generator</text>
+      <text x="646" y="168" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">그래프 생성</text>
+      <rect x="598" y="194" width="96" height="28" rx="6" fill="var(--sl-color-bg)" stroke="var(--sl-color-hairline-light)" />
+      <text x="646" y="212" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">GraphRepo</text>
+
+      <!-- Decision Module -->
+      <rect x="724" y="120" width="96" height="132" rx="12" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.6" />
+      <text x="772" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sl-color-white)">Decision</text>
+      <text x="772" y="159" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--sl-color-white)">Module</text>
+      <text x="772" y="177" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">인과 판정</text>
+      <rect x="733" y="196" width="78" height="28" rx="6" fill="var(--sl-color-bg)" stroke="var(--sl-color-hairline-light)" />
+      <text x="772" y="214" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">Provider</text>
+
+      <!-- Redis -->
+      <rect x="456" y="284" width="112" height="74" rx="12" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-orange)" stroke-width="1.4" />
+      <text data-el="redis-name" x="512" y="313" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sl-color-white)">Redis</text>
+      <text x="512" y="335" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">VerdictStore</text>
+
+      <!-- PostgreSQL -->
+      <rect x="590" y="284" width="230" height="98" rx="12" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-green)" stroke-width="1.6" />
+      <text data-el="pg-name" x="705" y="310" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sl-color-white)">PostgreSQL (Graph Store)</text>
+      <text x="705" y="334" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-green)">Session · SubGraph · Node</text>
+      <text x="705" y="356" text-anchor="middle" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">Paragraph · CauseEdge · Token</text>
+
+      <!-- Profile Strip -->
+      <rect x="422" y="406" width="398" height="50" rx="10" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" />
+      <text data-el="profile-note-1" x="436" y="426" font-size="12" fill="var(--sl-color-white)">Enterprise: 컨테이너 분리 · Gateway · Redis · enforce</text>
+      <text data-el="profile-note-2" x="436" y="445" font-size="12" fill="var(--sl-color-gray-3)">Personal: withhuman-local 단일 프로세스 · 내장 PG</text>
+
+      <!-- EXTERNAL NETWORK -->
+      <rect x="898" y="14" width="280" height="512" rx="20" fill="none" stroke="var(--sl-color-gray-3)" stroke-width="1.6" stroke-dasharray="7 5" />
+      <text x="1038" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="var(--sl-color-gray-3)">외부 네트워크 (External)</text>
+
+      <!-- LLM API -->
+      <rect x="914" y="72" width="248" height="104" rx="12" fill="var(--sl-color-bg)" stroke="var(--sl-color-hairline-light)" stroke-width="1.3" />
+      <text x="1038" y="102" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--sl-color-white)">LLM API</text>
+      <text x="1038" y="124" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">Claude · GPT · Gemini</text>
+      <text x="1038" y="146" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">에이전트 추론 모델 제공사</text>
+
+      <!-- JevStyle API -->
+      <rect x="914" y="206" width="248" height="118" rx="12" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="1.6" />
+      <text x="1038" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="var(--sl-color-accent)">JevStyle API</text>
+      <text x="1038" y="268" text-anchor="middle" font-size="12" fill="var(--sl-color-white)">지시의 출처, 사용자 의도 이탈 점수 연산</text>
+      <text x="1038" y="294" text-anchor="middle" font-size="12" fill="var(--sl-color-green)">민감값 마스킹된 후 수신</text>
+
+      <!-- External Content / MCP -->
+      <rect x="914" y="356" width="248" height="122" rx="12" fill="var(--sl-color-bg)" stroke="var(--sl-color-red)" stroke-width="1.4" stroke-dasharray="5 3" />
+      <text x="1038" y="388" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--sl-color-red)">외부 콘텐츠 · MCP</text>
+      <text x="1038" y="414" text-anchor="middle" font-size="12" fill="var(--sl-color-gray-3)">Web · 파일 · 외부 도구</text>
+      <text x="1038" y="442" text-anchor="middle" font-size="12" font-weight="700" fill="var(--sl-color-red)">⚠ IPI 악성 지시 유입</text>
+
+      <!-- NUMBERED DATA FLOWS (high-contrast circular badges 1~7) -->
+
+      <!-- [1] LLM 추론: User & AI Agents <-> AgentGateway <-> LLM API -->
+      <line x1="218" y1="150" x2="354" y2="150" stroke="var(--sl-color-gray-3)" stroke-width="1.7" marker-start="url(#wh-a-mut)" marker-end="url(#wh-a-mut)" />
+      <text x="285" y="139" text-anchor="middle" font-size="12" font-weight="600" fill="var(--sl-color-white)">LLM · MCP</text>
+
+      <path d="M395,118 L395,34 L876,34 L876,124 L912,124" fill="none" stroke="var(--sl-color-gray-3)" stroke-width="1.7" marker-start="url(#wh-a-mut)" marker-end="url(#wh-a-mut)" />
+      <rect x="576" y="21" width="128" height="26" rx="13" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="1.4" />
+      <circle cx="591" cy="34" r="9.5" fill="#1a6fe8" />
+      <text x="591" y="38.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1</text>
+      <text x="608" y="38.5" text-anchor="start" font-size="12" font-weight="700" fill="var(--sl-color-white)">LLM 추론</text>
+
+      <!-- [3] 요청(Hook) & [6] 판정: Gutter 1 -->
+      <line x1="216" y1="238" x2="336" y2="238" stroke="var(--sl-color-accent)" stroke-width="2.2" marker-end="url(#wh-a-pri)" />
+      <circle cx="246" cy="218" r="9.5" fill="#1a6fe8" />
+      <text x="246" y="222.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3</text>
+      <text x="261" y="222.5" text-anchor="start" font-size="12" font-weight="700" fill="var(--sl-color-white)">요청(Hook)</text>
+
+      <line x1="336" y1="262" x2="218" y2="262" stroke="var(--sl-color-accent)" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#wh-a-pri)" />
+      <circle cx="262" cy="283" r="9.5" fill="#1a6fe8" />
+      <text x="262" y="287.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">6</text>
+      <text x="277" y="287.5" text-anchor="start" font-size="12" font-weight="700" fill="var(--sl-color-white)">판정</text>
+
+      <!-- [4] 내부 파이프라인 -->
+      <line data-el="gw-arrow" x1="434" y1="186" x2="454" y2="186" stroke="var(--sl-color-accent)" stroke-width="1.8" marker-end="url(#wh-a-pri)" />
+      <line x1="568" y1="186" x2="588" y2="186" stroke="var(--sl-color-accent)" stroke-width="1.8" marker-end="url(#wh-a-pri)" />
+      <line x1="702" y1="186" x2="722" y2="186" stroke="var(--sl-color-accent)" stroke-width="1.8" marker-end="url(#wh-a-pri)" />
+      <circle cx="484" cy="102" r="9.5" fill="#1a6fe8" />
+      <text x="484" y="106.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">4</text>
+      <text x="500" y="106.5" text-anchor="start" font-size="12" font-weight="700" fill="var(--sl-color-white)">정규화 이벤트 → 그래프 커밋 → 판정 요청</text>
+
+      <!-- 내부 저장소 연결 -->
+      <line x1="512" y1="252" x2="512" y2="282" stroke="var(--sl-color-gray-3)" stroke-width="1.5" marker-start="url(#wh-a-mut)" marker-end="url(#wh-a-mut)" />
+      <line x1="646" y1="252" x2="646" y2="282" stroke="var(--sl-color-gray-3)" stroke-width="1.5" marker-end="url(#wh-a-mut)" />
+      <line x1="772" y1="252" x2="772" y2="282" stroke="var(--sl-color-gray-3)" stroke-width="1.5" marker-start="url(#wh-a-mut)" marker-end="url(#wh-a-mut)" />
+
+      <!-- [5] 질의: Decision <-> JevStyle API -->
+      <line x1="822" y1="234" x2="912" y2="234" stroke="var(--sl-color-accent)" stroke-width="2" marker-start="url(#wh-a-pri)" marker-end="url(#wh-a-pri)" />
+      <rect x="832" y="196" width="72" height="26" rx="13" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="1.4" />
+      <circle cx="847" cy="209" r="9.5" fill="#1a6fe8" />
+      <text x="847" y="213.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">5</text>
+      <text x="862" y="213.5" text-anchor="start" font-size="12" font-weight="700" fill="var(--sl-color-white)">질의</text>
+
+      <!-- [7] 그래프: PostgreSQL -> Viewer -->
+      <path d="M590,372 L284,372 L284,456 L234,456" fill="none" stroke="var(--sl-color-gray-3)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#wh-a-mut)" />
+      <rect x="240" y="400" width="88" height="26" rx="13" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="1.4" />
+      <circle cx="255" cy="413" r="9.5" fill="#1a6fe8" />
+      <text x="255" y="417.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">7</text>
+      <text x="270" y="417.5" text-anchor="start" font-size="12" font-weight="700" fill="var(--sl-color-white)">그래프</text>
+
+      <!-- [2] 도구 결과 (IPI 유입): 외부 콘텐츠 · MCP <-> AgentGateway -->
+      <g data-el="gw-mcp-group">
+        <line x1="395" y1="364" x2="395" y2="380" stroke="var(--sl-color-bg)" stroke-width="6" />
+        <path d="M912,424 L876,424 L876,498 L395,498 L395,354" fill="none" stroke="var(--sl-color-red)" stroke-width="1.8" stroke-dasharray="5 3" marker-start="url(#wh-a-err)" marker-end="url(#wh-a-err)" />
+        <rect x="540" y="485" width="200" height="26" rx="13" fill="var(--sl-color-bg)" stroke="var(--sl-color-red)" stroke-width="1.5" />
+        <circle cx="555" cy="498" r="9.5" fill="#dc2626" />
+        <text x="555" y="502.5" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2</text>
+        <text x="572" y="502.5" text-anchor="start" font-size="12" font-weight="700" fill="var(--sl-color-red)">도구 결과 (IPI 유입)</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wh-notes" data-notes="enterprise">
+    <p><strong>배포 및 단말 연동</strong> — 사내 서버나 클라우드(Docker Compose, AWS EKS)에 엔진을 배포한 뒤 단말의 에이전트 Hook 설정만 엔진으로 연결하면, 별도 에이전트 프로그램 설치 없이 바로 보호를 적용할 수 있습니다.</p>
+    <p><strong>보안 담당자 운영</strong> — 보안 담당자는 Viewer 화면에서 Hook으로 연결된 단말 목록과 각 단말의 세션·인과 그래프를 확인할 수 있습니다. 필요 시 세션 분류(Triage), 불신 출처 지정, 긴급 기기 정지도 수행합니다.</p>
+    <p><strong>외부망 보안 권장사항</strong> — JevStyle API와 MCP · 외부 콘텐츠는 외부망 구간이므로, 사용하는 API 도메인만 AWS 보안 그룹·방화벽으로 허용하고 통신을 암호화(TLS)하는 것을 권장합니다. 현재 엔진은 규정된 민감정보(비밀번호, API 키, JWT, 일부 개인정보 등)만 일부 마스킹한 뒤 전송합니다.</p>
+  </div>
+
+  <div class="wh-notes" data-notes="personal" hidden>
+    <p><strong>로컬 단일 프로세스 실행</strong> — <code>withhuman-local</code> 하나로 핵심 서비스와 내장 PostgreSQL이 로컬 PC에서 함께 동작합니다. AgentGateway와 Redis 없이 가볍게 시작할 수 있습니다.</p>
+    <p><strong>관찰 중심 동작</strong> — 개인 환경에서는 차단(<code>enforce</code>) 대신 기록·관찰(<code>shadow</code> · <code>record</code>) 모드로 동작하며, 데스크톱 Viewer로 내 에이전트가 어떤 근거로 도구를 호출했는지 바로 확인할 수 있습니다.</p>
+    <p><strong>외부 통신 범위</strong> — JevStyle API 키를 설정한 경우에만 규정된 민감정보를 마스킹해 질의를 보냅니다. 키 없이 실행하면 외부 호출 없이 로컬 규칙 전용 모드(<code>rules</code>)로만 동작합니다.</p>
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-wh-arch]').forEach((root) => {
+    const buttons = root.querySelectorAll('[data-mode]');
+    const notes = root.querySelectorAll('[data-notes]');
+    const q = (name: string) => root.querySelector(`[data-el="${name}"]`) as SVGElement | null;
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-mode') || 'enterprise';
+        const isPer = mode === 'personal';
+        buttons.forEach((b) => b.classList.toggle('active', b === btn));
+        notes.forEach((n) => {
+          (n as HTMLElement).hidden = n.getAttribute('data-notes') !== mode;
+        });
+        const net = q('net-label');
+        const badge = q('engine-badge');
+        const gw = q('gw-group');
+        const gwArr = q('gw-arrow');
+        const gwMcp = q('gw-mcp-group');
+        const redis = q('redis-name');
+        const pg = q('pg-name');
+        const viewer = q('viewer-label');
+        if (net) net.textContent = isPer ? '개인 단말 로컬 환경 (Local Host · 단일 프로세스)' : '사내 네트워크 (Internal Network)';
+        if (badge) badge.textContent = isPer ? 'CORE · withhuman-local' : 'CORE · WithHuman Engine';
+        if (gw) gw.style.opacity = isPer ? '0.22' : '1';
+        if (gwArr) gwArr.style.opacity = isPer ? '0.22' : '1';
+        if (gwMcp) gwMcp.style.opacity = isPer ? '0.22' : '1';
+        if (redis) redis.textContent = isPer ? 'In-Memory' : 'Redis';
+        if (pg) pg.textContent = isPer ? '내장 PostgreSQL' : 'PostgreSQL (Graph Store)';
+        if (viewer) viewer.textContent = isPer ? 'Desktop Viewer' : '관리자 대시보드 · Viewer';
+      });
+    });
+  });
+</script>
+
+<style>
+  .wh-arch {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg);
+  }
+  .wh-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+    font-size: var(--sl-text-xs);
+  }
+  .wh-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sl-color-gray-3);
+  }
+  .wh-swatch {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.15rem;
+  }
+  .wh-swatch-core {
+    border: 2px solid var(--sl-color-accent);
+  }
+  .wh-swatch-ext {
+    margin-left: 0.5rem;
+    border: 1.5px dashed var(--sl-color-gray-3);
+  }
+  .wh-toggle {
+    display: inline-flex;
+    padding: 0.15rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-sidebar);
+  }
+  .wh-toggle button {
+    padding: 0.25rem 0.65rem;
+    border: none;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wh-toggle button.active {
+    background: #1a6fe8;
+    color: #ffffff;
+  }
+  .wh-scroll {
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 56rem;
+    height: auto;
+    font-family: var(--sl-font);
+  }
+  .wh-notes {
+    margin-top: 0.875rem;
+    padding: 0.875rem 1rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    background: var(--sl-color-bg-sidebar);
+    border-radius: 0.5rem;
+    font-size: var(--sl-text-sm);
+    line-height: 1.65;
+    color: var(--sl-color-gray-2);
+  }
+  .wh-notes[hidden] {
+    display: none;
+  }
+  .wh-notes p {
+    margin: 0;
+  }
+  .wh-notes p + p {
+    margin-top: 0.5rem;
+  }
+  .wh-notes strong {
+    color: var(--sl-color-white);
+  }
+  .wh-notes code {
+    font-size: 0.85em;
+    padding: 0.05em 0.3em;
+    border-radius: 0.25rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+  }
+</style>

@@ -1,0 +1,233 @@
+---
+// 1:1 Matching UML Class & Trait Diagram (Service/Adapter Traits + Execution Graph Domain Model)
+---
+
+<figure class="wh-uml not-content">
+  <div class="wh-uml-legend" aria-label="UML 색상 및 관계선 범례">
+    <span class="leg-item"><i class="sw sw-blue"></i>핵심 · 판정</span>
+    <span class="leg-item"><i class="sw sw-gray"></i>일반 구조</span>
+    <span class="leg-item"><i class="sw sw-orange"></i>Token</span>
+    <span class="leg-item"><i class="sw sw-green"></i>Paragraph</span>
+    <span class="leg-item"><i class="sw sw-red"></i>Edge</span>
+    <span class="leg-sep" aria-hidden="true">|</span>
+    <span class="leg-item"><strong>◆→</strong> 포함</span>
+    <span class="leg-item"><strong>─▷</strong> 하위 유형</span>
+    <span class="leg-item"><strong>─→</strong> 참조</span>
+    <span class="leg-item"><span class="txt-red"><strong>╌→</strong></span> Causal Span Tracking </span>
+  </div>
+
+  <div class="wh-uml-scroll">
+    <svg class="wh-uml-svg" viewBox="0 0 1080 560" role="img" aria-label="매칭 클래스 및 Trait 다이어그램">
+    <defs>
+      <marker id="uml-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9 z" fill="var(--sl-color-gray-3)" />
+      </marker>
+      <marker id="uml-inh" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8.5" markerHeight="8.5" orient="auto-start-reverse">
+        <path d="M1,1 L10,6 L1,11 z" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+      </marker>
+      <marker id="uml-comp" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="9" markerHeight="7" orient="auto">
+        <path d="M1,5 L7,1 L13,5 L7,9 z" fill="var(--sl-color-accent)" />
+      </marker>
+    </defs>
+
+    <!-- ROW 1: SERVICE & ADAPTER CLASSES -->
+    <text x="16" y="24" font-size="13" font-weight="700" fill="var(--sl-color-accent)">1. 서비스 · 어댑터 계층 (네트워크 구조도 배지와 1:1 대응)</text>
+
+    <!-- Bridge -->
+    <rect x="16" y="40" width="184" height="118" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.4" />
+    <line x1="16" y1="68" x2="200" y2="68" stroke="var(--sl-color-hairline-light)" />
+    <text x="108" y="59" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">Bridge</text>
+    <text x="26" y="88" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ server: str</text>
+    <text x="26" y="105" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ client_id: str</text>
+    <line x1="16" y1="115" x2="200" y2="115" stroke="var(--sl-color-hairline-light)" />
+    <text x="26" y="135" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ send_hook()</text>
+    <text x="26" y="151" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ read_intent()</text>
+
+    <!-- Agent Trait -->
+    <rect x="236" y="40" width="194" height="118" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+    <line x1="236" y1="68" x2="430" y2="68" stroke="var(--sl-color-accent)" />
+    <text x="333" y="59" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">«trait» Agent</text>
+    <text x="246" y="88" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">REGISTRY: [6 adapters]</text>
+    <line x1="236" y1="98" x2="430" y2="98" stroke="var(--sl-color-hairline-light)" />
+    <text x="246" y="118" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ kind()</text>
+    <text x="246" y="135" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ translate()</text>
+    <text x="246" y="151" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ policy()</text>
+
+    <!-- Normalizer -->
+    <rect x="466" y="40" width="188" height="118" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+    <line x1="466" y1="68" x2="654" y2="68" stroke="var(--sl-color-accent)" />
+    <text x="560" y="59" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">Normalizer</text>
+    <text x="476" y="88" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ store: SessionStore</text>
+    <text x="476" y="105" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ verdicts: VerdictStore</text>
+    <line x1="466" y1="115" x2="654" y2="115" stroke="var(--sl-color-hairline-light)" />
+    <text x="476" y="135" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ pre_tool_use()</text>
+    <text x="476" y="151" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ post_tool_use()</text>
+
+    <!-- GraphRepository -->
+    <rect x="690" y="40" width="180" height="118" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+    <line x1="690" y1="68" x2="870" y2="68" stroke="var(--sl-color-accent)" />
+    <text x="780" y="59" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">«trait» GraphRepo</text>
+    <text x="700" y="88" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">impl: PgGraphRepo</text>
+    <line x1="690" y1="98" x2="870" y2="98" stroke="var(--sl-color-hairline-light)" />
+    <text x="700" y="118" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ commit()</text>
+    <text x="700" y="135" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ evidence()</text>
+    <text x="700" y="151" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ backtrack()</text>
+
+    <!-- DecisionProvider -->
+    <rect x="904" y="40" width="160" height="118" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+    <line x1="904" y1="68" x2="1064" y2="68" stroke="var(--sl-color-accent)" />
+    <text x="984" y="59" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">«trait» Provider</text>
+    <text x="914" y="88" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">impl: JevProvider</text>
+    <line x1="904" y1="98" x2="1064" y2="98" stroke="var(--sl-color-hairline-light)" />
+    <text x="914" y="122" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ decide()</text>
+
+    <line x1="200" y1="99" x2="234" y2="99" stroke="var(--sl-color-gray-3)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#uml-arr)" />
+    <line x1="430" y1="99" x2="464" y2="99" stroke="var(--sl-color-gray-3)" stroke-width="1.4" marker-end="url(#uml-arr)" />
+    <line x1="654" y1="99" x2="688" y2="99" stroke="var(--sl-color-gray-3)" stroke-width="1.4" marker-end="url(#uml-arr)" />
+    <line x1="870" y1="99" x2="902" y2="99" stroke="var(--sl-color-gray-3)" stroke-width="1.4" marker-end="url(#uml-arr)" />
+
+    <line x1="16" y1="184" x2="1064" y2="184" stroke="var(--sl-color-hairline-light)" stroke-dasharray="4 4" />
+
+    <!-- ROW 2: EXECUTION GRAPH DOMAIN CLASSES -->
+    <text x="16" y="212" font-size="13" font-weight="700" fill="var(--sl-color-accent)">2. 인과 실행 그래프 도메인 모델</text>
+
+    <!-- Session -->
+    <rect x="16" y="232" width="168" height="106" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.4" />
+    <line x1="16" y1="260" x2="184" y2="260" stroke="var(--sl-color-hairline-light)" />
+    <text x="100" y="251" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">Session</text>
+    <text x="26" y="280" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ session_id</text>
+    <text x="26" y="298" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ version</text>
+    <text x="26" y="316" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ client_id</text>
+
+    <!-- SubGraph -->
+    <rect x="234" y="232" width="180" height="106" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.4" />
+    <line x1="234" y1="260" x2="414" y2="260" stroke="var(--sl-color-hairline-light)" />
+    <text x="324" y="251" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">SubGraph</text>
+    <text x="244" y="280" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ number</text>
+    <text x="244" y="298" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ parent_call_seq</text>
+    <text x="244" y="316" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ parents[]</text>
+
+    <!-- Node -->
+    <rect x="464" y="232" width="196" height="118" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.6" />
+    <line x1="464" y1="260" x2="660" y2="260" stroke="var(--sl-color-accent)" />
+    <text x="562" y="251" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">Node</text>
+    <text x="474" y="280" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ seq / order</text>
+    <text x="474" y="298" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ kind</text>
+    <text x="474" y="316" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ subgraph</text>
+    <text x="474" y="334" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ tool_use_id</text>
+
+    <!-- Token -->
+    <rect x="716" y="232" width="164" height="106" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-orange)" stroke-width="1.4" />
+    <line x1="716" y1="260" x2="880" y2="260" stroke="var(--sl-color-orange)" />
+    <text x="798" y="251" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">Token</text>
+    <text x="726" y="280" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ key_kind / key</text>
+    <text x="726" y="298" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ slot</text>
+    <text x="726" y="316" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ node_seq</text>
+
+    <!-- CauseEdge -->
+    <rect x="904" y="232" width="160" height="118" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-red)" stroke-width="1.5" />
+    <line x1="904" y1="260" x2="1064" y2="260" stroke="var(--sl-color-red)" />
+    <text x="984" y="251" text-anchor="middle" font-size="13" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-red)">CauseEdge</text>
+    <text x="914" y="280" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ call_seq</text>
+    <text x="914" y="298" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ target_seq</text>
+    <text x="914" y="316" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ target_index</text>
+    <text x="914" y="334" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ probability</text>
+
+    <!-- Subtypes -->
+    <rect x="200" y="422" width="156" height="96" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.4" />
+    <line x1="200" y1="448" x2="356" y2="448" stroke="var(--sl-color-hairline-light)" />
+    <text x="278" y="440" text-anchor="middle" font-size="12.5" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">Request / Intent</text>
+    <text x="210" y="468" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ prompt_id</text>
+    <text x="210" y="486" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ intent</text>
+    <text x="210" y="504" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ continues</text>
+
+    <rect x="384" y="422" width="184" height="114" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+    <line x1="384" y1="448" x2="568" y2="448" stroke="var(--sl-color-accent)" />
+    <text x="476" y="440" text-anchor="middle" font-size="12.5" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-accent)">Call</text>
+    <text x="394" y="468" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ decision</text>
+    <text x="394" y="486" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ decision_rule</text>
+    <text x="394" y="504" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ intent_score</text>
+    <text x="394" y="522" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ trace_json</text>
+
+    <rect x="596" y="422" width="164" height="96" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.4" />
+    <line x1="596" y1="448" x2="760" y2="448" stroke="var(--sl-color-hairline-light)" />
+    <text x="678" y="440" text-anchor="middle" font-size="12.5" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">Segment</text>
+    <text x="606" y="468" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ source</text>
+    <text x="606" y="486" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ paragraphs[]</text>
+
+    <rect x="810" y="422" width="184" height="114" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-green)" stroke-width="1.4" />
+    <line x1="810" y1="448" x2="994" y2="448" stroke="var(--sl-color-green)" />
+    <text x="902" y="440" text-anchor="middle" font-size="12.5" font-weight="700" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">Paragraph</text>
+    <text x="820" y="468" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ index / hash</text>
+    <text x="820" y="486" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-white)">+ hidden: bool</text>
+    <text x="820" y="504" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ from_user_doc</text>
+    <text x="820" y="522" font-size="12" font-family="var(--sl-font-mono)" fill="var(--sl-color-gray-3)">+ instructs</text>
+
+    <!-- Composition & Inheritance Lines -->
+    <line x1="184" y1="285" x2="232" y2="285" stroke="var(--sl-color-accent)" stroke-width="1.5" marker-start="url(#uml-comp)" marker-end="url(#uml-arr)" />
+    <line x1="414" y1="285" x2="462" y2="285" stroke="var(--sl-color-accent)" stroke-width="1.5" marker-start="url(#uml-comp)" marker-end="url(#uml-arr)" />
+    <line x1="660" y1="285" x2="714" y2="285" stroke="var(--sl-color-gray-3)" stroke-width="1.4" marker-end="url(#uml-arr)" />
+    <line x1="760" y1="470" x2="808" y2="470" stroke="var(--sl-color-accent)" stroke-width="1.5" marker-start="url(#uml-comp)" marker-end="url(#uml-arr)" />
+
+    <path d="M278,422 L278,386 L562,386 L562,352" fill="none" stroke="var(--sl-color-accent)" stroke-width="1.5" marker-end="url(#uml-inh)" />
+    <path d="M476,422 L476,386" fill="none" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+    <path d="M678,422 L678,386 L562,386" fill="none" stroke="var(--sl-color-accent)" stroke-width="1.5" />
+
+    <path d="M568,495 L582,495 L582,550 L1030,550 L1030,352" fill="none" stroke="var(--sl-color-red)" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#uml-arr)" />
+    <line x1="984" y1="350" x2="930" y2="420" stroke="var(--sl-color-red)" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#uml-arr)" />
+    </svg>
+  </div>
+</figure>
+
+<style>
+  .wh-uml {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg);
+  }
+  .wh-uml-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--sl-color-hairline-light);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .leg-sep {
+    color: var(--sl-color-hairline-light);
+  }
+  .sw {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 0.15rem;
+    border: 2px solid;
+    flex: none;
+  }
+  .sw-blue { border-color: var(--sl-color-accent); }
+  .sw-gray { border-color: var(--sl-color-gray-3); }
+  .sw-orange { border-color: var(--sl-color-orange); }
+  .sw-green { border-color: var(--sl-color-green); }
+  .sw-red { border-color: var(--sl-color-red); }
+  .txt-red { color: var(--sl-color-red); }
+  .wh-uml-scroll {
+    overflow-x: auto;
+  }
+  .wh-uml-svg {
+    display: block;
+    width: 100%;
+    min-width: 52rem;
+    height: auto;
+    font-family: var(--sl-font);
+  }
+</style>
