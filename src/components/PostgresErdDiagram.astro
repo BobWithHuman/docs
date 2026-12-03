@@ -1,39 +1,43 @@
-<figure class="erd-wrap not-content" data-wh-erd role="group" aria-label="PostgreSQL 16 스키마 피터 첸 ER 다이어그램">
+---
+const isKo = Astro.locals.starlightRoute?.locale === 'ko';
+---
+
+<figure class="erd-wrap not-content" data-wh-erd role="group" aria-label={isKo ? 'PostgreSQL 16 스키마 피터 첸 ER 다이어그램' : 'PostgreSQL 16 schema Peter Chen ER diagram'}>
   <div class="erd-head">
-    <div class="erd-tabs" role="tablist" aria-label="테이블 그룹 선택">
+    <div class="erd-tabs" role="tablist" aria-label={isKo ? '테이블 그룹 선택' : 'Select table group'}>
       <button type="button" role="tab" aria-selected="true" class="erd-tab is-active" data-erd-tab="graph">
-        실행 그래프 · 인과 모델 <span class="erd-count">12</span>
+        {isKo ? '실행 그래프 · 인과 모델' : 'Execution Graph & Causal Model'} <span class="erd-count">12</span>
       </button>
       <button type="button" role="tab" aria-selected="false" class="erd-tab" data-erd-tab="ops">
-        인벤토리 · 키 · EDR · 트리아지 <span class="erd-count">10</span>
+        {isKo ? '인벤토리 · 키 · EDR · 트리아지' : 'Inventory · Keys · EDR · Triage'} <span class="erd-count">10</span>
       </button>
     </div>
-    <div class="erd-legend" aria-label="피터 첸 표기법 범례">
+    <div class="erd-legend" aria-label={isKo ? '피터 첸 표기법 범례' : 'Peter Chen notation legend'}>
       <span class="erd-leg">
         <svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="11" rx="1.5" class="erd-leg-ent" /></svg>
-        강한 개체
+        {isKo ? '강한 개체' : 'Strong Entity'}
       </span>
       <span class="erd-leg">
         <svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true">
           <rect x="1" y="1" width="22" height="12" rx="1.5" class="erd-leg-ent" />
           <rect x="3.5" y="3.5" width="17" height="7" rx="0.5" class="erd-leg-ent-in" />
         </svg>
-        약한 개체
+        {isKo ? '약한 개체' : 'Weak Entity'}
       </span>
       <span class="erd-leg">
         <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><polygon points="11,1 21,7 11,13 1,7" class="erd-leg-rel" /></svg>
-        관계 (이중 = 식별)
+        {isKo ? '관계 (이중 = 식별)' : 'Relationship (Double = Identifying)'}
       </span>
       <span class="erd-leg">
         <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><ellipse cx="11" cy="7" rx="9.5" ry="5.5" class="erd-leg-attr" /></svg>
-        속성 (<span class="erd-u-pk">PK</span> · <span class="erd-u-part">부분키</span>)
+        {isKo ? '속성' : 'Attribute'} (<span class="erd-u-pk">PK</span> · <span class="erd-u-part">{isKo ? '부분키' : 'Partial Key'}</span>)
       </span>
     </div>
   </div>
 
   <!-- Panel 1: Execution Graph & Causal Model (12 tables) -->
   <div class="erd-panel" data-erd-panel="graph">
-    <svg viewBox="0 0 940 580" xmlns="http://www.w3.org/2000/svg" class="erd-svg" role="img" aria-label="실행 그래프와 인과 기록 테이블 12개의 피터 첸 ER 다이어그램">
+    <svg viewBox="0 0 940 580" xmlns="http://www.w3.org/2000/svg" class="erd-svg" role="img" aria-label={isKo ? '실행 그래프와 인과 기록 테이블 12개의 피터 첸 ER 다이어그램' : 'Peter Chen ER diagram of 12 execution graph and causal model tables'}>
       <!-- ==================== CONNECTOR LINES (drawn behind shapes) ==================== -->
       <!-- sessions attribute lines -->
       <line x1="366" y1="20" x2="418" y2="52" class="erd-line-attr" />
@@ -281,7 +285,7 @@
 
   <!-- Panel 2: Inventory, Keys, EDR, Triage, Meta (10 tables) -->
   <div class="erd-panel" data-erd-panel="ops" hidden>
-    <svg viewBox="0 0 940 520" xmlns="http://www.w3.org/2000/svg" class="erd-svg" role="img" aria-label="인벤토리, 키, EDR, 트리아지, 메타 테이블 10개의 피터 첸 ER 다이어그램">
+    <svg viewBox="0 0 940 520" xmlns="http://www.w3.org/2000/svg" class="erd-svg" role="img" aria-label={isKo ? '인벤토리, 키, EDR, 트리아지, 메타 테이블 10개의 피터 첸 ER 다이어그램' : 'Peter Chen ER diagram of 10 inventory, key, EDR, triage, and meta tables'}>
       <!-- ==================== CONNECTOR LINES ==================== -->
       <!-- users attrs & relations -->
       <line x1="224" y1="24" x2="224" y2="62" class="erd-line-attr" />
@@ -396,7 +400,7 @@
       <!-- sessions (Ref bridge to Tab 1) -->
       <rect x="462" y="224" width="132" height="46" rx="3" class="erd-ent ref" />
       <text x="528" y="245" text-anchor="middle" class="erd-ent-txt ref">sessions</text>
-      <text x="528" y="261" text-anchor="middle" class="erd-ref-sub">그래프 연결</text>
+      <text x="528" y="261" text-anchor="middle" class="erd-ref-sub">{isKo ? '그래프 연결' : 'Graph Link'}</text>
 
       <!-- session_marks (Strong) -->
       <rect x="748" y="190" width="144" height="44" rx="3" class="erd-ent" />

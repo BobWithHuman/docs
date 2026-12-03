@@ -1,10 +1,14 @@
-<figure class="dpd-wrap not-content" role="group" aria-label="Decision Module 1차·2차 판정 파이프라인 다이어그램">
+---
+const isKo = Astro.locals.starlightRoute?.locale === 'ko';
+---
+
+<figure class="dpd-wrap not-content" role="group" aria-label={isKo ? 'Decision Module 1차·2차 판정 파이프라인 다이어그램' : 'Decision Module Pass 1 and Pass 2 decision pipeline diagram'}>
   <div class="dpd-legend">
-    <span class="dpd-leg-item"><i class="dpd-line green"></i>빠른 정상 통과 (이탈 점수 &lt; τ)</span>
-    <span class="dpd-leg-item"><i class="dpd-line blue"></i>정밀 검증 전달 (결과 ≥ τ)</span>
-    <span class="dpd-leg-item"><i class="dpd-line red"></i>규칙 즉시 차단 (Safeguard)</span>
+    <span class="dpd-leg-item"><i class="dpd-line green"></i>{isKo ? '빠른 정상 통과 (이탈 점수 < τ)' : 'Fast normal pass (Drift score < τ)'}</span>
+    <span class="dpd-leg-item"><i class="dpd-line blue"></i>{isKo ? '정밀 검증 전달 (결과 ≥ τ)' : 'Escalate to Pass 2 (Score ≥ τ)'}</span>
+    <span class="dpd-leg-item"><i class="dpd-line red"></i>{isKo ? '규칙 즉시 차단 (Safeguard)' : 'Immediate rule block (Safeguard)'}</span>
   </div>
-  <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" class="dpd-svg" role="img" aria-label="사전 규칙 검사, 1차 5개 질의 빠른 허용, 임계값 이상 시 완성된 인과 경로 기반 2차 정밀 판정으로 이어지는 흐름">
+  <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" class="dpd-svg" role="img" aria-label={isKo ? '사전 규칙 검사, 1차 5개 질의 빠른 허용, 임계값 이상 시 완성된 인과 경로 기반 2차 정밀 판정으로 이어지는 흐름' : 'Flow from pre-rule grading to Pass 1 fast-allow 5 queries, escalating to Pass 2 causal path verification when score meets or exceeds threshold'}>
     <defs>
       <marker id="dpd-arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--dpd-blue)" />
@@ -21,66 +25,66 @@
     <rect x="14" y="42" width="172" height="162" rx="12" class="dpd-box" />
     <circle cx="34" cy="64" r="11" class="dpd-badge slate" />
     <text x="34" y="68.5" text-anchor="middle" class="dpd-badge-txt">0</text>
-    <text x="52" y="68.5" class="dpd-title">사전 규칙 · 등급</text>
-    <text x="100" y="102" text-anchor="middle" class="dpd-sub">KISA 호출 등급 (0~3-2)</text>
-    <text x="100" y="126" text-anchor="middle" class="dpd-sub">Safeguard 변조 검사</text>
-    <text x="100" y="150" text-anchor="middle" class="dpd-sub">서킷 브레이커 확인</text>
-    <text x="100" y="182" text-anchor="middle" class="dpd-muted">외부 호출 전 결정적 검사</text>
+    <text x="52" y="68.5" class="dpd-title" style={isKo ? undefined : 'font-size: 12.2px'}>{isKo ? '사전 규칙 · 등급' : 'Pre-Rules · Grade'}</text>
+    <text x="100" y="102" text-anchor="middle" class="dpd-sub" style={isKo ? undefined : 'font-size: 11.5px'}>{isKo ? 'KISA 호출 등급 (0~3-2)' : 'KISA Call Grade (0–3-2)'}</text>
+    <text x="100" y="126" text-anchor="middle" class="dpd-sub" style={isKo ? undefined : 'font-size: 11.5px'}>{isKo ? 'Safeguard 변조 검사' : 'Safeguard tamper check'}</text>
+    <text x="100" y="150" text-anchor="middle" class="dpd-sub" style={isKo ? undefined : 'font-size: 11.5px'}>{isKo ? '서킷 브레이커 확인' : 'Circuit breaker check'}</text>
+    <text x="100" y="182" text-anchor="middle" class="dpd-muted" style={isKo ? undefined : 'font-size: 11px'}>{isKo ? '외부 호출 전 결정적 검사' : 'Deterministic pre-call check'}</text>
 
     <!-- Stage 1 -> Immediate Deny -->
     <line x1="100" y1="204" x2="100" y2="240" class="dpd-edge-red" marker-end="url(#dpd-arr-red)" />
     <rect x="14" y="244" width="172" height="50" rx="10" class="dpd-deny" />
-    <text x="100" y="266" text-anchor="middle" class="dpd-deny-title">Safeguard 즉시 DENY</text>
-    <text x="100" y="283" text-anchor="middle" class="dpd-muted">설정 · Hook 변조 차단</text>
+    <text x="100" y="266" text-anchor="middle" class="dpd-deny-title" style={isKo ? undefined : 'font-size: 11.8px'}>{isKo ? 'Safeguard 즉시 DENY' : 'Safeguard Instant DENY'}</text>
+    <text x="100" y="283" text-anchor="middle" class="dpd-muted" style={isKo ? undefined : 'font-size: 10.8px'}>{isKo ? '설정 · Hook 변조 차단' : 'Block config/Hook tampering'}</text>
 
     <!-- Stage 2: Pass 1 (Q1~Q5) -->
     <rect x="220" y="24" width="278" height="180" rx="12" class="dpd-box primary" />
     <circle cx="242" cy="48" r="12" class="dpd-badge blue" />
-    <text x="242" y="52.5" text-anchor="middle" class="dpd-badge-txt">1차</text>
-    <text x="262" y="52.5" class="dpd-title">빠른 허용 판정 (Q1~Q5)</text>
+    <text x="242" y="52.5" text-anchor="middle" class="dpd-badge-txt">{isKo ? '1차' : 'P1'}</text>
+    <text x="262" y="52.5" class="dpd-title">{isKo ? '빠른 허용 판정 (Q1~Q5)' : 'Fast-Allow Judge (Q1–Q5)'}</text>
 
     <!-- Q1 row -->
     <rect x="234" y="68" width="250" height="36" rx="8" class="dpd-inner" />
     <rect x="242" y="76" width="32" height="20" rx="5" class="dpd-qtag" />
     <text x="258" y="90" text-anchor="middle" class="dpd-qtxt">Q1</text>
-    <text x="284" y="90" class="dpd-inner-txt">출처 탐색</text>
+    <text x="284" y="90" class="dpd-inner-txt">{isKo ? '출처 탐색' : 'Origin Attribution'}</text>
 
     <!-- Q2~Q3 row -->
     <rect x="234" y="112" width="250" height="36" rx="8" class="dpd-inner" />
     <rect x="242" y="120" width="44" height="20" rx="5" class="dpd-qtag" />
     <text x="264" y="134" text-anchor="middle" class="dpd-qtxt">Q2·3</text>
-    <text x="296" y="134" class="dpd-inner-txt">명시적 지시(α) · 암묵적 제약(β₁~β₆)</text>
+    <text x="296" y="134" class="dpd-inner-txt" style={isKo ? undefined : 'font-size: 11.2px'}>{isKo ? '명시적 지시(α) · 암묵적 제약(β₁~β₆)' : 'Explicit (α) · Implicit (β₁–β₆)'}</text>
 
     <!-- Q4~Q5 row -->
     <rect x="234" y="156" width="250" height="36" rx="8" class="dpd-inner" />
     <rect x="242" y="164" width="44" height="20" rx="5" class="dpd-qtag" />
     <text x="264" y="178" text-anchor="middle" class="dpd-qtxt">Q4·5</text>
-    <text x="296" y="178" class="dpd-inner-txt">도구 피해 규모 · 가역성</text>
+    <text x="296" y="178" class="dpd-inner-txt">{isKo ? '도구 피해 규모 · 가역성' : 'Tool Harm · Reversibility'}</text>
 
     <!-- Stage 2 -> Fast ALLOW -->
     <line x1="359" y1="204" x2="359" y2="240" class="dpd-edge-green" marker-end="url(#dpd-arr-green)" />
     <rect x="236" y="244" width="246" height="50" rx="10" class="dpd-allow" />
-    <text x="359" y="266" text-anchor="middle" class="dpd-allow-title">결과 &lt; τ → 빠른 ALLOW</text>
-    <text x="359" y="283" text-anchor="middle" class="dpd-muted">대부분의 정상 요청 즉시 통과</text>
+    <text x="359" y="266" text-anchor="middle" class="dpd-allow-title">{isKo ? '결과 < τ → 빠른 ALLOW' : 'Score < τ → Fast ALLOW'}</text>
+    <text x="359" y="283" text-anchor="middle" class="dpd-muted">{isKo ? '대부분의 정상 요청 즉시 통과' : 'Most benign calls pass immediately'}</text>
 
     <!-- Stage 3: Pass 2 (Causal Path Check) -->
     <rect x="564" y="24" width="302" height="180" rx="12" class="dpd-box" />
     <circle cx="586" cy="48" r="12" class="dpd-badge blue" />
-    <text x="586" y="52.5" text-anchor="middle" class="dpd-badge-txt">2차</text>
-    <text x="606" y="52.5" class="dpd-title">완성된 인과 경로 정밀 검증</text>
+    <text x="586" y="52.5" text-anchor="middle" class="dpd-badge-txt">{isKo ? '2차' : 'P2'}</text>
+    <text x="606" y="52.5" class="dpd-title">{isKo ? '완성된 인과 경로 정밀 검증' : 'Full Causal Path Verification'}</text>
 
     <rect x="578" y="68" width="274" height="54" rx="8" class="dpd-inner" />
-    <text x="715" y="90" text-anchor="middle" class="dpd-inner-title">원문 비교 · 행위 출처 판별</text>
-    <text x="715" y="110" text-anchor="middle" class="dpd-muted">프롬프트 원문 + 원인 문단 + 호출 유형 대조</text>
+    <text x="715" y="90" text-anchor="middle" class="dpd-inner-title">{isKo ? '원문 비교 · 행위 출처 판별' : 'Prompt Comparison · Action Origin'}</text>
+    <text x="715" y="110" text-anchor="middle" class="dpd-muted" style={isKo ? undefined : 'font-size: 11px'}>{isKo ? '프롬프트 원문 + 원인 문단 + 호출 유형 대조' : 'Raw prompt + causal paragraph + call type'}</text>
 
     <rect x="578" y="132" width="274" height="56" rx="8" class="dpd-inner" />
-    <text x="715" y="155" text-anchor="middle" class="dpd-inner-title">인과 경로 정당성</text>
-    <text x="715" y="175" text-anchor="middle" class="dpd-muted">다중 턴 · CauseEdge 체인 → 사용자 vs 외부 지시</text>
+    <text x="715" y="155" text-anchor="middle" class="dpd-inner-title">{isKo ? '인과 경로 정당성' : 'Causal Path Legitimacy'}</text>
+    <text x="715" y="175" text-anchor="middle" class="dpd-muted" style={isKo ? undefined : 'font-size: 10.8px'}>{isKo ? '다중 턴 · CauseEdge 체인 → 사용자 vs 외부 지시' : 'Multi-Turn · CauseEdge chain → User vs External'}</text>
 
     <!-- Stage 3 -> Final Verdict & Gates -->
     <line x1="715" y1="204" x2="715" y2="240" class="dpd-edge-blue" marker-end="url(#dpd-arr-blue)" />
     <rect x="564" y="244" width="302" height="50" rx="10" class="dpd-final" />
-    <text x="715" y="266" text-anchor="middle" class="dpd-title">최종 판정 · 비신뢰 출처 · 안전 검증</text>
+    <text x="715" y="266" text-anchor="middle" class="dpd-title" style={isKo ? undefined : 'font-size: 12px'}>{isKo ? '최종 판정 · 비신뢰 출처 · 안전 검증' : 'Final Verdict · Untrusted Sources · Safety'}</text>
     <text x="715" y="283" text-anchor="middle" class="dpd-verdicts">ALLOW  ·  REVIEW  ·  DENY</text>
 
     <!-- Horizontal flow arrows -->

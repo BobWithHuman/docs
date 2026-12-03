@@ -2,7 +2,9 @@
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { Icon } from '@astrojs/starlight/components';
 
-const { entry, sidebar } = Astro.locals.starlightRoute;
+const { entry, sidebar, locale } = Astro.locals.starlightRoute;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const homeHref = locale === 'ko' ? `${base}/ko/` : `${base}/`;
 // Labels of the (possibly nested) sidebar groups containing the current page
 const findTrail = (entries) => {
   for (const e of entries) {
@@ -19,7 +21,7 @@ const hold = entry.data.hold === true;
 ---
 
 <nav class="breadcrumbs" aria-label="Breadcrumb">
-  <a href={import.meta.env.BASE_URL} aria-label="Home"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" /></svg></a>
+  <a href={homeHref} aria-label="Home"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" /></svg></a>
   {trail.map((label) => <><Icon name="right-caret" /><span>{label}</span></>)}
   <Icon name="right-caret" />
   <span aria-current="page">{entry.data.title}</span>

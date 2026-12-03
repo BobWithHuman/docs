@@ -3,20 +3,21 @@ interface Props {
   focus?: 'all' | 'intent';
 }
 const { focus = 'all' } = Astro.props;
+const isKo = Astro.locals.starlightRoute?.locale === 'ko';
 ---
 
 <figure
   class:list={['cid-wrap', 'not-content', focus === 'intent' && 'cid-focus-intent']}
   role="group"
-  aria-label="Collector Ingress 파이프라인 다이어그램"
+  aria-label={isKo ? 'Collector Ingress 파이프라인 다이어그램' : 'Collector Ingress Pipeline diagram'}
 >
   <div class="cid-legend">
-    <span class="cid-leg-item"><i class="cid-line blue"></i>정상 파이프라인 (Hook → 정규화)</span>
-    <span class="cid-leg-item"><i class="cid-line green"></i>의도 작성 지시문 반환 (Hook 응답)</span>
-    <span class="cid-leg-item"><i class="cid-line red"></i>조기 차단 반환 (폐기 키 · 정지 기기)</span>
-    <span class="cid-leg-item"><i class="cid-line slate"></i>세션 상태 · 커서 조회</span>
+    <span class="cid-leg-item"><i class="cid-line blue"></i>{isKo ? '정상 파이프라인 (Hook → 정규화)' : 'Normal pipeline (Hook → Normalization)'}</span>
+    <span class="cid-leg-item"><i class="cid-line green"></i>{isKo ? '의도 작성 지시문 반환 (Hook 응답)' : 'Intent capture instruction (Hook response)'}</span>
+    <span class="cid-leg-item"><i class="cid-line red"></i>{isKo ? '조기 차단 반환 (폐기 키 · 정지 기기)' : 'Early block (revoked key · stopped device)'}</span>
+    <span class="cid-leg-item"><i class="cid-line slate"></i>{isKo ? '세션 상태 · 커서 조회' : 'Session state & cursor lookup'}</span>
   </div>
-  <svg viewBox="0 0 880 348" xmlns="http://www.w3.org/2000/svg" class="cid-svg" role="img" aria-label="에이전트 Hook이 인증·기기 정지 미들웨어, 7종 에이전트 어댑터, 이벤트 정규화를 거쳐 Generator로 전달되고, 정규화 단계에서 의도 작성 지시문이 에이전트로 반환되는 흐름">
+  <svg viewBox="0 0 880 348" xmlns="http://www.w3.org/2000/svg" class="cid-svg" role="img" aria-label={isKo ? '에이전트 Hook이 인증·기기 정지 미들웨어, 7종 에이전트 어댑터, 이벤트 정규화를 거쳐 Generator로 전달되고, 정규화 단계에서 의도 작성 지시문이 에이전트로 반환되는 흐름' : 'Flow of Agent Hooks through auth and device-stop middleware, 7 agent adapters, and event normalization to Generator, with intent capture instructions returned to the agent'}>
     <defs>
       <marker id="cid-arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--cid-blue)" />
@@ -39,19 +40,19 @@ const { focus = 'all' } = Astro.props;
     <!-- Top Return Path: Intent Capture Instruction back to Agent -->
     <g class="cid-intent-focus">
       <path d="M 611 92 L 611 25 L 82 25 L 82 59" class="cid-edge-green" marker-end="url(#cid-arr-green)" />
-      <rect x="196" y="12" width="302" height="25" rx="12.5" class="cid-return-pill" />
-      <text x="347" y="29" text-anchor="middle" class="cid-return-txt">[의도] 작성 지시문 반환 (UserPromptSubmit)</text>
+      <rect x={isKo ? '196' : '182'} y="12" width={isKo ? '302' : '330'} height="25" rx="12.5" class="cid-return-pill" />
+      <text x="347" y="29" text-anchor="middle" class="cid-return-txt">{isKo ? '[의도] 작성 지시문 반환 (UserPromptSubmit)' : 'Return [Intent] Instruction (UserPromptSubmit)'}</text>
     </g>
 
     <!-- Left: Agent Hooks -->
     <g class="cid-intent-focus">
-      <text x="82" y="76" text-anchor="middle" class="cid-col-title">에이전트 Hook</text>
+      <text x="82" y="76" text-anchor="middle" class="cid-col-title">{isKo ? '에이전트 Hook' : 'Agent Hooks'}</text>
       <rect x="12" y="88" width="140" height="54" rx="10" class="cid-ext-box" />
       <text x="82" y="111" text-anchor="middle" class="cid-box-title">Claude Code</text>
       <text x="82" y="130" text-anchor="middle" class="cid-mono">/v1/hooks/&lt;Event&gt;</text>
 
       <rect x="12" y="158" width="140" height="54" rx="10" class="cid-ext-box" />
-      <text x="82" y="181" text-anchor="middle" class="cid-box-title">타 에이전트 6종</text>
+      <text x="82" y="181" text-anchor="middle" class="cid-box-title">{isKo ? '타 에이전트 6종' : '6 Other Agents'}</text>
       <text x="82" y="200" text-anchor="middle" class="cid-mono">/v1/hooks/&#123;agent&#125;/...</text>
     </g>
 
@@ -60,17 +61,17 @@ const { focus = 'all' } = Astro.props;
       <rect x="202" y="92" width="144" height="106" rx="11" class="cid-step-box" />
       <circle cx="222" cy="114" r="11" class="cid-badge" />
       <text x="222" y="118.5" text-anchor="middle" class="cid-badge-txt">1</text>
-      <text x="240" y="118.5" class="cid-step-title">인증 · 기기 정지</text>
-      <text x="274" y="146" text-anchor="middle" class="cid-step-sub">Bearer 키 검증</text>
-      <text x="274" y="165" text-anchor="middle" class="cid-step-sub">기기 정지 여부 확인</text>
-      <text x="274" y="184" text-anchor="middle" class="cid-step-muted">미들웨어 통과</text>
+      <text x="240" y="118.5" class="cid-step-title">{isKo ? '인증 · 기기 정지' : 'Auth & Stop'}</text>
+      <text x="274" y="146" text-anchor="middle" class="cid-step-sub">{isKo ? 'Bearer 키 검증' : 'Bearer key check'}</text>
+      <text x="274" y="165" text-anchor="middle" class="cid-step-sub">{isKo ? '기기 정지 여부 확인' : 'Device stop check'}</text>
+      <text x="274" y="184" text-anchor="middle" class="cid-step-muted">{isKo ? '미들웨어 통과' : 'Middleware pass'}</text>
 
       <!-- Step 1 Early Deny Branch -->
       <line x1="274" y1="198" x2="274" y2="256" class="cid-edge-red" marker-end="url(#cid-arr-red)" />
-      <text x="283" y="232" class="cid-edge-lbl-red">폐기 키 · 정지 기기</text>
+      <text x="283" y="232" class="cid-edge-lbl-red">{isKo ? '폐기 키 · 정지 기기' : 'Revoked key · Stopped'}</text>
       <rect x="202" y="260" width="144" height="54" rx="10" class="cid-deny-box" />
-      <text x="274" y="283" text-anchor="middle" class="cid-deny-title">PreToolUse 즉시 DENY</text>
-      <text x="274" y="301" text-anchor="middle" class="cid-step-sub">HTTP 200 차단 응답</text>
+      <text x="274" y="283" text-anchor="middle" class="cid-deny-title">{isKo ? 'PreToolUse 즉시 DENY' : 'PreToolUse DENY'}</text>
+      <text x="274" y="301" text-anchor="middle" class="cid-step-sub" style={isKo ? undefined : 'font-size: 11.5px'}>{isKo ? 'HTTP 200 차단 응답' : 'HTTP 200 block resp.'}</text>
     </g>
 
     <!-- Step 2: 7 Agent Adapters -->
@@ -78,10 +79,10 @@ const { focus = 'all' } = Astro.props;
       <rect x="372" y="92" width="144" height="106" rx="11" class="cid-step-box" />
       <circle cx="392" cy="114" r="11" class="cid-badge" />
       <text x="392" y="118.5" text-anchor="middle" class="cid-badge-txt">2</text>
-      <text x="410" y="118.5" class="cid-step-title">에이전트 어댑터</text>
-      <text x="444" y="146" text-anchor="middle" class="cid-step-sub">6종 Hook · 도구명</text>
-      <text x="444" y="165" text-anchor="middle" class="cid-step-sub">Claude 기준 변환</text>
-      <text x="444" y="184" text-anchor="middle" class="cid-step-muted">재전송 영수증 확인</text>
+      <text x="410" y="118.5" class="cid-step-title" style={isKo ? undefined : 'font-size: 12px'}>{isKo ? '에이전트 어댑터' : 'Agent Adapters'}</text>
+      <text x="444" y="146" text-anchor="middle" class="cid-step-sub" style={isKo ? undefined : 'font-size: 11.2px'}>{isKo ? '6종 Hook · 도구명' : '6 Hooks & tool names'}</text>
+      <text x="444" y="165" text-anchor="middle" class="cid-step-sub" style={isKo ? undefined : 'font-size: 11.2px'}>{isKo ? 'Claude 기준 변환' : 'Map to Claude schema'}</text>
+      <text x="444" y="184" text-anchor="middle" class="cid-step-muted" style={isKo ? undefined : 'font-size: 11px'}>{isKo ? '재전송 영수증 확인' : 'Dedup receipt check'}</text>
     </g>
 
     <!-- Step 3: Event Normalization (highlighted in intent focus) -->
@@ -89,27 +90,27 @@ const { focus = 'all' } = Astro.props;
       <rect x="542" y="92" width="138" height="106" rx="11" class="cid-step-box accent cid-step3-box" />
       <circle cx="562" cy="114" r="11" class="cid-badge" />
       <text x="562" y="118.5" text-anchor="middle" class="cid-badge-txt">3</text>
-      <text x="580" y="118.5" class="cid-step-title">이벤트 정규화</text>
-      <text x="611" y="146" text-anchor="middle" class="cid-step-sub">순번 · SubGraph 부여</text>
-      <text x="611" y="165" text-anchor="middle" class="cid-step-sub cid-intent-line">[의도] 분리 · 병합</text>
-      <text x="611" y="184" text-anchor="middle" class="cid-step-muted">외부 출처 표기</text>
+      <text x="580" y="118.5" class="cid-step-title" style={isKo ? undefined : 'font-size: 12px'}>{isKo ? '이벤트 정규화' : 'Normalization'}</text>
+      <text x="611" y="146" text-anchor="middle" class="cid-step-sub" style={isKo ? undefined : 'font-size: 11.2px'}>{isKo ? '순번 · SubGraph 부여' : 'Order & SubGraph ID'}</text>
+      <text x="611" y="165" text-anchor="middle" class="cid-step-sub cid-intent-line" style={isKo ? undefined : 'font-size: 11.2px'}>{isKo ? '[의도] 분리 · 병합' : 'Split & merge [Intent]'}</text>
+      <text x="611" y="184" text-anchor="middle" class="cid-step-muted" style={isKo ? undefined : 'font-size: 11px'}>{isKo ? '외부 출처 표기' : 'Tag external origins'}</text>
     </g>
 
     <!-- Step 3 State Store -->
     <g class="cid-dim-in-intent">
       <line x1="611" y1="200" x2="611" y2="256" class="cid-edge-slate" marker-start="url(#cid-arr-slate)" marker-end="url(#cid-arr-slate)" />
-      <text x="620" y="232" class="cid-edge-lbl-slate">원자 갱신</text>
+      <text x="620" y="232" class="cid-edge-lbl-slate">{isKo ? '원자 갱신' : 'Atomic update'}</text>
       <rect x="526" y="260" width="154" height="54" rx="10" class="cid-store-box" />
-      <text x="603" y="283" text-anchor="middle" class="cid-box-title">세션 상태 저장소</text>
-      <text x="603" y="301" text-anchor="middle" class="cid-step-sub">Redis · 커서 복구</text>
+      <text x="603" y="283" text-anchor="middle" class="cid-box-title" style={isKo ? undefined : 'font-size: 12.2px'}>{isKo ? '세션 상태 저장소' : 'Session State Store'}</text>
+      <text x="603" y="301" text-anchor="middle" class="cid-step-sub" style={isKo ? undefined : 'font-size: 11.2px'}>{isKo ? 'Redis · 커서 복구' : 'Redis · Cursor recovery'}</text>
     </g>
 
     <!-- Right: Generator -->
     <g class="cid-dim-in-intent">
-      <text x="796" y="72" text-anchor="middle" class="cid-col-title">내부 전달</text>
+      <text x="796" y="72" text-anchor="middle" class="cid-col-title">{isKo ? '내부 전달' : 'Internal Dispatch'}</text>
       <rect x="726" y="92" width="142" height="106" rx="11" class="cid-gen-box" />
       <text x="797" y="127" text-anchor="middle" class="cid-box-title">Generator</text>
-      <text x="797" y="149" text-anchor="middle" class="cid-step-sub">13종 정규화 이벤트</text>
+      <text x="797" y="149" text-anchor="middle" class="cid-step-sub" style={isKo ? undefined : 'font-size: 11.2px'}>{isKo ? '13종 정규화 이벤트' : '13 Normalized Events'}</text>
       <text x="797" y="171" text-anchor="middle" class="cid-mono">POST /v1/events/...</text>
     </g>
 

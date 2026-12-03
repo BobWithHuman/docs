@@ -2,15 +2,28 @@
 // Implementation status table generated from src/data/status.json (same source as the heading labels).
 import status from '../data/status.json';
 
+const isKo = Astro.locals.starlightRoute?.locale === 'ko';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const tone = { 구현됨: 'done', 예정: 'planned', 미정: 'open' };
+const prefix = isKo ? `${base}/ko` : base;
+const tone = { 구현됨: 'done', 예정: 'planned', 미정: 'open' } as const;
+const statusLabel = (s: string) => {
+  if (isKo) return s;
+  if (s === '구현됨') return 'Implemented';
+  if (s === '예정') return 'Planned';
+  if (s === '미정') return 'TBD';
+  return s;
+};
 const rows = Object.entries(status).filter(([key]) => !key.startsWith('$'));
 const modules = [...new Set(rows.map(([, item]) => item.module))];
 ---
 
 <table class="status-table">
   <thead>
-    <tr><th>모듈</th><th>항목</th><th>상태</th></tr>
+    <tr>
+      <th>{isKo ? '모듈' : 'Module'}</th>
+      <th>{isKo ? '항목' : 'Capability'}</th>
+      <th>{isKo ? '상태' : 'Status'}</th>
+    </tr>
   </thead>
   <tbody>
     {modules.map((module) =>
@@ -19,8 +32,18 @@ const modules = [...new Set(rows.map(([, item]) => item.module))];
         .map(([, item], i, list) => (
           <tr>
             {i === 0 && <td rowspan={list.length}><strong>{module}</strong></td>}
-            <td>{item.page ? <a href={base + item.page}>{item.title}</a> : item.title}</td>
-            <td><span class={`status-pill status-${tone[item.status] ?? 'unknown'}`}>{item.status}</span></td>
+            <td>
+              {item.page ? (
+                <a href={prefix + item.page}>{isKo ? item.title : (item.title_en ?? item.title)}</a>
+              ) : (
+                isKo ? item.title : (item.title_en ?? item.title)
+              )}
+            </td>
+            <td>
+              <span class={`status-pill status-${tone[item.status as keyof typeof tone] ?? 'unknown'}`}>
+                {statusLabel(item.status)}
+              </span>
+            </td>
           </tr>
         ))
     )}

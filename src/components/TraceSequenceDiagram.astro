@@ -1,10 +1,14 @@
-<figure class="tsd-wrap not-content" role="group" aria-label="Decision Module 1차·2차 판정 시퀀스 다이어그램">
+---
+const isKo = Astro.locals.starlightRoute?.locale === 'ko';
+---
+
+<figure class="tsd-wrap not-content" role="group" aria-label={isKo ? 'Decision Module 1차·2차 판정 시퀀스 다이어그램' : 'Decision Module Pass 1 and Pass 2 sequence diagram'}>
   <div class="tsd-legend">
-    <span class="tsd-leg-item"><i class="tsd-line blue"></i>동기 요청 · 판정</span>
-    <span class="tsd-leg-item"><i class="tsd-line green"></i>1차 빠른 허용 (ALLOW)</span>
-    <span class="tsd-leg-item"><i class="tsd-line slate"></i>응답 · 비동기 그래프 기록</span>
+    <span class="tsd-leg-item"><i class="tsd-line blue"></i>{isKo ? '동기 요청 · 판정' : 'Sync request & verdict'}</span>
+    <span class="tsd-leg-item"><i class="tsd-line green"></i>{isKo ? '1차 빠른 허용 (ALLOW)' : 'Pass 1 fast allow (ALLOW)'}</span>
+    <span class="tsd-leg-item"><i class="tsd-line slate"></i>{isKo ? '응답 · 비동기 그래프 기록' : 'Response & async graph write'}</span>
   </div>
-  <svg viewBox="0 0 880 462" xmlns="http://www.w3.org/2000/svg" class="tsd-svg" role="img" aria-label="Collector·Generator, Decision Module, PostgreSQL, Jev·JevStyle API 간의 1차 빠른 허용과 2차 인과 경로 검증 시퀀스">
+  <svg viewBox="0 0 880 462" xmlns="http://www.w3.org/2000/svg" class="tsd-svg" role="img" aria-label={isKo ? 'Collector·Generator, Decision Module, PostgreSQL, Jev·JevStyle API 간의 1차 빠른 허용과 2차 인과 경로 검증 시퀀스' : 'Sequence diagram of Pass 1 fast allow and Pass 2 causal path verification across Collector/Generator, Decision Module, PostgreSQL, and Jev/JevStyle API'}>
     <defs>
       <marker id="tsd-arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--tsd-blue)" />
@@ -43,65 +47,65 @@
     <!-- Step 1: PreToolUse request -->
     <line x1="112" y1="84" x2="334" y2="84" class="tsd-edge-blue" marker-end="url(#tsd-arr-blue)" />
     <rect x="132" y="63" width="186" height="17" rx="4" class="tsd-lbl-bg" />
-    <text x="225" y="75.5" text-anchor="middle" class="tsd-lbl">1. PreToolUse 요청 (Call · Intent)</text>
+    <text x="225" y="75.5" text-anchor="middle" class="tsd-lbl">{isKo ? '1. PreToolUse 요청 (Call · Intent)' : '1. PreToolUse Req (Call · Intent)'}</text>
 
     <!-- Step 2: Fetch candidate SubGraphs -->
     <line x1="346" y1="116" x2="554" y2="116" class="tsd-edge-slate" marker-start="url(#tsd-arr-slate)" marker-end="url(#tsd-arr-slate)" />
-    <rect x="372" y="95" width="156" height="17" rx="4" class="tsd-lbl-bg" />
-    <text x="450" y="107.5" text-anchor="middle" class="tsd-lbl">2. 후보 SubGraph · 문단 조회</text>
+    <rect x={isKo ? '372' : '356'} y="95" width={isKo ? '156' : '188'} height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="450" y="107.5" text-anchor="middle" class="tsd-lbl">{isKo ? '2. 후보 SubGraph · 문단 조회' : '2. Fetch SubGraphs & Paragraphs'}</text>
 
     <!-- Step 3: Pass 1 Query (Q1~Q5) -->
     <line x1="344" y1="150" x2="764" y2="150" class="tsd-edge-blue" marker-end="url(#tsd-arr-blue)" />
-    <rect x="374" y="129" width="362" height="17" rx="4" class="tsd-lbl-bg" />
-    <text x="555" y="141.5" text-anchor="middle" class="tsd-lbl strong">3. 1차 질의 일괄 전송 (Q1 반사실 출처 + Q2~Q5 화용론 의도 · 위험도)</text>
+    <rect x={isKo ? '374' : '360'} y="129" width={isKo ? '362' : '390'} height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="555" y="141.5" text-anchor="middle" class="tsd-lbl strong" style={isKo ? undefined : 'font-size: 11px'}>{isKo ? '3. 1차 질의 일괄 전송 (Q1 반사실 출처 + Q2~Q5 화용론 의도 · 위험도)' : '3. Batch Pass 1 (Q1 Counterfactual Attribution + Q2–Q5 Intent & Risk)'}</text>
 
     <!-- Step 3 Return -->
     <line x1="766" y1="182" x2="346" y2="182" class="tsd-edge-ret" marker-end="url(#tsd-arr-slate)" />
-    <rect x="456" y="161" width="198" height="17" rx="4" class="tsd-lbl-bg" />
-    <text x="555" y="173.5" text-anchor="middle" class="tsd-lbl">원인 확률 분포 · 이탈 점수 산출</text>
+    <rect x={isKo ? '456' : '440'} y="161" width={isKo ? '198' : '230'} height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="555" y="173.5" text-anchor="middle" class="tsd-lbl">{isKo ? '원인 확률 분포 · 이탈 점수 산출' : 'Cause probabilities & Intent Drift score'}</text>
 
     <!-- ALT Frame Outline & Guards (transparent fill so lifelines show through) -->
     <rect x="36" y="202" width="808" height="202" rx="10" class="tsd-alt-frame" />
 
     <!-- Branch A (Fast ALLOW) -->
     <path d="M 36 202 L 246 202 L 236 224 L 36 224 Z" class="tsd-guard-allow" />
-    <text x="48" y="217" class="tsd-guard-txt allow">alt  [결과 &lt; τ · 정상 호출]</text>
+    <text x="48" y="217" class="tsd-guard-txt allow">{isKo ? 'alt  [결과 < τ · 정상 호출]' : 'alt  [Score < τ · Normal Call]'}</text>
 
     <line x1="336" y1="246" x2="116" y2="246" class="tsd-edge-green" marker-end="url(#tsd-arr-green)" />
     <rect x="142" y="226" width="166" height="17" rx="4" class="tsd-lbl-bg allow" />
-    <text x="225" y="238.5" text-anchor="middle" class="tsd-lbl green">빠른 ALLOW 반환 (2차 생략)</text>
+    <text x="225" y="238.5" text-anchor="middle" class="tsd-lbl green">{isKo ? '빠른 ALLOW 반환 (2차 생략)' : 'Fast ALLOW (skip Pass 2)'}</text>
 
     <!-- Divider -->
     <line x1="36" y1="262" x2="844" y2="262" class="tsd-alt-div" />
 
     <!-- Branch B (Pass 2 Causal Verification) -->
     <path d="M 36 262 L 272 262 L 262 284 L 36 284 Z" class="tsd-guard-blue" />
-    <text x="48" y="277" class="tsd-guard-txt blue">[결과 ≥ τ 또는 고위험 변경]</text>
+    <text x="48" y="277" class="tsd-guard-txt blue">{isKo ? '[결과 ≥ τ 또는 고위험 변경]' : '[Score ≥ τ or High-Risk Change]'}</text>
 
     <!-- Step 4: Load prompt & CauseEdge chain -->
     <line x1="346" y1="306" x2="554" y2="306" class="tsd-edge-slate" marker-start="url(#tsd-arr-slate)" marker-end="url(#tsd-arr-slate)" />
-    <rect x="348" y="285" width="204" height="17" rx="4" class="tsd-lbl-bg alt" />
-    <text x="450" y="297.5" text-anchor="middle" class="tsd-lbl">4. 원문 · 이전 CauseEdge → 인과 경로 완성</text>
+    <rect x={isKo ? '348' : '346'} y="285" width={isKo ? '204' : '208'} height="17" rx="4" class="tsd-lbl-bg alt" />
+    <text x="450" y="297.5" text-anchor="middle" class="tsd-lbl" style={isKo ? undefined : 'font-size: 11px'}>{isKo ? '4. 원문 · 이전 CauseEdge → 인과 경로 완성' : '4. Prompt & CauseEdges → Causal Path'}</text>
 
     <!-- Step 5: Pass 2 Query -->
     <line x1="344" y1="338" x2="764" y2="338" class="tsd-edge-blue" marker-end="url(#tsd-arr-blue)" />
-    <rect x="394" y="317" width="322" height="17" rx="4" class="tsd-lbl-bg alt" />
-    <text x="555" y="329.5" text-anchor="middle" class="tsd-lbl strong">5. 2차 질의 (완성된 인과 경로 + 원문 + 유형별 예외 검증)</text>
+    <rect x={isKo ? '394' : '380'} y="317" width={isKo ? '322' : '350'} height="17" rx="4" class="tsd-lbl-bg alt" />
+    <text x="555" y="329.5" text-anchor="middle" class="tsd-lbl strong" style={isKo ? undefined : 'font-size: 11px'}>{isKo ? '5. 2차 질의 (완성된 인과 경로 + 원문 + 유형별 예외 검증)' : '5. Pass 2 (Full Causal Path + Raw Prompt + Call-Type Checks)'}</text>
 
     <!-- Step 5 Return -->
     <line x1="766" y1="366" x2="346" y2="366" class="tsd-edge-ret" marker-end="url(#tsd-arr-slate)" />
-    <rect x="492" y="346" width="126" height="17" rx="4" class="tsd-lbl-bg alt" />
-    <text x="555" y="358.5" text-anchor="middle" class="tsd-lbl">정밀 검증 결과 반환</text>
+    <rect x={isKo ? '492' : '478'} y="346" width={isKo ? '126' : '154'} height="17" rx="4" class="tsd-lbl-bg alt" />
+    <text x="555" y="358.5" text-anchor="middle" class="tsd-lbl">{isKo ? '정밀 검증 결과 반환' : 'Return verification result'}</text>
 
     <!-- Final Verdict Return -->
     <line x1="336" y1="392" x2="116" y2="392" class="tsd-edge-blue" marker-end="url(#tsd-arr-blue)" />
-    <rect x="122" y="372" width="206" height="17" rx="4" class="tsd-lbl-bg alt" />
-    <text x="225" y="384.5" text-anchor="middle" class="tsd-lbl blue">최종 판정 반환 (ALLOW · REVIEW · DENY)</text>
+    <rect x={isKo ? '122' : '118'} y="372" width={isKo ? '206' : '214'} height="17" rx="4" class="tsd-lbl-bg alt" />
+    <text x="225" y="384.5" text-anchor="middle" class="tsd-lbl blue">{isKo ? '최종 판정 반환 (ALLOW · REVIEW · DENY)' : 'Final Verdict (ALLOW · REVIEW · DENY)'}</text>
 
     <!-- Step 6: Async persistence -->
     <line x1="344" y1="436" x2="554" y2="436" class="tsd-edge-ret" marker-end="url(#tsd-arr-slate)" />
-    <rect x="364" y="415" width="172" height="17" rx="4" class="tsd-lbl-bg" />
-    <text x="450" y="427.5" text-anchor="middle" class="tsd-lbl muted">6. CauseEdge · 추적 근거 비동기 기록</text>
+    <rect x={isKo ? '364' : '356'} y="415" width={isKo ? '172' : '188'} height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="450" y="427.5" text-anchor="middle" class="tsd-lbl muted">{isKo ? '6. CauseEdge · 추적 근거 비동기 기록' : '6. Async write CauseEdge & trace'}</text>
   </svg>
 </figure>
 

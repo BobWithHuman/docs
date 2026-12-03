@@ -1,29 +1,149 @@
 {
-  "$comment": "구현 상태 목록. status는 구현됨 / 예정 / 미정 중 하나. 제목 옆 라벨은 '미정'일 때만 그려집니다. 사용법: Overview > How to Read",
-  "collector-ingress": { "module": "Collector", "title": "Hook 이벤트 수신·정규화 (/v1/hooks/<Event>, 13종)", "status": "구현됨", "page": "/engine/collector/ingress-and-adapters/" },
-  "collector-adapters": { "module": "Collector", "title": "멀티 에이전트 어댑터 (/v1/hooks/{agent}/{event}, 7종)", "status": "구현됨", "page": "/engine/collector/ingress-and-adapters/" },
-  "collector-intent": { "module": "Collector", "title": "Intent Capture ([의도] 주입·추출 및 트랜스크립트 보조)", "status": "구현됨", "page": "/engine/collector/intent-capture/" },
-  "collector-enforcement": { "module": "Collector", "title": "모드(record·shadow·enforce), Fail-Closed, MCP 집행(Hook / extAuthz)", "status": "구현됨", "page": "/engine/collector/egress-and-enforcement/" },
+  "$comment": "Implementation status registry. status is 구현됨 / 예정 / 미정. Used by StatusTable.astro (EN & KO).",
+  "collector-ingress": {
+    "module": "Collector",
+    "title": "Hook 이벤트 수신·정규화 (/v1/hooks/<Event>, 13종)",
+    "title_en": "Hook event ingress & normalization (/v1/hooks/<Event>, 13 event types)",
+    "status": "구현됨",
+    "page": "/engine/collector/ingress-and-adapters/"
+  },
+  "collector-adapters": {
+    "module": "Collector",
+    "title": "멀티 에이전트 어댑터 (/v1/hooks/{agent}/{event}, 7종)",
+    "title_en": "Multi-agent adapters (/v1/hooks/{agent}/{event}, 7 coding agents)",
+    "status": "구현됨",
+    "page": "/engine/collector/ingress-and-adapters/"
+  },
+  "collector-intent": {
+    "module": "Collector",
+    "title": "Intent Capture ([의도] 주입·추출 및 트랜스크립트 보조)",
+    "title_en": "Intent Capture ([의도] directive injection, extraction, and transcript fallback)",
+    "status": "구현됨",
+    "page": "/engine/collector/intent-capture/"
+  },
+  "collector-enforcement": {
+    "module": "Collector",
+    "title": "모드(record·shadow·enforce), Fail-Closed, MCP 집행(Hook / extAuthz)",
+    "title_en": "Execution modes (record · shadow · enforce), Fail-Closed, MCP enforcement (Hook / extAuthz)",
+    "status": "구현됨",
+    "page": "/engine/collector/egress-and-enforcement/"
+  },
 
-  "generator-graph": { "module": "Generator", "title": "실행 그래프 생성 (SubGraph, Node, Edge, CauseEdge)", "status": "구현됨", "page": "/engine/generator/graph-model/" },
-  "generator-chunking": { "module": "Generator", "title": "외부 콘텐츠 문단 분할, 은닉 콘텐츠 탐지, 출처(Origin) 분류", "status": "구현됨", "page": "/engine/generator/chunking-and-hidden/" },
-  "generator-tokens": { "module": "Generator", "title": "Token Indexing(23종), 시크릿 저장 전 마스킹 및 소급 마스킹(backtrack-secrets)", "status": "구현됨", "page": "/engine/generator/token-index-and-masking/" },
+  "generator-graph": {
+    "module": "Generator",
+    "title": "실행 그래프 생성 (SubGraph, Node, Edge, CauseEdge)",
+    "title_en": "Execution graph construction (SubGraph, Node, Edge, CauseEdge)",
+    "status": "구현됨",
+    "page": "/engine/generator/graph-model/"
+  },
+  "generator-chunking": {
+    "module": "Generator",
+    "title": "외부 콘텐츠 문단 분할, 은닉 콘텐츠 탐지, 출처(Origin) 분류",
+    "title_en": "External content paragraph chunking, hidden-content detection, and origin classification",
+    "status": "구현됨",
+    "page": "/engine/generator/chunking-and-hidden/"
+  },
+  "generator-tokens": {
+    "module": "Generator",
+    "title": "Token Indexing(23종), 시크릿 저장 전 마스킹 및 소급 마스킹(backtrack-secrets)",
+    "title_en": "Token indexing (23 types), pre-storage secret redaction, and retroactive redaction (backtrack-secrets)",
+    "status": "구현됨",
+    "page": "/engine/generator/token-index-and-masking/"
+  },
 
-  "decision-grading": { "module": "Decision Module", "title": "KISA 표 2-5 호출 등급(0~3-2), 도구 카테고리, Safeguard 보호", "status": "구현됨", "page": "/engine/decision/grading-and-rules/" },
-  "decision-trace-check": { "module": "Decision Module", "title": "1차 Trace·Deviation 및 2차 프롬프트 대조(unasked·purpose·program·part)", "status": "구현됨", "page": "/engine/decision/trace-and-check/" },
-  "decision-causal": { "module": "Decision Module", "title": "다중 턴 인과 경로(causal·counterfactual·request_parent)", "status": "구현됨", "page": "/engine/decision/causal-path/" },
-  "decision-jev-providers": { "module": "Decision Module", "title": "판정 모델 프로바이더(Jev·JevStyle·rules·mock) 및 연속 장애 시 Degraded Mode", "status": "구현됨", "page": "/engine/decision/jev-and-degraded-mode/" },
+  "decision-grading": {
+    "module": "Decision Module",
+    "title": "KISA 표 2-5 호출 등급(0~3-2), 도구 카테고리, Safeguard 보호",
+    "title_en": "KISA Table 2-5 call risk tiers (0–3-2), tool categories, and Safeguard protection",
+    "status": "구현됨",
+    "page": "/engine/decision/grading-and-rules/"
+  },
+  "decision-trace-check": {
+    "module": "Decision Module",
+    "title": "1차 Trace·Deviation 및 2차 프롬프트 대조(unasked·purpose·program·part)",
+    "title_en": "First-pass trace & deviation scoring and second-pass prompt/path verification",
+    "status": "구현됨",
+    "page": "/engine/decision/trace-and-check/"
+  },
+  "decision-causal": {
+    "module": "Decision Module",
+    "title": "다중 턴 인과 경로(causal·counterfactual·request_parent)",
+    "title_en": "Multi-turn causal path attribution, counterfactual verification, and untrusted source checks",
+    "status": "구현됨",
+    "page": "/engine/decision/causal-path/"
+  },
+  "decision-jev-providers": {
+    "module": "Decision Module",
+    "title": "판정 모델 프로바이더(Jev·JevStyle·rules·mock) 및 연속 장애 시 Degraded Mode",
+    "title_en": "Decision providers (Jev · JevStyle · rules · mock) and circuit-breaker Degraded Mode",
+    "status": "구현됨",
+    "page": "/engine/decision/jev-and-degraded-mode/"
+  },
 
-  "storage-postgres": { "module": "Storage", "title": "PostgreSQL 16 통합 스키마(그래프·인벤토리·트리아지) 및 withhuman_viewer", "status": "구현됨", "page": "/engine/storage/postgresql/" },
-  "storage-redis": { "module": "Storage", "title": "Redis 공유 상태(세션 순서, 판정 TTL, 배달 상태) 및 개인 프로필 인메모리 대체", "status": "구현됨", "page": "/engine/storage/redis/" },
+  "storage-postgres": {
+    "module": "Storage",
+    "title": "PostgreSQL 16 통합 스키마(그래프·인벤토리·트리아지) 및 withhuman_viewer",
+    "title_en": "Unified PostgreSQL 16 schema (graph · inventory · triage) and read-only withhuman_viewer role",
+    "status": "구현됨",
+    "page": "/engine/storage/postgresql/"
+  },
+  "storage-redis": {
+    "module": "Storage",
+    "title": "Redis 공유 상태(세션 순서, 판정 TTL, 배달 상태) 및 개인 프로필 인메모리 대체",
+    "title_en": "Redis shared state (session ordering, verdict TTL, delivery receipts) and Personal in-memory fallback",
+    "status": "구현됨",
+    "page": "/engine/storage/redis/"
+  },
 
-  "deploy-profiles": { "module": "Getting Started", "title": "Quickstart 및 Enterprise · Personal(withhuman-local) 배포 프로필", "status": "구현됨", "page": "/getting-started/quickstart/" },
-  "deploy-agents": { "module": "Getting Started", "title": "7종 에이전트 연동(Claude Code, Codex, Cursor, Hermes, OpenClaw, Copilot, Antigravity)", "status": "구현됨", "page": "/getting-started/supported-agents/" },
-  "deploy-adapter-contract": { "module": "Reference", "title": "어댑터 계약 및 새 에이전트 추가 구조(contracts · Agent trait · Bridge)", "status": "구현됨", "page": "/references/adapter-contract/" },
+  "deploy-profiles": {
+    "module": "Getting Started",
+    "title": "Quickstart 및 Enterprise · Personal(withhuman-local) 배포 프로필",
+    "title_en": "Quickstart and Enterprise · Personal (withhuman-local) deployment profiles",
+    "status": "구현됨",
+    "page": "/getting-started/quickstart/"
+  },
+  "deploy-agents": {
+    "module": "Getting Started",
+    "title": "7종 에이전트 연동(Claude Code, Codex, Cursor, Hermes, OpenClaw, Copilot, Antigravity)",
+    "title_en": "7 supported coding agents (Claude Code, Codex, Cursor, Hermes, OpenClaw, Copilot, Antigravity)",
+    "status": "구현됨",
+    "page": "/getting-started/supported-agents/"
+  },
+  "deploy-adapter-contract": {
+    "module": "Reference",
+    "title": "어댑터 계약 및 새 에이전트 추가 구조(contracts · Agent trait · Bridge)",
+    "title_en": "Adapter contract and adding new agents (contracts · Agent trait · Bridge)",
+    "status": "구현됨",
+    "page": "/references/adapter-contract/"
+  },
 
-  "ops-inventory-keys": { "module": "Security Operations", "title": "기기 등록, 사용자별 API 키 발급·폐기, 소유자 지정, 긴급 기기 정지(Device Stop)", "status": "구현됨", "page": "/operations/inventory-and-keys/" },
-  "ops-triage-evidence": { "module": "Security Operations", "title": "세션 마크, 비신뢰 출처(distrusted_sources), Evidence JSON(withhuman.evidence/v1)", "status": "구현됨", "page": "/operations/triage-and-evidence/" },
-  "ops-edr-wazuh": { "module": "Security Operations", "title": "Wazuh EDR 기기·프로세스 동기화 및 미보호 에이전트 탐지", "status": "구현됨", "page": "/operations/edr-wazuh/" },
+  "ops-inventory-keys": {
+    "module": "Security Operations",
+    "title": "기기 등록, 사용자별 API 키 발급·폐기, 소유자 지정, 긴급 기기 정지(Device Stop)",
+    "title_en": "Device inventory, per-user API key lifecycle, ownership assignment, and Emergency Device Stop",
+    "status": "구현됨",
+    "page": "/operations/inventory-and-keys/"
+  },
+  "ops-triage-evidence": {
+    "module": "Security Operations",
+    "title": "세션 마크, 비신뢰 출처(distrusted_sources), Evidence JSON(withhuman.evidence/v1)",
+    "title_en": "Session triage marks, untrusted sources (distrusted_sources), and Evidence JSON (withhuman.evidence/v1)",
+    "status": "구현됨",
+    "page": "/operations/triage-and-evidence/"
+  },
+  "ops-edr-wazuh": {
+    "module": "Security Operations",
+    "title": "Wazuh EDR 기기·프로세스 동기화 및 미보호 에이전트 탐지",
+    "title_en": "Wazuh EDR device & process synchronization and unprotected agent detection",
+    "status": "구현됨",
+    "page": "/operations/edr-wazuh/"
+  },
 
-  "goal-evaluation-bench": { "module": "Reference", "title": "AgentDojo · RepoGuard 벤치마크 탐지 성능 및 판정 지연·비용 평가 공개", "status": "구현됨", "page": "/references/evaluation/" }
+  "goal-evaluation-bench": {
+    "module": "Reference",
+    "title": "AgentDojo · RepoGuard 벤치마크 탐지 성능 및 판정 지연·비용 평가 공개",
+    "title_en": "AgentDojo & RepoGuard benchmark detection rates, latency, and cost evaluation",
+    "status": "구현됨",
+    "page": "/references/evaluation/"
+  }
 }

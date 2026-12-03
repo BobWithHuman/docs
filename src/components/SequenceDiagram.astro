@@ -19,6 +19,7 @@ interface Props {
   caption?: string;
 }
 const { participants, messages, caption } = Astro.props;
+const isKo = Astro.locals.starlightRoute?.locale === 'ko';
 
 const col = 200;
 const head = 64;
@@ -31,7 +32,7 @@ const uid = `seq-${Math.random().toString(36).slice(2, 8)}`;
 
 <figure class="seq not-content">
   <div class="scroll">
-    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={caption ?? '시퀀스 다이어그램'}>
+    <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={caption ?? (isKo ? '시퀀스 다이어그램' : 'Sequence diagram')}>
       <defs>
         <marker id={uid} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path class="head" d="M0 0 10 5 0 10z" />

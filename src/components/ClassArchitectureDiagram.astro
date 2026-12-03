@@ -1,23 +1,24 @@
 ---
 // 1:1 Matching UML Class & Trait Diagram (Service/Adapter Traits + Execution Graph Domain Model)
+const isKo = Astro.locals.starlightRoute?.locale === 'ko';
 ---
 
 <figure class="wh-uml not-content">
-  <div class="wh-uml-legend" aria-label="UML 색상 및 관계선 범례">
-    <span class="leg-item"><i class="sw sw-blue"></i>핵심 · 판정</span>
-    <span class="leg-item"><i class="sw sw-gray"></i>일반 구조</span>
+  <div class="wh-uml-legend" aria-label={isKo ? 'UML 색상 및 관계선 범례' : 'UML color and relationship legend'}>
+    <span class="leg-item"><i class="sw sw-blue"></i>{isKo ? '핵심 · 판정' : 'Core · Decision'}</span>
+    <span class="leg-item"><i class="sw sw-gray"></i>{isKo ? '일반 구조' : 'Structure'}</span>
     <span class="leg-item"><i class="sw sw-orange"></i>Token</span>
     <span class="leg-item"><i class="sw sw-green"></i>Paragraph</span>
     <span class="leg-item"><i class="sw sw-red"></i>Edge</span>
     <span class="leg-sep" aria-hidden="true">|</span>
-    <span class="leg-item"><strong>◆→</strong> 포함</span>
-    <span class="leg-item"><strong>─▷</strong> 하위 유형</span>
-    <span class="leg-item"><strong>─→</strong> 참조</span>
+    <span class="leg-item"><strong>◆→</strong> {isKo ? '포함' : 'Composition'}</span>
+    <span class="leg-item"><strong>─▷</strong> {isKo ? '하위 유형' : 'Subtype'}</span>
+    <span class="leg-item"><strong>─→</strong> {isKo ? '참조' : 'Reference'}</span>
     <span class="leg-item"><span class="txt-red"><strong>╌→</strong></span> Causal Span Tracking </span>
   </div>
 
   <div class="wh-uml-scroll">
-    <svg class="wh-uml-svg" viewBox="0 0 1080 560" role="img" aria-label="매칭 클래스 및 Trait 다이어그램">
+    <svg class="wh-uml-svg" viewBox="0 0 1080 560" role="img" aria-label={isKo ? '매칭 클래스 및 Trait 다이어그램' : 'Class and Trait architecture diagram'}>
     <defs>
       <marker id="uml-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
         <path d="M0,1 L9,5 L0,9 z" fill="var(--sl-color-gray-3)" />
@@ -31,7 +32,7 @@
     </defs>
 
     <!-- ROW 1: SERVICE & ADAPTER CLASSES -->
-    <text x="16" y="24" font-size="13" font-weight="700" fill="var(--sl-color-accent)">1. 서비스 · 어댑터 계층 (네트워크 구조도 배지와 1:1 대응)</text>
+    <text x="16" y="24" font-size="13" font-weight="700" fill="var(--sl-color-accent)">{isKo ? '1. 서비스 · 어댑터 계층 (네트워크 구조도 배지와 1:1 대응)' : '1. Service & Adapter Layer (1:1 with Network Architecture Badges)'}</text>
 
     <!-- Bridge -->
     <rect x="16" y="40" width="184" height="118" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.4" />
@@ -89,7 +90,7 @@
     <line x1="16" y1="184" x2="1064" y2="184" stroke="var(--sl-color-hairline-light)" stroke-dasharray="4 4" />
 
     <!-- ROW 2: EXECUTION GRAPH DOMAIN CLASSES -->
-    <text x="16" y="212" font-size="13" font-weight="700" fill="var(--sl-color-accent)">2. 인과 실행 그래프 도메인 모델</text>
+    <text x="16" y="212" font-size="13" font-weight="700" fill="var(--sl-color-accent)">{isKo ? '2. 인과 실행 그래프 도메인 모델' : '2. Causal Execution Graph Domain Model'}</text>
 
     <!-- Session -->
     <rect x="16" y="232" width="168" height="106" rx="6" fill="var(--sl-color-bg-sidebar)" stroke="var(--sl-color-hairline-light)" stroke-width="1.4" />

@@ -1,0 +1,61 @@
+---
+const locale = Astro.locals.starlightRoute?.locale;
+const isKo = locale === 'ko';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const rawPath = Astro.url.pathname;
+const withoutBase = rawPath.startsWith(base) ? rawPath.slice(base.length) || '/' : rawPath;
+const normalized = withoutBase.startsWith('/') ? withoutBase : `/${withoutBase}`;
+const enRel =
+  normalized === '/ko' || normalized === '/ko/'
+    ? '/'
+    : normalized.startsWith('/ko/')
+      ? normalized.slice(3)
+      : normalized;
+
+const enHref = `${base}${enRel}`;
+const koHref = `${base}/ko${enRel}`;
+---
+
+<nav class="lang-switch" aria-label={isKo ? '언어 선택' : 'Select language'}>
+  <a href={enHref} aria-current={!isKo ? 'page' : undefined} lang="en" hreflang="en">EN</a>
+  <a href={koHref} aria-current={isKo ? 'page' : undefined} lang="ko" hreflang="ko">한국어</a>
+</nav>
+
+<style>
+  .lang-switch {
+    align-self: center;
+    height: fit-content;
+    display: inline-flex;
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    background: var(--sl-color-bg);
+  }
+  .lang-switch a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.75rem;
+    padding: 0 0.6rem;
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    line-height: 1;
+    transition: background 0.15s, color 0.15s;
+  }
+  .lang-switch a:hover {
+    color: var(--sl-color-white);
+  }
+  .lang-switch a[aria-current='page'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent);
+  }
+  .lang-switch a:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 1px;
+  }
+</style>

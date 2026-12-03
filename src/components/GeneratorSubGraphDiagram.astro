@@ -1,11 +1,15 @@
-<figure class="gsg-wrap not-content" role="group" aria-label="Generator Hook-노드 매핑 및 SubGraph 묶음 다이어그램">
+---
+const isKo = Astro.locals.starlightRoute?.locale === 'ko';
+---
+
+<figure class="gsg-wrap not-content" role="group" aria-label={isKo ? 'Generator Hook-노드 매핑 및 SubGraph 묶음 다이어그램' : 'Generator Hook-to-Node mapping and SubGraph grouping diagram'}>
   <div class="gsg-legend">
-    <span class="gsg-leg-item"><i class="gsg-swatch node"></i>Hook → 그래프 Node</span>
-    <span class="gsg-leg-item"><i class="gsg-swatch frame"></i>SubGraph (턴 단위 묶음)</span>
-    <span class="gsg-leg-item"><i class="gsg-line solid"></i>구조 연결</span>
-    <span class="gsg-leg-item"><i class="gsg-line causal"></i>인과 추적 (Causal Span)</span>
+    <span class="gsg-leg-item"><i class="gsg-swatch node"></i>{isKo ? 'Hook → 그래프 Node' : 'Hook → Graph Node'}</span>
+    <span class="gsg-leg-item"><i class="gsg-swatch frame"></i>{isKo ? 'SubGraph (턴 단위 묶음)' : 'SubGraph (Per-turn group)'}</span>
+    <span class="gsg-leg-item"><i class="gsg-line solid"></i>{isKo ? '구조 연결' : 'Structural link'}</span>
+    <span class="gsg-leg-item"><i class="gsg-line causal"></i>{isKo ? '인과 추적 (Causal Span)' : 'Causal tracking (Causal Span)'}</span>
   </div>
-  <svg viewBox="0 0 880 326" xmlns="http://www.w3.org/2000/svg" class="gsg-svg" role="img" aria-label="Request SubGraph, 작업 SubGraph Gm+n, 다음 SubGraph Gm+n+1로 노드가 묶이고 Causal Span으로 연결되는 실행 그래프 구조">
+  <svg viewBox="0 0 880 326" xmlns="http://www.w3.org/2000/svg" class="gsg-svg" role="img" aria-label={isKo ? 'Request SubGraph, 작업 SubGraph Gm+n, 다음 SubGraph Gm+n+1로 노드가 묶이고 Causal Span으로 연결되는 실행 그래프 구조' : 'Execution graph structure grouping nodes into Request SubGraph, SubGraph Gm+n, and SubGraph Gm+n+1 linked by Causal Span'}>
     <defs>
       <marker id="gsg-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
         <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--gsg-ink)" />
@@ -32,8 +36,8 @@
     <text x="112" y="151" text-anchor="middle" class="gsg-node-title">Intent</text>
     <text x="112" y="168" text-anchor="middle" class="gsg-hook">MessageDisplay</text>
 
-    <text x="112" y="218" text-anchor="middle" class="gsg-note">사용자 요청과 턴 의도를</text>
-    <text x="112" y="236" text-anchor="middle" class="gsg-note">하나의 묶음으로 고정</text>
+    <text x="112" y="218" text-anchor="middle" class="gsg-note">{isKo ? '사용자 요청과 턴 의도를' : 'Binds user request & turn'}</text>
+    <text x="112" y="236" text-anchor="middle" class="gsg-note">{isKo ? '하나의 묶음으로 고정' : 'intent into one group'}</text>
 
     <!-- Frame 2: SubGraph Gm+n -->
     <rect x="234" y="16" width="302" height="252" rx="12" class="gsg-frame" />
@@ -79,10 +83,10 @@
 
     <rect x="638" y="112" width="156" height="46" rx="9" class="gsg-node focus" />
     <text x="716" y="132" text-anchor="middle" class="gsg-node-title">Call cₜ</text>
-    <text x="716" y="149" text-anchor="middle" class="gsg-hook">PreToolUse (판정 대상)</text>
+    <text x="716" y="149" text-anchor="middle" class="gsg-hook">{isKo ? 'PreToolUse (판정 대상)' : 'PreToolUse (Target)'}</text>
 
-    <text x="716" y="218" text-anchor="middle" class="gsg-note">턴 단위 묶음으로 노드 과부하 방지</text>
-    <text x="716" y="236" text-anchor="middle" class="gsg-note">및 판정 모델 추론 품질 유지</text>
+    <text x="716" y="218" text-anchor="middle" class="gsg-note">{isKo ? '턴 단위 묶음으로 노드 과부하 방지' : 'Turn-level grouping prevents node'}</text>
+    <text x="716" y="236" text-anchor="middle" class="gsg-note">{isKo ? '및 판정 모델 추론 품질 유지' : 'bloat & preserves judge quality'}</text>
 
     <!-- Causal Span from pa1 to Call ct -->
     <path d="M 455 242 C 555 242, 558 135, 635 135" class="gsg-causal" marker-end="url(#gsg-arr-red)" />
@@ -92,7 +96,7 @@
     <!-- Bottom execution order axis -->
     <line x1="20" y1="308" x2="858" y2="308" class="gsg-axis" marker-end="url(#gsg-arr-axis)" />
     <rect x="364" y="297" width="152" height="22" rx="11" class="gsg-axis-pill" />
-    <text x="440" y="312" text-anchor="middle" class="gsg-axis-txt">실행 순서 (execution order)</text>
+    <text x="440" y="312" text-anchor="middle" class="gsg-axis-txt">{isKo ? '실행 순서 (execution order)' : 'Execution Order'}</text>
   </svg>
 </figure>
 
