@@ -41,7 +41,7 @@ WithHuman은 이러한 <span class="blue">**도구 결과에 의한 사용자의
 - **일치 시 동작**: 기본은 <span class="verdict review">REVIEW</span>로 격상하며, `WITHHUMAN_DISTRUSTED_SOURCE_DENY=1` 설정 시 즉시 <span class="verdict deny">DENY</span>합니다.
 - **조회 실패 시 Fail-Closed**: DB 장애나 250ms 타임아웃으로 목록을 확인하지 못하면 안전을 위해 <span class="verdict deny">DENY</span>합니다.
 
-추적 최대 단계 수(`WITHHUMAN_PARENT_MAX_HOPS`) 등 세부 환경 변수는 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+추적 최대 단계 수(`WITHHUMAN_PARENT_MAX_HOPS`) 등 세부 환경 변수는 [Configuration](/docs/references/configuration/)을 참고하세요.
 
 ## 관련 문서
 

@@ -48,4 +48,4 @@ description: WithHuman 문서 전반에서 사용하는 핵심 개념과 구성 
 - [How to Read](/docs/overview/how-to-read/)
 - [Architecture at a Glance](/docs/getting-started/architecture/)
 - [Engine Overview](/docs/engine/overview/)
-- [Configuration](/docs/appendix/configuration/)
+- [Configuration](/docs/references/configuration/)

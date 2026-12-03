@@ -71,7 +71,7 @@ WithHuman은 특정 API 하나에 묶이지 않은 **범용성**에 중점을 �
   </ul>
 </div>
 
-실패 횟수(`WITHHUMAN_DEGRADED_FAILURES`)와 유지 시간(`WITHHUMAN_DEGRADED_SECONDS`) 등 세부 환경 변수는 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+실패 횟수(`WITHHUMAN_DEGRADED_FAILURES`)와 유지 시간(`WITHHUMAN_DEGRADED_SECONDS`) 등 세부 환경 변수는 [Configuration](/docs/references/configuration/)을 참고하세요.
 
 ## 관련 문서
 

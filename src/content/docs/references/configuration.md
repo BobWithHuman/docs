@@ -76,4 +76,4 @@ description: WithHuman 엔진의 프로필, 집행 모드, 판정 모델(Jev · 
 
 - [Quickstart & Deployment](/docs/getting-started/quickstart/)
 - [Architecture at a Glance](/docs/getting-started/architecture/)
-- [API Reference](/docs/appendix/api-reference/)
+- [API Reference](/docs/references/api-reference/)

@@ -24,7 +24,7 @@ Redis 7.4는 Collector 다중 인스턴스 환경에서 **실시간 세션 순�
 - **헬스체크 격리**: Collector의 `/healthz`는 Redis를 검사하지 않습니다. Redis 일시 장애 시 레플리카가 로드밸런서에서 빠져 `WITHHUMAN_ON_FAILURE` 정책을 적용하지 못하는 상황을 막기 위해서이며, 대신 개별 요청에서 장애를 감지해 Fail-Closed로 대응합니다.
 - **세션 커서 자동 복구**: Redis 만료나 재시작으로 세션 키가 비어 있으면 Generator의 마지막 커밋 커서를 조회해 자동으로 이어서 순번을 부여합니다.
 
-관련 환경 변수는 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+관련 환경 변수는 [Configuration](/docs/references/configuration/)을 참고하세요.
 
 ## 관련 문서
 

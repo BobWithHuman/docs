@@ -25,5 +25,5 @@
   "ops-triage-evidence": { "module": "Security Operations", "title": "세션 마크, 비신뢰 출처(distrusted_sources), Evidence JSON(withhuman.evidence/v1)", "status": "구현됨", "page": "/operations/triage-and-evidence/" },
   "ops-edr-wazuh": { "module": "Security Operations", "title": "Wazuh EDR 기기·프로세스 동기화 및 미보호 에이전트 탐지", "status": "구현됨", "page": "/operations/edr-wazuh/" },
 
-  "goal-evaluation-bench": { "module": "Reference", "title": "AgentDojo · RepoGuard 벤치마크 탐지 성능 및 판정 지연·비용 평가 공개", "status": "구현됨", "page": "/appendix/evaluation/" }
+  "goal-evaluation-bench": { "module": "Reference", "title": "AgentDojo · RepoGuard 벤치마크 탐지 성능 및 판정 지연·비용 평가 공개", "status": "구현됨", "page": "/references/evaluation/" }
 }

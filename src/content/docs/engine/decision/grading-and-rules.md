@@ -45,7 +45,7 @@ KISA 에이전틱 AI 제로트러스트 가이드(표 2-5)의 **가역성**과 *
 |---|---|---|
 | `WITHHUMAN_TOOL_CATEGORIES` | 미설정 | 도구별 카테고리 오버라이드 CSV 파일 경로 (`tool_name,category`) |
 
-전체 설정은 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+전체 설정은 [Configuration](/docs/references/configuration/)을 참고하세요.
 
 ## 관련 문서
 

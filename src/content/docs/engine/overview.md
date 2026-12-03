@@ -24,10 +24,10 @@ Collector는 세션 상태와 판정 캐시를 유지합니다. Generator와 Dec
 ## 자주 찾는 문서
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/appendix/configuration/"><span class="nav-q">환경 변수와 기본값을 한눈에 확인하고 싶다면</span><span class="nav-go">Configuration 바로가기 →</span></a>
-<a class="nav-card" href="/docs/appendix/api-reference/"><span class="nav-q">서비스 간 HTTP · gRPC 엔드포인트와 OpenAPI를 확인하려면</span><span class="nav-go">API Reference 바로가기 →</span></a>
+<a class="nav-card" href="/docs/references/configuration/"><span class="nav-q">환경 변수와 기본값을 한눈에 확인하고 싶다면</span><span class="nav-go">Configuration 바로가기 →</span></a>
+<a class="nav-card" href="/docs/references/api-reference/"><span class="nav-q">서비스 간 HTTP · gRPC 엔드포인트와 OpenAPI를 확인하려면</span><span class="nav-go">API Reference 바로가기 →</span></a>
 <a class="nav-card" href="/docs/getting-started/walkthrough/"><span class="nav-q">실제 도구 호출 1건이 판정까지 이어지는 예시를 보려면</span><span class="nav-go">Walkthrough 바로가기 →</span></a>
-<a class="nav-card" href="/docs/appendix/evaluation/"><span class="nav-q">벤치마크 탐지 성능, 판정 지연, 비용 결과를 확인하고 싶다면</span><span class="nav-go">Evaluation 바로가기 →</span></a>
+<a class="nav-card" href="/docs/references/evaluation/"><span class="nav-q">벤치마크 탐지 성능, 판정 지연, 비용 결과를 확인하고 싶다면</span><span class="nav-go">Evaluation 바로가기 →</span></a>
 </div>
 
 ## Collector

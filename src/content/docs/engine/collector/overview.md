@@ -43,7 +43,7 @@ Collector의 요청 처리는 네 단계로 나뉩니다.
 | `WITHHUMAN_DECISION_TIMEOUT_MS` | `4200` | <span class="hook">PreToolUse</span> 판정 대기 예산(ms) |
 | `REDIS_URL` | 미설정 (로컬 메모리) | 공유 상태용 Redis 주소 |
 
-전체 환경 변수는 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+전체 환경 변수는 [Configuration](/docs/references/configuration/)을 참고하세요.
 
 ## 관련 문서
 
@@ -51,4 +51,4 @@ Collector의 요청 처리는 네 단계로 나뉩니다.
 - [Intent Capture](/docs/engine/collector/intent-capture/)
 - [Egress & Enforcement](/docs/engine/collector/egress-and-enforcement/)
 - [Redis State](/docs/engine/storage/redis/)
-- [API Reference](/docs/appendix/api-reference/)
+- [API Reference](/docs/references/api-reference/)

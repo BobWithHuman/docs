@@ -54,7 +54,7 @@ NUL 문자(`U+0000`)는 은닉 탐지를 먼저 완료한 뒤 PostgreSQL 저장 
 |---|---|---|
 | `WITHHUMAN_EXTERNAL_COMMANDS` | 없음 | 네트워크 외부 출처로 추가 인식할 셸 명령 목록(쉼표 구분) |
 
-문단 병합 기준(200자)과 최대 분할 길이(600자)는 고정값으로 동작합니다. 전체 설정은 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+문단 병합 기준(200자)과 최대 분할 길이(600자)는 고정값으로 동작합니다. 전체 설정은 [Configuration](/docs/references/configuration/)을 참고하세요.
 
 ## 관련 문서
 

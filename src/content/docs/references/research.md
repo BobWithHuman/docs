@@ -15,7 +15,7 @@ description: 에이전트 행동의 인과관계를 추적해 간접 프롬프�
 | [AgentSentry](#agentsentry) | 도구 결과마다 4가지 반사실 조건으로 에이전트를 반복 재실행해 인과 효과 추정 | 수치 미보고 | 필요 (결정 지점 계측, 재실행 캐시) |
 | [CausalArmor](#causalarmor) | 입력 구간을 하나씩 뺐을 때 호출 확률 변화(leave-one-out)로 영향도 측정 | 지연 약 1.2~1.3배 (정상 작업) | 불필요 (외부 가드레일, 별도 프록시 모델 필요) |
 
-WithHuman은 에이전트를 수정하거나 재실행하지 않고 Hook으로 기록한 실행 그래프(<span class="node">SubGraph</span>)와 1차 빠른 허용·2차 인과 경로 검증으로 낮은 비용과 지연을 유지합니다. 벤치마크 비교 수치는 [Evaluation](/docs/appendix/evaluation/)을 참고하세요.
+WithHuman은 에이전트를 수정하거나 재실행하지 않고 Hook으로 기록한 실행 그래프(<span class="node">SubGraph</span>)와 1차 빠른 허용·2차 인과 경로 검증으로 낮은 비용과 지연을 유지합니다. 벤치마크 비교 수치는 [Evaluation](/docs/references/evaluation/)을 참고하세요.
 
 ## CaMeL
 
@@ -74,6 +74,6 @@ Kim et al., "CausalArmor: Efficient Indirect Prompt Injection Guardrails via Cau
 
 ## 관련 문서
 
-- [Evaluation](/docs/appendix/evaluation/)
+- [Evaluation](/docs/references/evaluation/)
 - [Decision Module Overview](/docs/engine/decision/overview/)
 - [Causal Path & Distrusted Sources](/docs/engine/decision/causal-path/)

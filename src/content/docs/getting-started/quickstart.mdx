@@ -247,7 +247,7 @@ postgres://withhuman_viewer:<WITHHUMAN_VIEWER_PASSWORD>@127.0.0.1:47432/withhuma
 <div class="qs-more not-content">
   <div class="qs-more-card">
     <strong>조직 클러스터 (AWS EKS + Helm)</strong>
-    <p><code>infra/aws/</code> Terraform으로 EKS · RDS · Valkey를 구성하고 <code>deploy/k8s/withhuman</code> Helm 차트를 Argo CD로 배포합니다. 상세 환경 변수는 <a href="/docs/appendix/configuration/">Configuration</a>을 참고하세요.</p>
+    <p><code>infra/aws/</code> Terraform으로 EKS · RDS · Valkey를 구성하고 <code>deploy/k8s/withhuman</code> Helm 차트를 Argo CD로 배포합니다. 상세 환경 변수는 <a href="/docs/references/configuration/">Configuration</a>을 참고하세요.</p>
   </div>
   <div class="qs-more-card">
     <strong>로컬 소스 빌드 · 테스트</strong>
@@ -262,4 +262,4 @@ postgres://withhuman_viewer:<WITHHUMAN_VIEWER_PASSWORD>@127.0.0.1:47432/withhuma
 - [Supported Agents](/docs/getting-started/supported-agents/): 7종 에이전트별 설치 옵션, <span class="verdict review">REVIEW</span> 동작, OS 지원 차이
 - [Device Inventory & Keys](/docs/operations/inventory-and-keys/): 팀 단위 사용자 키(`whk_...`) 발급과 긴급 기기 정지
 - [Viewer & Maintenance](/docs/operations/viewer-and-maintenance/): Viewer 접속 관리, 스키마, 유지보수 명령
-- [Configuration](/docs/appendix/configuration/): 전체 환경 변수, 포트, 프로바이더 세부 설정
+- [Configuration](/docs/references/configuration/): 전체 환경 변수, 포트, 프로바이더 세부 설정

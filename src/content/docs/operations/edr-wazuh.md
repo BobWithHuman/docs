@@ -128,4 +128,4 @@ Wazuh Syscollector는 기본 약 1시간 주기의 스냅샷으로 프로세스�
 
 - [Device Inventory & Keys](/docs/operations/inventory-and-keys/): WithHuman 클라이언트 자동 등록, 사용자 키, 긴급 기기 정지
 - [Viewer & Maintenance](/docs/operations/viewer-and-maintenance/): Viewer 접속과 PostgreSQL 유지보수 명령
-- [Configuration](/docs/appendix/configuration/): 전체 환경 변수 레퍼런스
+- [Configuration](/docs/references/configuration/): 전체 환경 변수 레퍼런스

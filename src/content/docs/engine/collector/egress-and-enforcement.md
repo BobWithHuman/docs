@@ -59,7 +59,7 @@ AgentGateway를 통한 검증에서는 요청의 호출 식별자로 판정 캐�
 | `WITHHUMAN_ASK` | `deny` | <span class="verdict review">REVIEW</span> 판정의 Hook 전달 방식 (`deny` / `ask`) |
 | `WITHHUMAN_MCP_ENFORCE` | `extAuthz` *(Compose 기본 `hook`)* | `hook` 지정 시 MCP도 Hook에서 즉시 적용 |
 
-판정 대기 시간과 캐시 만료(TTL) 등 세부 설정은 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+판정 대기 시간과 캐시 만료(TTL) 등 세부 설정은 [Configuration](/docs/references/configuration/)을 참고하세요.
 
 ## 관련 문서
 

@@ -40,7 +40,7 @@ description: WithHuman 엔진이 달성하려는 목표, 대상, 그리고 다�
 - 에이전트 LLM을 다시 실행하거나 입력을 변형해 반복 실행하는 방식, **반사실 재실행을 쓰지 않아 연산 부담이 낮습니다**.
 - 현재 기본 운영에는 Jev를 사용하지만, 외부·개인 사용자는 무료 호환 모델인 **JevStyle**로 동일한 판정 구조를 **시험·운영할 수 있습니다**.
 
-기존 연구와의 정량 비교 지표와 판정 지연·비용 측정 결과는 Evaluation 문서에서 확인할 수 있습니다. → [Evaluation](/docs/appendix/evaluation/)
+기존 연구와의 정량 비교 지표와 판정 지연·비용 측정 결과는 Evaluation 문서에서 확인할 수 있습니다. → [Evaluation](/docs/references/evaluation/)
 
 ### 5. 비전문가와 보안팀을 위한 가시성 (Visibility & Evidence)
 

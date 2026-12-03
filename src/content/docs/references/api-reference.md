@@ -51,4 +51,4 @@ description: Collector, Generator, Decision Module이 제공하는 HTTP 및 gRPC
 - [Architecture at a Glance](/docs/getting-started/architecture/)
 - [Device Inventory & Keys](/docs/operations/inventory-and-keys/)
 - [Triage & Evidence](/docs/operations/triage-and-evidence/)
-- [Configuration](/docs/appendix/configuration/)
+- [Configuration](/docs/references/configuration/)
