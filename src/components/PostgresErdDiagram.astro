@@ -1,0 +1,809 @@
+<figure class="erd-wrap not-content" data-wh-erd role="group" aria-label="PostgreSQL 16 스키마 피터 첸 ER 다이어그램">
+  <div class="erd-head">
+    <div class="erd-tabs" role="tablist" aria-label="테이블 그룹 선택">
+      <button type="button" role="tab" aria-selected="true" class="erd-tab is-active" data-erd-tab="graph">
+        실행 그래프 · 인과 모델 <span class="erd-count">12</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" class="erd-tab" data-erd-tab="ops">
+        인벤토리 · 키 · EDR · 트리아지 <span class="erd-count">10</span>
+      </button>
+    </div>
+    <div class="erd-legend" aria-label="피터 첸 표기법 범례">
+      <span class="erd-leg">
+        <svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="11" rx="1.5" class="erd-leg-ent" /></svg>
+        강한 개체
+      </span>
+      <span class="erd-leg">
+        <svg width="24" height="14" viewBox="0 0 24 14" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="12" rx="1.5" class="erd-leg-ent" />
+          <rect x="3.5" y="3.5" width="17" height="7" rx="0.5" class="erd-leg-ent-in" />
+        </svg>
+        약한 개체
+      </span>
+      <span class="erd-leg">
+        <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><polygon points="11,1 21,7 11,13 1,7" class="erd-leg-rel" /></svg>
+        관계 (이중 = 식별)
+      </span>
+      <span class="erd-leg">
+        <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><ellipse cx="11" cy="7" rx="9.5" ry="5.5" class="erd-leg-attr" /></svg>
+        속성 (<span class="erd-u-pk">PK</span> · <span class="erd-u-part">부분키</span>)
+      </span>
+    </div>
+  </div>
+
+  <!-- Panel 1: Execution Graph & Causal Model (12 tables) -->
+  <div class="erd-panel" data-erd-panel="graph">
+    <svg viewBox="0 0 940 580" xmlns="http://www.w3.org/2000/svg" class="erd-svg" role="img" aria-label="실행 그래프와 인과 기록 테이블 12개의 피터 첸 ER 다이어그램">
+      <!-- ==================== CONNECTOR LINES (drawn behind shapes) ==================== -->
+      <!-- sessions attribute lines -->
+      <line x1="366" y1="20" x2="418" y2="52" class="erd-line-attr" />
+      <line x1="460" y1="20" x2="460" y2="52" class="erd-line-attr" />
+      <line x1="554" y1="20" x2="502" y2="52" class="erd-line-attr" />
+
+      <!-- sessions - COMMITS - event_commits -->
+      <line x1="390" y1="75" x2="323" y2="75" class="erd-line" />
+      <line x1="227" y1="75" x2="176" y2="75" class="erd-line" />
+      <line x1="62" y1="20" x2="86" y2="52" class="erd-line-attr" />
+      <line x1="148" y1="20" x2="128" y2="52" class="erd-line-attr" />
+
+      <!-- sessions - STAGES - pending_* -->
+      <line x1="530" y1="75" x2="579" y2="75" class="erd-line" />
+      <polyline points="671,75 692,75 692,55 712,55" class="erd-line" />
+      <polyline points="671,75 692,75 692,105 712,105" class="erd-line" />
+      <line x1="817" y1="16" x2="817" y2="38" class="erd-line-attr" />
+      <line x1="817" y1="143" x2="817" y2="122" class="erd-line-attr" />
+
+      <!-- sessions - GROUPS - subgraphs -->
+      <line x1="414" y1="98" x2="276" y2="146" class="erd-line" />
+      <line x1="204" y1="166" x2="116" y2="226" class="erd-line" />
+      <line x1="74" y1="304" x2="96" y2="272" class="erd-line-attr" />
+      <line x1="166" y1="304" x2="144" y2="272" class="erd-line-attr" />
+
+      <!-- sessions - CONTAINS - nodes -->
+      <line x1="460" y1="98" x2="460" y2="132" class="erd-line" />
+      <line x1="460" y1="180" x2="460" y2="224" class="erd-line" />
+
+      <!-- subgraphs - MEMBER - nodes -->
+      <line x1="184" y1="249" x2="238" y2="249" class="erd-line" />
+      <line x1="334" y1="249" x2="390" y2="249" class="erd-line" />
+
+      <!-- nodes attribute lines -->
+      <line x1="368" y1="194" x2="414" y2="224" class="erd-line-attr" />
+      <line x1="542" y1="190" x2="504" y2="224" class="erd-line-attr" />
+      <line x1="618" y1="198" x2="520" y2="224" class="erd-line-attr" />
+
+      <!-- nodes - SPLITS - paragraphs -->
+      <line x1="530" y1="249" x2="586" y2="249" class="erd-line" />
+      <line x1="682" y1="249" x2="744" y2="249" class="erd-line" />
+      <line x1="762" y1="190" x2="786" y2="226" class="erd-line-attr" />
+      <line x1="836" y1="190" x2="830" y2="226" class="erd-line-attr" />
+      <line x1="872" y1="306" x2="848" y2="272" class="erd-line-attr" />
+
+      <!-- nodes - token_mentions - tokens -->
+      <line x1="410" y1="274" x2="294" y2="366" class="erd-line" />
+      <line x1="270" y1="416" x2="270" y2="476" class="erd-line" />
+      <line x1="170" y1="552" x2="232" y2="522" class="erd-line-attr" />
+      <line x1="322" y1="552" x2="294" y2="522" class="erd-line-attr" />
+
+      <!-- nodes - file_refs - files -->
+      <line x1="460" y1="274" x2="460" y2="358" class="erd-line" />
+      <line x1="460" y1="414" x2="460" y2="476" class="erd-line" />
+      <line x1="416" y1="552" x2="438" y2="522" class="erd-line-attr" />
+      <line x1="508" y1="552" x2="486" y2="522" class="erd-line-attr" />
+
+      <!-- nodes / paragraphs - cause_edges -->
+      <line x1="494" y1="274" x2="640" y2="368" class="erd-line accent" />
+      <line x1="522" y1="274" x2="684" y2="354" class="erd-line accent" />
+      <line x1="726" y1="366" x2="792" y2="272" class="erd-line accent" />
+      <line x1="612" y1="462" x2="656" y2="406" class="erd-line-attr" />
+      <line x1="690" y1="472" x2="686" y2="418" class="erd-line-attr" />
+      <line x1="778" y1="462" x2="718" y2="404" class="erd-line-attr" />
+
+      <!-- ==================== CARDINALITY LABELS ==================== -->
+      <text x="358" y="67" text-anchor="middle" class="erd-card">1</text>
+      <text x="202" y="67" text-anchor="middle" class="erd-card">N</text>
+      <text x="554" y="67" text-anchor="middle" class="erd-card">1</text>
+      <text x="701" y="48" text-anchor="middle" class="erd-card">N</text>
+      <text x="701" y="118" text-anchor="middle" class="erd-card">N</text>
+      <text x="356" y="113" text-anchor="middle" class="erd-card">1</text>
+      <text x="166" y="182" text-anchor="middle" class="erd-card">N</text>
+      <text x="472" y="118" text-anchor="middle" class="erd-card">1</text>
+      <text x="472" y="206" text-anchor="middle" class="erd-card">N</text>
+      <text x="210" y="241" text-anchor="middle" class="erd-card">1</text>
+      <text x="362" y="241" text-anchor="middle" class="erd-card">N</text>
+      <text x="558" y="241" text-anchor="middle" class="erd-card">1</text>
+      <text x="713" y="241" text-anchor="middle" class="erd-card">N</text>
+      <text x="342" y="314" text-anchor="middle" class="erd-card">M</text>
+      <text x="282" y="450" text-anchor="middle" class="erd-card">N</text>
+      <text x="472" y="320" text-anchor="middle" class="erd-card">M</text>
+      <text x="472" y="450" text-anchor="middle" class="erd-card">N</text>
+      <text x="548" y="330" text-anchor="middle" class="erd-card accent">M (Call)</text>
+      <text x="630" y="312" text-anchor="middle" class="erd-card accent">N (Node)</text>
+      <text x="794" y="332" text-anchor="middle" class="erd-card accent">N (Paragraph)</text>
+
+      <!-- ==================== ENTITIES ==================== -->
+      <!-- sessions (Strong) -->
+      <rect x="390" y="52" width="140" height="46" rx="3" class="erd-ent strong" />
+      <text x="460" y="79" text-anchor="middle" class="erd-ent-txt">sessions</text>
+
+      <!-- event_commits (Weak) -->
+      <rect x="26" y="52" width="150" height="46" rx="3" class="erd-ent" />
+      <rect x="31" y="57" width="140" height="36" rx="1.5" class="erd-ent-in" />
+      <text x="101" y="79" text-anchor="middle" class="erd-ent-txt">event_commits</text>
+
+      <!-- pending_paragraph_enrichments (Weak) -->
+      <rect x="712" y="38" width="210" height="34" rx="3" class="erd-ent" />
+      <rect x="716.5" y="42.5" width="201" height="25" rx="1.5" class="erd-ent-in" />
+      <text x="817" y="59" text-anchor="middle" class="erd-ent-txt sm">pending_paragraph_enrichments</text>
+
+      <!-- pending_request_continuations (Weak) -->
+      <rect x="712" y="88" width="210" height="34" rx="3" class="erd-ent" />
+      <rect x="716.5" y="92.5" width="201" height="25" rx="1.5" class="erd-ent-in" />
+      <text x="817" y="109" text-anchor="middle" class="erd-ent-txt sm">pending_request_continuations</text>
+
+      <!-- subgraphs (Weak) -->
+      <rect x="48" y="226" width="136" height="46" rx="3" class="erd-ent" />
+      <rect x="53" y="231" width="126" height="36" rx="1.5" class="erd-ent-in" />
+      <text x="116" y="253" text-anchor="middle" class="erd-ent-txt">subgraphs</text>
+
+      <!-- nodes (Weak - central) -->
+      <rect x="390" y="224" width="140" height="50" rx="3" class="erd-ent strong" />
+      <rect x="395" y="229" width="130" height="40" rx="1.5" class="erd-ent-in strong" />
+      <text x="460" y="253" text-anchor="middle" class="erd-ent-txt">nodes</text>
+
+      <!-- paragraphs (Weak) -->
+      <rect x="744" y="226" width="144" height="46" rx="3" class="erd-ent" />
+      <rect x="749" y="231" width="134" height="36" rx="1.5" class="erd-ent-in" />
+      <text x="816" y="253" text-anchor="middle" class="erd-ent-txt">paragraphs</text>
+
+      <!-- tokens (Weak) -->
+      <rect x="196" y="476" width="148" height="46" rx="3" class="erd-ent" />
+      <rect x="201" y="481" width="138" height="36" rx="1.5" class="erd-ent-in" />
+      <text x="270" y="503" text-anchor="middle" class="erd-ent-txt">tokens</text>
+
+      <!-- files (Strong) -->
+      <rect x="392" y="476" width="136" height="46" rx="3" class="erd-ent" />
+      <text x="460" y="503" text-anchor="middle" class="erd-ent-txt">files</text>
+
+      <!-- ==================== RELATIONSHIPS (DIAMONDS) ==================== -->
+      <!-- COMMITS (Identifying) -->
+      <polygon points="275,51 323,75 275,99 227,75" class="erd-rel" />
+      <polygon points="275,56 315,75 275,94 235,75" class="erd-rel-in" />
+      <text x="275" y="79" text-anchor="middle" class="erd-rel-txt">COMMITS</text>
+
+      <!-- STAGES (Identifying) -->
+      <polygon points="625,51 671,75 625,99 579,75" class="erd-rel" />
+      <polygon points="625,56 663,75 625,94 587,75" class="erd-rel-in" />
+      <text x="625" y="79" text-anchor="middle" class="erd-rel-txt">STAGES</text>
+
+      <!-- GROUPS (Identifying) -->
+      <polygon points="240,132 288,156 240,180 192,156" class="erd-rel" />
+      <polygon points="240,137 280,156 240,175 200,156" class="erd-rel-in" />
+      <text x="240" y="160" text-anchor="middle" class="erd-rel-txt">GROUPS</text>
+
+      <!-- CONTAINS (Identifying) -->
+      <polygon points="460,132 512,156 460,180 408,156" class="erd-rel" />
+      <polygon points="460,137 504,156 460,175 416,156" class="erd-rel-in" />
+      <text x="460" y="160" text-anchor="middle" class="erd-rel-txt">CONTAINS</text>
+
+      <!-- MEMBER (Regular) -->
+      <polygon points="286,225 334,249 286,273 238,249" class="erd-rel" />
+      <text x="286" y="253" text-anchor="middle" class="erd-rel-txt">MEMBER</text>
+
+      <!-- SPLITS (Identifying) -->
+      <polygon points="634,225 682,249 634,273 586,249" class="erd-rel" />
+      <polygon points="634,230 674,249 634,268 594,249" class="erd-rel-in" />
+      <text x="634" y="253" text-anchor="middle" class="erd-rel-txt">SPLITS</text>
+
+      <!-- token_mentions (M:N Table Diamond) -->
+      <polygon points="270,356 344,386 270,416 196,386" class="erd-rel tbl" />
+      <text x="270" y="390" text-anchor="middle" class="erd-rel-txt tbl">token_mentions</text>
+
+      <!-- file_refs (M:N Table Diamond) -->
+      <polygon points="460,358 518,386 460,414 402,386" class="erd-rel tbl" />
+      <text x="460" y="390" text-anchor="middle" class="erd-rel-txt tbl">file_refs</text>
+
+      <!-- cause_edges (M:N Causal Table Diamond) -->
+      <polygon points="684,354 754,386 684,418 614,386" class="erd-rel accent" />
+      <text x="684" y="390" text-anchor="middle" class="erd-rel-txt accent">cause_edges</text>
+
+      <!-- ==================== ATTRIBUTES (OVALS) ==================== -->
+      <!-- sessions attrs -->
+      <ellipse cx="366" cy="20" rx="34" ry="12" class="erd-attr" />
+      <text x="366" y="23.5" text-anchor="middle" class="erd-attr-txt">version</text>
+      <ellipse cx="460" cy="20" rx="44" ry="12" class="erd-attr pk" />
+      <text x="460" y="23.5" text-anchor="middle" class="erd-attr-txt pk">session_id</text>
+      <ellipse cx="554" cy="20" rx="32" ry="12" class="erd-attr" />
+      <text x="554" y="23.5" text-anchor="middle" class="erd-attr-txt">model</text>
+
+      <!-- event_commits attrs -->
+      <ellipse cx="62" cy="20" rx="30" ry="12" class="erd-attr" />
+      <text x="62" y="23.5" text-anchor="middle" class="erd-attr-txt">order</text>
+      <line x1="46" y1="26" x2="78" y2="26" class="erd-part-u" />
+      <ellipse cx="148" cy="20" rx="44" ry="12" class="erd-attr" />
+      <text x="148" y="23.5" text-anchor="middle" class="erd-attr-txt">event_name</text>
+
+      <!-- pending_* attrs -->
+      <ellipse cx="817" cy="16" rx="28" ry="11" class="erd-attr" />
+      <text x="817" y="19.5" text-anchor="middle" class="erd-attr-txt">hash</text>
+      <line x1="803" y1="22" x2="831" y2="22" class="erd-part-u" />
+      <ellipse cx="817" cy="143" rx="30" ry="11" class="erd-attr" />
+      <text x="817" y="146.5" text-anchor="middle" class="erd-attr-txt">order</text>
+      <line x1="801" y1="149" x2="833" y2="149" class="erd-part-u" />
+
+      <!-- subgraphs attrs -->
+      <ellipse cx="74" cy="304" rx="34" ry="12" class="erd-attr" />
+      <text x="74" y="307.5" text-anchor="middle" class="erd-attr-txt">number</text>
+      <line x1="52" y1="310" x2="96" y2="310" class="erd-part-u" />
+      <ellipse cx="166" cy="304" rx="52" ry="12" class="erd-attr" />
+      <text x="166" y="307.5" text-anchor="middle" class="erd-attr-txt">parent_call_seq</text>
+
+      <!-- nodes attrs -->
+      <ellipse cx="368" cy="194" rx="26" ry="12" class="erd-attr" />
+      <text x="368" y="197.5" text-anchor="middle" class="erd-attr-txt">seq</text>
+      <line x1="357" y1="200" x2="379" y2="200" class="erd-part-u" />
+      <ellipse cx="542" cy="190" rx="26" ry="12" class="erd-attr" />
+      <text x="542" y="193.5" text-anchor="middle" class="erd-attr-txt">kind</text>
+      <ellipse cx="618" cy="198" rx="36" ry="12" class="erd-attr" />
+      <text x="618" y="201.5" text-anchor="middle" class="erd-attr-txt">decision</text>
+
+      <!-- paragraphs attrs -->
+      <ellipse cx="762" cy="190" rx="28" ry="12" class="erd-attr" />
+      <text x="762" y="193.5" text-anchor="middle" class="erd-attr-txt">index</text>
+      <line x1="746" y1="196" x2="778" y2="196" class="erd-part-u" />
+      <ellipse cx="836" cy="190" rx="32" ry="12" class="erd-attr" />
+      <text x="836" y="193.5" text-anchor="middle" class="erd-attr-txt">hidden</text>
+      <ellipse cx="872" cy="306" rx="36" ry="12" class="erd-attr" />
+      <text x="872" y="309.5" text-anchor="middle" class="erd-attr-txt">instructs</text>
+
+      <!-- tokens attrs -->
+      <ellipse cx="170" cy="552" rx="68" ry="13" class="erd-attr" />
+      <text x="170" y="555.5" text-anchor="middle" class="erd-attr-txt">key_kind, key, slot</text>
+      <line x1="118" y1="558" x2="222" y2="558" class="erd-part-u" />
+      <ellipse cx="322" cy="552" rx="38" ry="13" class="erd-attr" />
+      <text x="322" y="555.5" text-anchor="middle" class="erd-attr-txt">category</text>
+
+      <!-- files attrs -->
+      <ellipse cx="416" cy="552" rx="44" ry="13" class="erd-attr pk" />
+      <text x="416" y="555.5" text-anchor="middle" class="erd-attr-txt pk">repository</text>
+      <ellipse cx="508" cy="552" rx="30" ry="13" class="erd-attr pk" />
+      <text x="508" y="555.5" text-anchor="middle" class="erd-attr-txt pk">path</text>
+
+      <!-- cause_edges attrs -->
+      <ellipse cx="612" cy="462" rx="42" ry="12" class="erd-attr" />
+      <text x="612" y="465.5" text-anchor="middle" class="erd-attr-txt">probability</text>
+      <ellipse cx="690" cy="472" rx="28" ry="12" class="erd-attr" />
+      <text x="690" y="475.5" text-anchor="middle" class="erd-attr-txt">rank</text>
+      <ellipse cx="778" cy="462" rx="44" ry="12" class="erd-attr" />
+      <text x="778" y="465.5" text-anchor="middle" class="erd-attr-txt">target_index</text>
+    </svg>
+  </div>
+
+  <!-- Panel 2: Inventory, Keys, EDR, Triage, Meta (10 tables) -->
+  <div class="erd-panel" data-erd-panel="ops" hidden>
+    <svg viewBox="0 0 940 520" xmlns="http://www.w3.org/2000/svg" class="erd-svg" role="img" aria-label="인벤토리, 키, EDR, 트리아지, 메타 테이블 10개의 피터 첸 ER 다이어그램">
+      <!-- ==================== CONNECTOR LINES ==================== -->
+      <!-- users attrs & relations -->
+      <line x1="224" y1="24" x2="224" y2="62" class="erd-line-attr" />
+      <line x1="284" y1="84" x2="320" y2="84" class="erd-line" />
+      <line x1="416" y1="84" x2="456" y2="84" class="erd-line" />
+      <line x1="224" y1="106" x2="224" y2="138" class="erd-line" />
+      <line x1="224" y1="186" x2="224" y2="224" class="erd-line" />
+
+      <!-- api_keys attrs & relations -->
+      <line x1="484" y1="24" x2="504" y2="62" class="erd-line-attr" />
+      <line x1="564" y1="24" x2="544" y2="62" class="erd-line-attr" />
+      <line x1="520" y1="140" x2="520" y2="106" class="erd-line-attr" />
+      <line x1="584" y1="84" x2="622" y2="84" class="erd-line" />
+      <line x1="714" y1="84" x2="754" y2="84" class="erd-line" />
+
+      <!-- key_events attrs -->
+      <line x1="784" y1="24" x2="800" y2="62" class="erd-line-attr" />
+      <line x1="856" y1="24" x2="840" y2="62" class="erd-line-attr" />
+
+      <!-- clients attrs -->
+      <line x1="80" y1="212" x2="160" y2="236" class="erd-line-attr" />
+      <line x1="74" y1="247" x2="160" y2="247" class="erd-line-attr" />
+      <line x1="76" y1="282" x2="160" y2="258" class="erd-line-attr" />
+
+      <!-- clients - INSTALLED_IN - client_projects -->
+      <line x1="194" y1="270" x2="138" y2="326" class="erd-line" />
+      <line x1="114" y1="368" x2="114" y2="414" class="erd-line" />
+      <line x1="74" y1="490" x2="96" y2="458" class="erd-line-attr" />
+      <line x1="156" y1="490" x2="136" y2="458" class="erd-line-attr" />
+
+      <!-- clients - MATCHES - edr_devices - SCANS - edr_sightings -->
+      <line x1="252" y1="270" x2="294" y2="328" class="erd-line" />
+      <line x1="314" y1="368" x2="314" y2="414" class="erd-line" />
+      <line x1="276" y1="490" x2="298" y2="458" class="erd-line-attr" />
+      <line x1="356" y1="490" x2="334" y2="458" class="erd-line-attr" />
+      <line x1="380" y1="436" x2="412" y2="436" class="erd-line" />
+      <line x1="504" y1="436" x2="538" y2="436" class="erd-line" />
+      <line x1="566" y1="490" x2="588" y2="458" class="erd-line-attr" />
+      <line x1="654" y1="490" x2="634" y2="458" class="erd-line-attr" />
+
+      <!-- clients - RAN - sessions (bridge) -->
+      <line x1="288" y1="247" x2="344" y2="247" class="erd-line" />
+      <line x1="424" y1="247" x2="462" y2="247" class="erd-line" />
+
+      <!-- sessions - MARKED - session_marks -->
+      <line x1="594" y1="236" x2="622" y2="218" class="erd-line" />
+      <line x1="712" y1="212" x2="748" y2="212" class="erd-line" />
+      <line x1="776" y1="152" x2="796" y2="190" class="erd-line-attr" />
+      <line x1="864" y1="152" x2="846" y2="190" class="erd-line-attr" />
+
+      <!-- sessions - EVIDENCES - distrusted_sources -->
+      <line x1="594" y1="260" x2="626" y2="294" class="erd-line" />
+      <line x1="718" y1="304" x2="748" y2="304" class="erd-line" />
+      <line x1="794" y1="358" x2="810" y2="326" class="erd-line-attr" />
+      <line x1="872" y1="358" x2="854" y2="326" class="erd-line-attr" />
+
+      <!-- engine_meta attrs -->
+      <line x1="784" y1="490" x2="802" y2="458" class="erd-line-attr" />
+      <line x1="862" y1="490" x2="844" y2="458" class="erd-line-attr" />
+
+      <!-- ==================== CARDINALITY LABELS ==================== -->
+      <text x="302" y="76" text-anchor="middle" class="erd-card">1</text>
+      <text x="436" y="76" text-anchor="middle" class="erd-card">N</text>
+      <text x="603" y="76" text-anchor="middle" class="erd-card">1</text>
+      <text x="734" y="76" text-anchor="middle" class="erd-card">N</text>
+      <text x="236" y="124" text-anchor="middle" class="erd-card">1</text>
+      <text x="236" y="206" text-anchor="middle" class="erd-card">N</text>
+      <text x="154" y="294" text-anchor="middle" class="erd-card">1</text>
+      <text x="126" y="392" text-anchor="middle" class="erd-card">N</text>
+      <text x="284" y="296" text-anchor="middle" class="erd-card">N</text>
+      <text x="326" y="392" text-anchor="middle" class="erd-card">1</text>
+      <text x="396" y="428" text-anchor="middle" class="erd-card">1</text>
+      <text x="521" y="428" text-anchor="middle" class="erd-card">N</text>
+      <text x="316" y="239" text-anchor="middle" class="erd-card">1</text>
+      <text x="443" y="239" text-anchor="middle" class="erd-card">N</text>
+      <text x="602" y="216" text-anchor="middle" class="erd-card">1</text>
+      <text x="730" y="204" text-anchor="middle" class="erd-card">0..1</text>
+      <text x="618" y="268" text-anchor="middle" class="erd-card">1</text>
+      <text x="733" y="296" text-anchor="middle" class="erd-card">N</text>
+
+      <!-- ==================== ENTITIES ==================== -->
+      <!-- users (Strong) -->
+      <rect x="164" y="62" width="120" height="44" rx="3" class="erd-ent" />
+      <text x="224" y="88" text-anchor="middle" class="erd-ent-txt">users</text>
+
+      <!-- api_keys (Strong) -->
+      <rect x="456" y="62" width="128" height="44" rx="3" class="erd-ent" />
+      <text x="520" y="88" text-anchor="middle" class="erd-ent-txt">api_keys</text>
+
+      <!-- key_events (Strong) -->
+      <rect x="754" y="62" width="130" height="44" rx="3" class="erd-ent" />
+      <text x="819" y="88" text-anchor="middle" class="erd-ent-txt">key_events</text>
+
+      <!-- clients (Strong - hub) -->
+      <rect x="160" y="224" width="128" height="46" rx="3" class="erd-ent strong" />
+      <text x="224" y="251" text-anchor="middle" class="erd-ent-txt">clients</text>
+
+      <!-- client_projects (Weak) -->
+      <rect x="34" y="414" width="160" height="44" rx="3" class="erd-ent" />
+      <rect x="39" y="419" width="150" height="34" rx="1.5" class="erd-ent-in" />
+      <text x="114" y="440" text-anchor="middle" class="erd-ent-txt">client_projects</text>
+
+      <!-- edr_devices (Strong) -->
+      <rect x="248" y="414" width="132" height="44" rx="3" class="erd-ent" />
+      <text x="314" y="440" text-anchor="middle" class="erd-ent-txt">edr_devices</text>
+
+      <!-- edr_sightings (Weak) -->
+      <rect x="538" y="414" width="142" height="44" rx="3" class="erd-ent" />
+      <rect x="543" y="419" width="132" height="34" rx="1.5" class="erd-ent-in" />
+      <text x="609" y="440" text-anchor="middle" class="erd-ent-txt">edr_sightings</text>
+
+      <!-- sessions (Ref bridge to Tab 1) -->
+      <rect x="462" y="224" width="132" height="46" rx="3" class="erd-ent ref" />
+      <text x="528" y="245" text-anchor="middle" class="erd-ent-txt ref">sessions</text>
+      <text x="528" y="261" text-anchor="middle" class="erd-ref-sub">그래프 연결</text>
+
+      <!-- session_marks (Strong) -->
+      <rect x="748" y="190" width="144" height="44" rx="3" class="erd-ent" />
+      <text x="820" y="216" text-anchor="middle" class="erd-ent-txt">session_marks</text>
+
+      <!-- distrusted_sources (Strong) -->
+      <rect x="748" y="282" width="162" height="44" rx="3" class="erd-ent" />
+      <text x="829" y="308" text-anchor="middle" class="erd-ent-txt">distrusted_sources</text>
+
+      <!-- engine_meta (Strong standalone) -->
+      <rect x="748" y="414" width="148" height="44" rx="3" class="erd-ent" />
+      <text x="822" y="440" text-anchor="middle" class="erd-ent-txt">engine_meta</text>
+
+      <!-- ==================== RELATIONSHIPS (DIAMONDS) ==================== -->
+      <!-- HAS_KEY -->
+      <polygon points="368,60 416,84 368,108 320,84" class="erd-rel" />
+      <text x="368" y="88" text-anchor="middle" class="erd-rel-txt">HAS_KEY</text>
+
+      <!-- AUDITS -->
+      <polygon points="668,60 714,84 668,108 622,84" class="erd-rel" />
+      <text x="668" y="88" text-anchor="middle" class="erd-rel-txt">AUDITS</text>
+
+      <!-- USES / OWNS -->
+      <polygon points="224,138 278,162 224,186 170,162" class="erd-rel" />
+      <text x="224" y="166" text-anchor="middle" class="erd-rel-txt">OWNS·USES</text>
+
+      <!-- INSTALLED_IN (Identifying) -->
+      <polygon points="114,320 174,344 114,368 54,344" class="erd-rel" />
+      <polygon points="114,325 166,344 114,363 62,344" class="erd-rel-in" />
+      <text x="114" y="348" text-anchor="middle" class="erd-rel-txt">INSTALLED_IN</text>
+
+      <!-- MATCHES -->
+      <polygon points="314,320 364,344 314,368 264,344" class="erd-rel" />
+      <text x="314" y="348" text-anchor="middle" class="erd-rel-txt">MATCHES</text>
+
+      <!-- SCANS (Identifying) -->
+      <polygon points="458,412 504,436 458,460 412,436" class="erd-rel" />
+      <polygon points="458,417 496,436 458,455 420,436" class="erd-rel-in" />
+      <text x="458" y="440" text-anchor="middle" class="erd-rel-txt">SCANS</text>
+
+      <!-- RAN -->
+      <polygon points="384,225 424,247 384,269 344,247" class="erd-rel" />
+      <text x="384" y="251" text-anchor="middle" class="erd-rel-txt">RAN</text>
+
+      <!-- MARKED -->
+      <polygon points="664,190 712,212 664,234 616,212" class="erd-rel" />
+      <text x="664" y="216" text-anchor="middle" class="erd-rel-txt">MARKED</text>
+
+      <!-- EVIDENCES -->
+      <polygon points="664,282 718,304 664,326 610,304" class="erd-rel" />
+      <text x="664" y="308" text-anchor="middle" class="erd-rel-txt">EVIDENCES</text>
+
+      <!-- ==================== ATTRIBUTES (OVALS) ==================== -->
+      <!-- users -->
+      <ellipse cx="224" cy="24" rx="34" ry="12" class="erd-attr pk" />
+      <text x="224" y="27.5" text-anchor="middle" class="erd-attr-txt pk">email</text>
+
+      <!-- api_keys -->
+      <ellipse cx="484" cy="24" rx="34" ry="12" class="erd-attr pk" />
+      <text x="484" y="27.5" text-anchor="middle" class="erd-attr-txt pk">key_id</text>
+      <ellipse cx="564" cy="24" rx="30" ry="12" class="erd-attr" />
+      <text x="564" y="27.5" text-anchor="middle" class="erd-attr-txt">hash</text>
+      <ellipse cx="520" cy="140" rx="42" ry="12" class="erd-attr" />
+      <text x="520" y="143.5" text-anchor="middle" class="erd-attr-txt">revoked_at</text>
+
+      <!-- key_events -->
+      <ellipse cx="784" cy="24" rx="22" ry="12" class="erd-attr pk" />
+      <text x="784" y="27.5" text-anchor="middle" class="erd-attr-txt pk">id</text>
+      <ellipse cx="856" cy="24" rx="30" ry="12" class="erd-attr" />
+      <text x="856" y="27.5" text-anchor="middle" class="erd-attr-txt">kind</text>
+
+      <!-- clients -->
+      <ellipse cx="80" cy="212" rx="40" ry="12" class="erd-attr pk" />
+      <text x="80" y="215.5" text-anchor="middle" class="erd-attr-txt pk">client_id</text>
+      <ellipse cx="74" cy="247" rx="30" ry="12" class="erd-attr" />
+      <text x="74" y="250.5" text-anchor="middle" class="erd-attr-txt">serial</text>
+      <ellipse cx="76" cy="282" rx="42" ry="12" class="erd-attr" />
+      <text x="76" y="285.5" text-anchor="middle" class="erd-attr-txt">stopped_at</text>
+
+      <!-- client_projects -->
+      <ellipse cx="74" cy="490" rx="34" ry="12" class="erd-attr" />
+      <text x="74" y="493.5" text-anchor="middle" class="erd-attr-txt">project</text>
+      <line x1="52" y1="496" x2="96" y2="496" class="erd-part-u" />
+      <ellipse cx="156" cy="490" rx="30" ry="12" class="erd-attr" />
+      <text x="156" y="493.5" text-anchor="middle" class="erd-attr-txt">agent</text>
+
+      <!-- edr_devices -->
+      <ellipse cx="276" cy="490" rx="38" ry="12" class="erd-attr pk" />
+      <text x="276" y="493.5" text-anchor="middle" class="erd-attr-txt pk">agent_id</text>
+      <ellipse cx="356" cy="490" rx="30" ry="12" class="erd-attr" />
+      <text x="356" y="493.5" text-anchor="middle" class="erd-attr-txt">status</text>
+
+      <!-- edr_sightings -->
+      <ellipse cx="566" cy="490" rx="42" ry="12" class="erd-attr" />
+      <text x="566" y="493.5" text-anchor="middle" class="erd-attr-txt">running_at</text>
+      <line x1="536" y1="496" x2="596" y2="496" class="erd-part-u" />
+      <ellipse cx="654" cy="490" rx="30" ry="12" class="erd-attr" />
+      <text x="654" y="493.5" text-anchor="middle" class="erd-attr-txt">agent</text>
+
+      <!-- session_marks -->
+      <ellipse cx="776" cy="152" rx="42" ry="12" class="erd-attr pk" />
+      <text x="776" y="155.5" text-anchor="middle" class="erd-attr-txt pk">session_id</text>
+      <ellipse cx="864" cy="152" rx="28" ry="12" class="erd-attr" />
+      <text x="864" y="155.5" text-anchor="middle" class="erd-attr-txt">state</text>
+
+      <!-- distrusted_sources -->
+      <ellipse cx="794" cy="358" rx="34" ry="12" class="erd-attr pk" />
+      <text x="794" y="361.5" text-anchor="middle" class="erd-attr-txt pk">source</text>
+      <ellipse cx="872" cy="358" rx="32" ry="12" class="erd-attr" />
+      <text x="872" y="361.5" text-anchor="middle" class="erd-attr-txt">set_by</text>
+
+      <!-- engine_meta -->
+      <ellipse cx="784" cy="490" rx="26" ry="12" class="erd-attr pk" />
+      <text x="784" y="493.5" text-anchor="middle" class="erd-attr-txt pk">key</text>
+      <ellipse cx="862" cy="490" rx="30" ry="12" class="erd-attr" />
+      <text x="862" y="493.5" text-anchor="middle" class="erd-attr-txt">value</text>
+    </svg>
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll('[data-wh-erd]').forEach((root) => {
+    const tabs = root.querySelectorAll('[data-erd-tab]');
+    const panels = root.querySelectorAll('[data-erd-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-erd-tab');
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          (p as HTMLElement).hidden = p.getAttribute('data-erd-panel') !== target;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .erd-wrap {
+    --erd-blue: #3b82f6;
+    --erd-indigo: #818cf8;
+    --erd-amber: #f59e0b;
+    --erd-line: #64748b;
+    --erd-line-soft: #475569;
+    margin: 1rem 0 1.4rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.85rem;
+    background: var(--sl-color-bg-nav);
+    overflow: hidden;
+  }
+  :root[data-theme='light'] .erd-wrap {
+    --erd-blue: #2563eb;
+    --erd-indigo: #4f46e5;
+    --erd-amber: #d97706;
+    --erd-line: #64748b;
+    --erd-line-soft: #94a3b8;
+  }
+
+  .erd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.65rem 0.95rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-bg);
+  }
+  .erd-tabs {
+    display: inline-flex;
+    gap: 0.3rem;
+    padding: 0.2rem;
+    border-radius: 0.6rem;
+    background: var(--sl-color-bg-nav);
+    border: 1px solid var(--sl-color-hairline);
+  }
+  .erd-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.72rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .erd-tab:hover {
+    color: var(--sl-color-white);
+  }
+  .erd-tab.is-active {
+    background: var(--erd-blue);
+    color: #ffffff;
+  }
+  .erd-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.1rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: rgba(148, 163, 184, 0.22);
+  }
+  .erd-tab.is-active .erd-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .erd-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.9rem;
+    font-size: 0.74rem;
+    color: var(--sl-color-gray-2);
+  }
+  .erd-leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+  .erd-leg-ent {
+    fill: var(--sl-color-bg-nav);
+    stroke: var(--erd-blue);
+    stroke-width: 1.4;
+  }
+  .erd-leg-ent-in {
+    fill: none;
+    stroke: var(--erd-blue);
+    stroke-width: 1;
+  }
+  .erd-leg-rel {
+    fill: rgba(245, 158, 11, 0.12);
+    stroke: var(--erd-amber);
+    stroke-width: 1.4;
+  }
+  .erd-leg-attr {
+    fill: var(--sl-color-bg-nav);
+    stroke: var(--erd-line);
+    stroke-width: 1.2;
+  }
+  .erd-u-pk {
+    text-decoration: underline;
+    font-weight: 600;
+  }
+  .erd-u-part {
+    border-bottom: 1px dashed currentColor;
+  }
+
+  .erd-panel {
+    padding: 0.55rem 0.45rem 0.65rem;
+  }
+  .erd-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--sl-font, system-ui, sans-serif);
+  }
+
+  /* Lines */
+  .erd-line {
+    fill: none;
+    stroke: var(--erd-line);
+    stroke-width: 1.5;
+  }
+  .erd-line.accent {
+    stroke: var(--erd-blue);
+    stroke-width: 1.75;
+  }
+  .erd-line-attr {
+    fill: none;
+    stroke: var(--erd-line-soft);
+    stroke-width: 1.15;
+  }
+
+  /* Entities (Rectangles) */
+  .erd-ent {
+    fill: var(--sl-color-bg);
+    stroke: var(--erd-blue);
+    stroke-width: 1.6;
+  }
+  .erd-ent.strong {
+    fill: rgba(59, 130, 246, 0.1);
+    stroke-width: 2;
+  }
+  :root[data-theme='light'] .erd-ent.strong {
+    fill: rgba(37, 99, 235, 0.08);
+  }
+  .erd-ent.ref {
+    fill: var(--sl-color-bg);
+    stroke: var(--erd-line);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 3;
+  }
+  .erd-ent-in {
+    fill: none;
+    stroke: var(--erd-blue);
+    stroke-width: 1.1;
+  }
+  .erd-ent-in.strong {
+    stroke-width: 1.25;
+  }
+  .erd-ent-txt {
+    font-size: 12.2px;
+    font-weight: 700;
+    font-family: var(--sl-font-mono, ui-monospace, monospace);
+    fill: var(--sl-color-white);
+  }
+  .erd-ent-txt.sm {
+    font-size: 10.2px;
+  }
+  .erd-ent-txt.ref {
+    fill: var(--sl-color-gray-2);
+  }
+  .erd-ref-sub {
+    font-size: 9.8px;
+    fill: var(--sl-color-gray-3);
+  }
+
+  /* Relationships (Diamonds) */
+  .erd-rel {
+    fill: rgba(245, 158, 11, 0.1);
+    stroke: var(--erd-amber);
+    stroke-width: 1.5;
+  }
+  :root[data-theme='light'] .erd-rel {
+    fill: rgba(217, 119, 6, 0.08);
+  }
+  .erd-rel-in {
+    fill: none;
+    stroke: var(--erd-amber);
+    stroke-width: 1;
+  }
+  .erd-rel.tbl {
+    fill: rgba(129, 140, 248, 0.12);
+    stroke: var(--erd-indigo);
+  }
+  :root[data-theme='light'] .erd-rel.tbl {
+    fill: rgba(79, 70, 229, 0.08);
+  }
+  .erd-rel.accent {
+    fill: rgba(59, 130, 246, 0.14);
+    stroke: var(--erd-blue);
+    stroke-width: 1.8;
+  }
+  :root[data-theme='light'] .erd-rel.accent {
+    fill: rgba(37, 99, 235, 0.1);
+  }
+  .erd-rel-txt {
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--sl-color-white);
+    letter-spacing: 0.01em;
+  }
+  .erd-rel-txt.tbl {
+    font-family: var(--sl-font-mono, ui-monospace, monospace);
+    font-size: 10.2px;
+  }
+  .erd-rel-txt.accent {
+    font-family: var(--sl-font-mono, ui-monospace, monospace);
+    font-size: 10.6px;
+    fill: var(--erd-blue);
+  }
+
+  /* Attributes (Ovals) */
+  .erd-attr {
+    fill: var(--sl-color-bg);
+    stroke: var(--erd-line);
+    stroke-width: 1.2;
+  }
+  .erd-attr.pk {
+    stroke: var(--erd-blue);
+    stroke-width: 1.35;
+  }
+  .erd-attr-txt {
+    font-size: 10px;
+    font-family: var(--sl-font-mono, ui-monospace, monospace);
+    fill: var(--sl-color-gray-2);
+  }
+  .erd-attr-txt.pk {
+    font-weight: 700;
+    fill: var(--sl-color-white);
+    text-decoration: underline;
+  }
+  .erd-part-u {
+    stroke: var(--sl-color-gray-2);
+    stroke-width: 1.1;
+    stroke-dasharray: 3 2;
+  }
+
+  /* Cardinality */
+  .erd-card {
+    font-size: 10.8px;
+    font-weight: 700;
+    fill: var(--sl-color-gray-2);
+  }
+  .erd-card.accent {
+    fill: var(--erd-blue);
+    font-size: 10.2px;
+  }
+</style>

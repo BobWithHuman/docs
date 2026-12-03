@@ -16,7 +16,7 @@ Collector는 세션 상태와 판정 캐시를 유지합니다. Generator와 Dec
 - **에이전트 비침습 애드온 구조**: 에이전트 코드 수정이나 LLM 재호출·재학습 없이 Hook 바깥에서 붙어 동작하므로, Claude Code 기준 계약 하나로 7종 에이전트에 동일한 판정 파이프라인을 적용합니다.
 - **<span class="node">SubGraph</span> 단위 묶음과 과부하 방지**: 세션이 길어져 노드가 누적되더라도 에이전트의 메시지·도구 호출·결과를 턴 단위 <span class="node">SubGraph</span>로 묶어 기록·조회합니다. 그래프 탐색 과부하를 막고 판정 모델의 추론 품질과 응답 속도를 일정하게 유지합니다.
 - **PDP / PEP 분리**: Collector는 수신·정규화·차단 집행(PEP)만 맡고, 판정(PDP)은 Decision Module이 전담합니다.
-- **단방향 판정 강화**: Safeguard, 불신 출처 검증 등 후속 제어 단계는 앞선 판정을 더 엄격하게(<span class="verdict allow">ALLOW</span> → <span class="verdict review">REVIEW</span> → <span class="verdict deny">DENY</span>) 만들 뿐 완화하지 않습니다.
+- **단방향 판정 강화**: Safeguard, 비신뢰 출처 검증 등 후속 제어 단계는 앞선 판정을 더 엄격하게(<span class="verdict allow">ALLOW</span> → <span class="verdict review">REVIEW</span> → <span class="verdict deny">DENY</span>) 만들 뿐 완화하지 않습니다.
 - **저장소 쓰기 책임 분리**: 세션 이벤트와 그래프 구조는 Generator가 세션 단위 잠금 트랜잭션으로 직렬 커밋하고, Decision Module은 판정 결과와 <span class="node">CauseEdge</span>만 기록합니다.
 - **Fail-Closed와 최소 안내**: 엔진 오류나 타임아웃 시 기본 동작은 차단이며, 에이전트에는 내부 근거를 숨기고 최소 안내만 반환합니다.
 - **저장·전송 전 마스킹**: 민감값(비밀번호, API 키, JWT 등)은 PostgreSQL 저장과 외부 판정 모델 전송 전에 마스킹합니다.
@@ -25,9 +25,9 @@ Collector는 세션 상태와 판정 캐시를 유지합니다. Generator와 Dec
 
 <div class="nav-cards not-content">
 <a class="nav-card" href="/docs/appendix/configuration/"><span class="nav-q">환경 변수와 기본값을 한눈에 확인하고 싶다면</span><span class="nav-go">Configuration 바로가기 →</span></a>
-<a class="nav-card" href="/docs/appendix/api-reference/"><span class="nav-q">서비스 간 HTTP · gRPC 요청과 응답 형식이 궁금하다면</span><span class="nav-go">API Reference 바로가기 →</span></a>
+<a class="nav-card" href="/docs/appendix/api-reference/"><span class="nav-q">서비스 간 HTTP · gRPC 엔드포인트와 OpenAPI를 확인하려면</span><span class="nav-go">API Reference 바로가기 →</span></a>
 <a class="nav-card" href="/docs/getting-started/walkthrough/"><span class="nav-q">실제 도구 호출 1건이 판정까지 이어지는 예시를 보려면</span><span class="nav-go">Walkthrough 바로가기 →</span></a>
-<a class="nav-card" href="/docs/appendix/known-issues/"><span class="nav-q">알려진 제약과 운영 시 주의사항을 확인하고 싶다면</span><span class="nav-go">Known Issues 바로가기 →</span></a>
+<a class="nav-card" href="/docs/appendix/evaluation/"><span class="nav-q">벤치마크 탐지 성능, 판정 지연, 비용 결과를 확인하고 싶다면</span><span class="nav-go">Evaluation 바로가기 →</span></a>
 </div>
 
 ## Collector
@@ -56,22 +56,20 @@ Collector는 세션 상태와 판정 캐시를 유지합니다. Generator와 Dec
 
 ## Decision Module
 
-<span class="hook">PreToolUse</span>마다 호출 등급, Safeguard 규칙, 원인 추적, 2차 프롬프트 대조, 다중 홉 인과 경로를 거쳐 <span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span>를 판정합니다.
+<span class="hook">PreToolUse</span>마다 호출 등급, Safeguard 규칙, 원인 추적, 2차 프롬프트 대조, 다중 턴 인과 경로를 거쳐 <span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span>를 판정합니다.
 
 <p class="nav-meta not-content"><a href="/docs/engine/decision/overview/">모듈 개요 보기 →</a></p>
 
 <div class="nav-cards not-content">
 <a class="nav-card" href="/docs/engine/decision/grading-and-rules/"><span class="nav-q">호출 등급(0~3-2), Safeguard 보호, 자원 고갈 규칙을 확인하고 싶다면</span><span class="nav-go">Grading &amp; Safeguard Rules 바로가기 →</span></a>
 <a class="nav-card" href="/docs/engine/decision/trace-and-check/"><span class="nav-q">1차 원인 추적·이탈도 산정과 2차 프롬프트 대조가 궁금하다면</span><span class="nav-go">Trace, Deviation &amp; Second-Pass Check 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision/causal-path/"><span class="nav-q">다중 홉 인과 추적·반사실 검증과 불신 출처 규칙을 보려면</span><span class="nav-go">Causal Path &amp; Distrusted Sources 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/decision/causal-path/"><span class="nav-q">다중 턴 인과 추적·반사실 검증과 비신뢰 출처 규칙을 보려면</span><span class="nav-go">Causal Path &amp; Distrusted Sources 바로가기 →</span></a>
 <a class="nav-card" href="/docs/engine/decision/jev-and-degraded-mode/"><span class="nav-q">Jev · JevStyle · 규칙 프로바이더와 장애 시 Degraded Mode를 보려면</span><span class="nav-go">JevStyle &amp; Degraded Mode 바로가기 →</span></a>
 </div>
 
 ## Storage
 
 실행 그래프·인벤토리·트리아지를 저장하는 PostgreSQL과 세션 상태·판정 캐시를 관리하는 Redis 구조를 설명합니다.
-
-<p class="nav-meta not-content"><a href="/docs/engine/storage/overview/">모듈 개요 보기 →</a></p>
 
 <div class="nav-cards not-content">
 <a class="nav-card" href="/docs/engine/storage/postgresql/"><span class="nav-q">실행 그래프·토큰·인벤토리·EDR 테이블과 읽기 전용 Viewer 권한을 보려면</span><span class="nav-go">PostgreSQL Schema 바로가기 →</span></a>

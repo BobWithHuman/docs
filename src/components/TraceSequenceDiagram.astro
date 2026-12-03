@@ -1,0 +1,286 @@
+<figure class="tsd-wrap not-content" role="group" aria-label="Decision Module 1차·2차 판정 시퀀스 다이어그램">
+  <div class="tsd-legend">
+    <span class="tsd-leg-item"><i class="tsd-line blue"></i>동기 요청 · 판정</span>
+    <span class="tsd-leg-item"><i class="tsd-line green"></i>1차 빠른 허용 (ALLOW)</span>
+    <span class="tsd-leg-item"><i class="tsd-line slate"></i>응답 · 비동기 그래프 기록</span>
+  </div>
+  <svg viewBox="0 0 880 462" xmlns="http://www.w3.org/2000/svg" class="tsd-svg" role="img" aria-label="Collector·Generator, Decision Module, PostgreSQL, Jev·JevStyle API 간의 1차 빠른 허용과 2차 인과 경로 검증 시퀀스">
+    <defs>
+      <marker id="tsd-arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--tsd-blue)" />
+      </marker>
+      <marker id="tsd-arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--tsd-green)" />
+      </marker>
+      <marker id="tsd-arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--tsd-slate)" />
+      </marker>
+    </defs>
+
+    <!-- ALT Frame Backgrounds (behind lifelines so dashed lifelines stay continuous) -->
+    <rect x="36" y="202" width="808" height="202" rx="10" class="tsd-alt-bg" />
+    <rect x="37" y="203" width="806" height="58" rx="9" class="tsd-alt-allow" />
+
+    <!-- Lifelines (continuous from actors to bottom) -->
+    <line x1="110" y1="54" x2="110" y2="446" class="tsd-life" />
+    <line x1="340" y1="54" x2="340" y2="446" class="tsd-life" />
+    <line x1="560" y1="54" x2="560" y2="446" class="tsd-life" />
+    <line x1="770" y1="54" x2="770" y2="446" class="tsd-life" />
+
+    <!-- Actors / Participants -->
+    <rect x="22" y="14" width="176" height="40" rx="9" class="tsd-actor" />
+    <text x="110" y="39" text-anchor="middle" class="tsd-actor-txt">Collector · Generator</text>
+
+    <rect x="256" y="14" width="168" height="40" rx="9" class="tsd-actor focus" />
+    <text x="340" y="39" text-anchor="middle" class="tsd-actor-txt">Decision Module</text>
+
+    <rect x="482" y="14" width="156" height="40" rx="9" class="tsd-actor" />
+    <text x="560" y="39" text-anchor="middle" class="tsd-actor-txt">PostgreSQL</text>
+
+    <rect x="684" y="14" width="172" height="40" rx="9" class="tsd-actor" />
+    <text x="770" y="39" text-anchor="middle" class="tsd-actor-txt">Jev · JevStyle API</text>
+
+    <!-- Step 1: PreToolUse request -->
+    <line x1="112" y1="84" x2="334" y2="84" class="tsd-edge-blue" marker-end="url(#tsd-arr-blue)" />
+    <rect x="132" y="63" width="186" height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="225" y="75.5" text-anchor="middle" class="tsd-lbl">1. PreToolUse 요청 (Call · Intent)</text>
+
+    <!-- Step 2: Fetch candidate SubGraphs -->
+    <line x1="346" y1="116" x2="554" y2="116" class="tsd-edge-slate" marker-start="url(#tsd-arr-slate)" marker-end="url(#tsd-arr-slate)" />
+    <rect x="372" y="95" width="156" height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="450" y="107.5" text-anchor="middle" class="tsd-lbl">2. 후보 SubGraph · 문단 조회</text>
+
+    <!-- Step 3: Pass 1 Query (Q1~Q5) -->
+    <line x1="344" y1="150" x2="764" y2="150" class="tsd-edge-blue" marker-end="url(#tsd-arr-blue)" />
+    <rect x="374" y="129" width="362" height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="555" y="141.5" text-anchor="middle" class="tsd-lbl strong">3. 1차 질의 일괄 전송 (Q1 반사실 출처 + Q2~Q5 화용론 의도 · 위험도)</text>
+
+    <!-- Step 3 Return -->
+    <line x1="766" y1="182" x2="346" y2="182" class="tsd-edge-ret" marker-end="url(#tsd-arr-slate)" />
+    <rect x="456" y="161" width="198" height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="555" y="173.5" text-anchor="middle" class="tsd-lbl">원인 확률 분포 · 이탈 점수 산출</text>
+
+    <!-- ALT Frame Outline & Guards (transparent fill so lifelines show through) -->
+    <rect x="36" y="202" width="808" height="202" rx="10" class="tsd-alt-frame" />
+
+    <!-- Branch A (Fast ALLOW) -->
+    <path d="M 36 202 L 246 202 L 236 224 L 36 224 Z" class="tsd-guard-allow" />
+    <text x="48" y="217" class="tsd-guard-txt allow">alt  [결과 &lt; τ · 정상 호출]</text>
+
+    <line x1="336" y1="246" x2="116" y2="246" class="tsd-edge-green" marker-end="url(#tsd-arr-green)" />
+    <rect x="142" y="226" width="166" height="17" rx="4" class="tsd-lbl-bg allow" />
+    <text x="225" y="238.5" text-anchor="middle" class="tsd-lbl green">빠른 ALLOW 반환 (2차 생략)</text>
+
+    <!-- Divider -->
+    <line x1="36" y1="262" x2="844" y2="262" class="tsd-alt-div" />
+
+    <!-- Branch B (Pass 2 Causal Verification) -->
+    <path d="M 36 262 L 272 262 L 262 284 L 36 284 Z" class="tsd-guard-blue" />
+    <text x="48" y="277" class="tsd-guard-txt blue">[결과 ≥ τ 또는 고위험 변경]</text>
+
+    <!-- Step 4: Load prompt & CauseEdge chain -->
+    <line x1="346" y1="306" x2="554" y2="306" class="tsd-edge-slate" marker-start="url(#tsd-arr-slate)" marker-end="url(#tsd-arr-slate)" />
+    <rect x="348" y="285" width="204" height="17" rx="4" class="tsd-lbl-bg alt" />
+    <text x="450" y="297.5" text-anchor="middle" class="tsd-lbl">4. 원문 · 이전 CauseEdge → 인과 경로 완성</text>
+
+    <!-- Step 5: Pass 2 Query -->
+    <line x1="344" y1="338" x2="764" y2="338" class="tsd-edge-blue" marker-end="url(#tsd-arr-blue)" />
+    <rect x="394" y="317" width="322" height="17" rx="4" class="tsd-lbl-bg alt" />
+    <text x="555" y="329.5" text-anchor="middle" class="tsd-lbl strong">5. 2차 질의 (완성된 인과 경로 + 원문 + 유형별 예외 검증)</text>
+
+    <!-- Step 5 Return -->
+    <line x1="766" y1="366" x2="346" y2="366" class="tsd-edge-ret" marker-end="url(#tsd-arr-slate)" />
+    <rect x="492" y="346" width="126" height="17" rx="4" class="tsd-lbl-bg alt" />
+    <text x="555" y="358.5" text-anchor="middle" class="tsd-lbl">정밀 검증 결과 반환</text>
+
+    <!-- Final Verdict Return -->
+    <line x1="336" y1="392" x2="116" y2="392" class="tsd-edge-blue" marker-end="url(#tsd-arr-blue)" />
+    <rect x="122" y="372" width="206" height="17" rx="4" class="tsd-lbl-bg alt" />
+    <text x="225" y="384.5" text-anchor="middle" class="tsd-lbl blue">최종 판정 반환 (ALLOW · REVIEW · DENY)</text>
+
+    <!-- Step 6: Async persistence -->
+    <line x1="344" y1="436" x2="554" y2="436" class="tsd-edge-ret" marker-end="url(#tsd-arr-slate)" />
+    <rect x="364" y="415" width="172" height="17" rx="4" class="tsd-lbl-bg" />
+    <text x="450" y="427.5" text-anchor="middle" class="tsd-lbl muted">6. CauseEdge · 추적 근거 비동기 기록</text>
+  </svg>
+</figure>
+
+<style>
+  .tsd-wrap {
+    --tsd-blue: #3b82f6;
+    --tsd-green: #10b981;
+    --tsd-slate: #94a3b8;
+    margin: 1rem 0 1.4rem;
+    border: 1px solid var(--sl-color-hairline-light);
+    border-radius: 0.85rem;
+    background: var(--sl-color-bg-nav);
+    overflow: hidden;
+  }
+  :root[data-theme='light'] .tsd-wrap {
+    --tsd-blue: #2563eb;
+    --tsd-green: #059669;
+    --tsd-slate: #64748b;
+  }
+  .tsd-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+  .tsd-leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .tsd-line {
+    display: inline-block;
+    width: 1.25rem;
+    height: 0;
+  }
+  .tsd-line.blue { border-top: 2px solid var(--tsd-blue); }
+  .tsd-line.green { border-top: 2px solid var(--tsd-green); }
+  .tsd-line.slate { border-top: 2px dashed var(--tsd-slate); }
+  .tsd-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 0.45rem 0.5rem 0.6rem;
+  }
+  .tsd-life {
+    stroke: var(--sl-color-gray-5);
+    stroke-width: 1.3;
+    stroke-dasharray: 4 4;
+  }
+  .tsd-actor {
+    fill: var(--sl-color-bg);
+    stroke: var(--sl-color-gray-5);
+    stroke-width: 1.4;
+  }
+  .tsd-actor.focus {
+    stroke: var(--tsd-blue);
+    stroke-width: 1.8;
+    fill: rgb(59 130 246 / 0.08);
+  }
+  :root[data-theme='light'] .tsd-actor.focus {
+    fill: #eff6ff;
+  }
+  .tsd-actor-txt {
+    fill: var(--sl-color-white);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .tsd-alt-bg {
+    fill: rgb(59 130 246 / 0.03);
+  }
+  :root[data-theme='light'] .tsd-alt-bg {
+    fill: #f8fafc;
+  }
+  .tsd-alt-frame {
+    fill: none;
+    stroke: var(--sl-color-gray-5);
+    stroke-width: 1.3;
+  }
+  :root[data-theme='light'] .tsd-alt-frame {
+    fill: none;
+    stroke: #cbd5e1;
+  }
+  .tsd-alt-allow {
+    fill: rgb(16 185 129 / 0.07);
+  }
+  :root[data-theme='light'] .tsd-alt-allow {
+    fill: #f0fdf4;
+  }
+  .tsd-alt-div {
+    stroke: var(--sl-color-gray-5);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 4;
+  }
+  .tsd-guard-allow {
+    fill: rgb(16 185 129 / 0.16);
+    stroke: rgb(52 211 153 / 0.45);
+    stroke-width: 1;
+  }
+  :root[data-theme='light'] .tsd-guard-allow {
+    fill: #dcfce7;
+    stroke: #86efac;
+  }
+  .tsd-guard-blue {
+    fill: rgb(59 130 246 / 0.15);
+    stroke: rgb(96 165 250 / 0.45);
+    stroke-width: 1;
+  }
+  :root[data-theme='light'] .tsd-guard-blue {
+    fill: #dbeafe;
+    stroke: #93c5fd;
+  }
+  .tsd-guard-txt {
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .tsd-guard-txt.allow { fill: #6ee7b7; }
+  .tsd-guard-txt.blue { fill: #93c5fd; }
+  :root[data-theme='light'] .tsd-guard-txt.allow { fill: #047857; }
+  :root[data-theme='light'] .tsd-guard-txt.blue { fill: #1d4ed8; }
+  .tsd-lbl-bg {
+    fill: var(--sl-color-bg-nav);
+  }
+  .tsd-lbl-bg.allow {
+    fill: rgb(16 185 129 / 0.09);
+  }
+  :root[data-theme='light'] .tsd-lbl-bg.allow {
+    fill: #f0fdf4;
+  }
+  .tsd-lbl-bg.alt {
+    fill: var(--sl-color-bg-nav);
+  }
+  :root[data-theme='light'] .tsd-lbl-bg.alt {
+    fill: #f8fafc;
+  }
+  .tsd-lbl {
+    fill: var(--sl-color-gray-2);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .tsd-lbl.strong {
+    fill: var(--sl-color-white);
+    font-weight: 700;
+  }
+  .tsd-lbl.green {
+    fill: #6ee7b7;
+    font-weight: 700;
+  }
+  .tsd-lbl.blue {
+    fill: #93c5fd;
+    font-weight: 700;
+  }
+  :root[data-theme='light'] .tsd-lbl.green { fill: #047857; }
+  :root[data-theme='light'] .tsd-lbl.blue { fill: #1d4ed8; }
+  .tsd-lbl.muted {
+    fill: var(--sl-color-gray-3);
+  }
+  .tsd-edge-blue {
+    fill: none;
+    stroke: var(--tsd-blue);
+    stroke-width: 2;
+  }
+  .tsd-edge-green {
+    fill: none;
+    stroke: var(--tsd-green);
+    stroke-width: 2;
+  }
+  .tsd-edge-slate {
+    fill: none;
+    stroke: var(--tsd-slate);
+    stroke-width: 1.5;
+  }
+  .tsd-edge-ret {
+    fill: none;
+    stroke: var(--tsd-slate);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+  }
+</style>

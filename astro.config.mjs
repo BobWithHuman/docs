@@ -25,9 +25,8 @@ export default defineConfig({
             { label: 'Overview', slug: 'engine/overview' },
             pages('Collector', 'engine/collector', ['overview', 'ingress-and-adapters', 'intent-capture', 'egress-and-enforcement']),
             pages('Generator', 'engine/generator', ['overview', 'graph-model', 'chunking-and-hidden', 'token-index-and-masking']),
-            pages('Decision Module', 'engine/decision-module', ['overview', 'fact-check', 'early-exit', 'candidates', 'jev-query', 'reconciliation', 'decision-table', 'provenance-record']),
-            pages('Jev', 'engine/jev', ['overview', 'states', 'questions', 'limits-and-logs']),
-            pages('Storage', 'engine/storage', ['overview', 'neo4j', 'session-files', 'auth-db']),
+            pages('Decision Module', 'engine/decision', ['overview', 'grading-and-rules', 'trace-and-check', 'causal-path', 'jev-and-degraded-mode']),
+            pages('Storage', 'engine/storage', ['postgresql', 'redis']),
           ],
         },
         {

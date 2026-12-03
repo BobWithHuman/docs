@@ -1,0 +1,60 @@
+---
+title: Overview
+description: 사용자 의도 이탈(명시적 지시·암묵적 제약 등)과 행위 출처(사용자 vs 도구 결과·에이전트)를 1차 빠른 판정과 2차 인과 경로 검증으로 판별하는 Decision Module을 요약합니다.
+---
+
+import DecisionPipelineDiagram from '../../../../components/DecisionPipelineDiagram.astro';
+
+## 개요
+
+Decision Module은 <span class="hook">PreToolUse</span> 시점에 인과 그래프를 읽어 <span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span>를 결정하는 핵심 판정 서비스입니다.
+
+Decision Module이 매 호출마다 판별하는 핵심은 두 가지입니다.
+- <strong class="blue">사용자 의도 이탈 여부</strong>: 화용론 관점에서 사용자 의도를 **명시적 지시(α)**와 **암묵적 제약(β₁~β₆)** 두 가지로 나누어, 이번 호출이 사용자 의도에서 벗어났는지 측정합니다.
+- <strong class="blue">행위 출처 판별</strong>: 이 호출이 **사용자의 지시**에서 비롯된 것인지, 아니면 **외부 도구 결과나 에이전트 자체의 지시**에 의해 유발된 것인지 반사실적 질의와 인과 경로로 추적합니다.
+
+| 항목 | 내용 |
+|---|---|
+| 입력 | Generator의 판정 요청(세션 · 대상 호출 · 그래프 버전 · 대기 예산 · 턴 의도) |
+| 그래프 검증 | 세션 최신 버전과 대상 <span class="node">Call</span> 커밋 완료를 확인한 뒤 판정 시작 |
+| 판정 프로바이더 | `jev`(기본 운영), `jevstyle`(무료 호환), `rules`(규칙 전용) |
+| 출력 | 판정 결과(<span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span> · 사유) 및 <span class="node">CauseEdge</span> · 추적 근거 기록 |
+
+## 전체 판정 파이프라인
+
+대부분의 도구 호출은 정상 요청이므로, **사전 규칙 검사 → 1차 판정(빠른 <span class="verdict allow">ALLOW</span>) → 2차 인과 경로 정밀 검증 → 최종 검증** 구조로 응답 속도와 탐지 정확도를 함께 확보합니다.
+
+<DecisionPipelineDiagram />
+
+| 단계 | 수행 내용 | 상세 문서 |
+|---|---|---|
+| 0. 사전 규칙 · 등급 | KISA 표 2-5 기반 호출 등급(0~3-2), Safeguard 변조 즉시 차단, 서킷 브레이커 확인 | [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/) |
+| 1차 판정 (빠른 통과) | 반사실적 출처 탐색 + 화용론 기반 의도 이탈 점수·도구 위험도 계산. 임계값(`τ`) 미만이면 즉시 <span class="verdict allow">ALLOW</span> | [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/) |
+| 2차 판정 (인과 경로 정밀 검증) | 1차에서 임계값(`τ`) 이상으로 의심된 호출에 대해 **완성된 인과 경로와 프롬프트 원문을 입력으로 넣어** 이상 호출 여부를 정밀 검증 | [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/) |
+| 최종 검증 | 다중 턴 인과 경로 반사실 검증과 보안팀 비신뢰 출처 · 안전 검증 최종 적용 | [Causal Path & Distrusted Sources](/docs/engine/decision/causal-path/) |
+
+## 판정 원칙
+
+- **최소 안내 원칙**: 에이전트에 반환되는 사유에는 점수·프롬프트·경로 등 우회 힌트가 될 내부 정보를 빼고 최소 안내만 담습니다. 상세 근거는 PostgreSQL 추적 기록과 Evidence API에만 남깁니다.
+- **예산 보호**: 전체 대기 예산에서 저장 여유 시간(300ms)을 확보해 질의 시간을 제한하며, 추적 근거와 <span class="node">CauseEdge</span> 저장은 비동기로 분리해 판정 지연을 막습니다.
+- **장애 복원력**: 외부 판정 모델(JevStyle)에 연속 장애가 발생하면 서킷 브레이커가 자동으로 로컬 규칙 전용 모드(Degraded Mode)로 전환합니다.
+
+## 주요 설정
+
+| 환경 변수 | 기본값 | 설명 |
+|---|---|---|
+| `DECISION_ADDR` | `0.0.0.0:8082` | HTTP 서버 바인딩 주소 |
+| `DECISION_PROVIDER` | `jev` *(개발 환경 `mock`)* | 판정 프로바이더 (`jev`, `jevstyle`, `rules`, `mock`) |
+| `WITHHUMAN_ENV` | `production` *(로컬 개발 `development`)* | `production`에서는 `mock`과 비-HTTPS `JEV_URL` 금지 |
+| `JEV_API_KEY` | — (`jev`/`jevstyle` 필수) | Jev 또는 JevStyle 인증 키 |
+| `JEV_TIMEOUT_MS` | `3000` | 판정 API 요청당 타임아웃(1~10,000ms) |
+
+전체 설정은 [Configuration](/docs/appendix/configuration/)을 참고하세요.
+
+## 관련 문서
+
+- [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/)
+- [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/)
+- [Causal Path & Distrusted Sources](/docs/engine/decision/causal-path/)
+- [JevStyle & Degraded Mode](/docs/engine/decision/jev-and-degraded-mode/)
+- [Triage & Evidence](/docs/operations/triage-and-evidence/)
