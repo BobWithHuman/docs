@@ -1,73 +1,73 @@
 ---
 title: Motivation
-description: 사용자 의도와 다르게 행동하는 에이전트를 왜 막아야 할까요?
+description: Why AI coding agents diverge from user intent—and why causal enforcement is required to stop them.
 ---
 
-## 무엇이 문제인가요?
+## What Is the Problem?
 
-엔진의 목표는 **사용자 의도와 다르게 행동하는 AI 에이전트를 관찰하고 차단하는 것**입니다. 에이전트가 사용자 의도에서 벗어나는 원인은 크게 두 가지입니다.
+WithHuman is built to **observe and block AI agents whenever their behavior diverges from user intent**. Agent actions go off-track for two primary reasons:
 
-| 원인 | 내용 |
+| Cause | Mechanism |
 |---|---|
-| 악의적인 공격 | 에이전트가 정상 업무를 수행하기 위해 읽은 외부 콘텐츠 안의 지시를 따라 <mark>사용자가 시키지 않은 행동</mark>을 할 수 있습니다. 이를 간접 프롬프트 주입(Indirect Prompt Injection, IPI)이라고 부릅니다. |
-| 고유의 자율성 | 에이전트는 스스로 계획을 세우고 도구를 호출합니다. 공격이 없어도 <mark>요청 범위를 벗어난 파일 수정·삭제·외부 전송</mark>을 하거나, <mark>예상과 다른 작업에 중점</mark>을 두고 처리할 수 있습니다. |
+| Malicious attack | While completing a legitimate task, an agent reads External Content containing embedded directives and performs <mark>actions the user never asked for</mark>. This attack class is known as **Indirect Prompt Injection (IPI)**. |
+| Inherent autonomy | Agents plan multi-step workflows and invoke tools on their own. Even without an attacker present, an agent can <mark>modify, delete, or exfiltrate files beyond the requested scope</mark>, or <mark>pivot to unintended work</mark> (**Intent Drift**). |
 
-두 경우 모두 사용자는 결과를 받기 전까지 에이전트가 어떤 근거로 도구 호출을 결정했는지 알기 어렵습니다.
+In both cases, users have no visibility into *why* an agent chose a specific tool call until after the damage is done.
 
-## 왜 이런 일이 벌어지나요?
+## Why Does This Happen?
 
-#### 🔵 에이전트 스스로 계획을 세우기 때문
-사용자는 에이전트에게 목표만 부여하고 **세부 단계는 에이전트가 스스로 정합니다**. 프롬프트가 구체적이지 않으면 비어 있는 부분을 에이전트가 판단해 채우며, 모델이 더 많은 자료를 처리하려 할수록 작업 범위가 사용자의 예상을 넘어가기 쉽습니다.
+#### 🔵 Agents Plan Autonomously
+Users supply high-level objectives; **the agent decides every intermediate step**. Whenever a prompt leaves details unspecified, the model fills in the gaps on its own—and the more context it consumes, the more easily its actions expand beyond what the user anticipated.
 
-#### 🔵 에이전트가 처리하는 다량의 외부 콘텐츠 때문
-AI 코딩 에이전트는 업무 중 README, 이슈, 웹 페이지, 도구 출력, 저장소 파일, MCP 도구 응답 등 방대한 텍스트를 읽습니다. 이 문서에서는 에이전트가 읽는 이러한 외부 텍스트를 **외부 콘텐츠(untrusted content)**라고 부릅니다.
+#### 🔵 Agents Ingest Vast Amounts of External Content
+During routine engineering work, AI coding agents read READMEs, issue trackers, web pages, command outputs, repository files, and MCP tool responses. Throughout this documentation, all such untrusted external text read by an agent is referred to as **External Content**.
 
-#### 🔵 LLM의 텍스트 처리 방식 때문
-간접 프롬프트 주입(IPI)은 에이전트가 외부 콘텐츠를 읽을 때 그 안에 심긴 지시를 스스로 실행하게 만드는 공격입니다. LLM이 <mark>데이터와 명령을 같은 자연어 채널</mark>에서 처리하기 때문에, 외부 문서에 적힌 지시를 일반 정보나 사용자의 요구로 오인해 그대로 실행하게 됩니다.
+#### 🔵 LLMs Process Instructions and Data in the Same Channel
+Indirect Prompt Injection (IPI) exploits the way language models handle text. Because an LLM processes <mark>data and instructions over the same natural-language channel</mark>, directives hidden inside an external document are easily mistaken for legitimate context or user instructions and executed verbatim.
 
-## 기존 접근 방식의 한계
+## Limitations of Existing Approaches
 
-연구와 실무에서 쓰이는 기존 방식은 공격 가능성을 일정 부분 낮추지만, <mark>모델 성능 의존</mark>, <mark>비용 증가</mark>, <mark>정상 흐름 차단</mark>, <mark>사용자에게 책임 전가</mark> 같은 한계가 남아 있습니다.
+Existing academic and production defenses reduce attack surface to varying degrees, but still leave fundamental gaps around <mark>model dependence</mark>, <mark>latency and token overhead</mark>, <mark>false positives on normal workflows</mark>, and <mark>shifting security responsibility onto end users</mark>.
 
-| 접근 | 한계 |
+| Approach | Limitation |
 |---|---|
-| 모델 학습·정렬 | 데이터와 명령을 구분하도록 모델을 학습시켜도 결국 <mark>모델 성능에 의존</mark>합니다. 모든 팀이 단일 모델만 쓰지는 않으므로 모델 자체만으로 위협을 막기 어렵습니다. |
-| 글 내용 필터링 | 읽은 글에 공격 문장이 있는지 검사합니다. 평서문이나 정상 문서처럼 작성된 주입을 놓치고, 반대로 정상 문서의 설치 안내를 공격으로 오탐합니다. |
-| 도구 허용·차단 목록 | 같은 `curl`이나 파일 수정이 사용자가 시킨 것인지 외부 콘텐츠가 시킨 것인지 구분하지 못합니다. |
-| 샌드박스·권한 격리 | 실행 시점의 피해 반경은 줄여 주지만, 에이전트에게 이미 주어진 정상 권한(저장소 수정, 사내 MCP 호출 등)을 악용한 의도 이탈은 막지 못합니다. |
-| 마지막 출처 기준 추적 | 에이전트가 외부 값을 자기 메시지에서 한 번 따라 말하면 출처가 "에이전트"로 바뀝니다. 이를 출처 세탁(provenance laundering)이라고 합니다. |
-| 기존 인과관계 추적 연구 | CaMeL, SARA 등 인과 추적 연구는 공격 성공률을 크게 낮췄지만, <mark>토큰 사용량이 늘어나거나</mark> 정상 흐름까지 차단하고, 에이전트 구조나 서드파티 도구를 수정해야 하는 부담이 있습니다. → [Research](/docs/references/research/) |
-| 호출마다 별도 LLM 판단 | 도구 호출마다 범용 LLM으로 허용 여부를 판단하면 <mark>호출 수만큼 지연과 토큰 비용이 커집니다</mark>. |
-| 사람의 승인(HITL) | 모든 위험 호출마다 사용자 승인을 받으면 실제로는 <mark>형식적인 승인</mark>에 가까워집니다. 비전문가 사용자는 결과만 보고 맥락을 판단하기 어려워 보안 책임을 사용자에게 넘기게 됩니다. |
+| Model training & alignment | Training models to separate data from instructions still <mark>depends entirely on model capability</mark>. Because organizations run multiple models across teams, model-level alignment alone cannot guarantee protection. |
+| Input content filtering | Scanning External Content for attack signatures misses declarative or natural-sounding injections while falsely flagging legitimate documentation such as installation instructions. |
+| Tool allowlists & denylists | Static tool rules cannot tell whether a `curl` command or file edit was requested by the user or triggered by External Content. |
+| Sandboxing & OS isolation | Sandboxes limit blast radius at execution time, but cannot stop Intent Drift that abuses permissions the agent legitimately holds (such as editing repositories or calling internal MCP servers). |
+| Last-source provenance tracking | Once an agent repeats an external value in its own message, naive provenance tracking relabels the source as "agent"—a bypass known as **provenance laundering**. |
+| Prior causal-tracking research | Approaches such as CaMeL and SARA sharply reduce attack success rates, but <mark>inflate token usage</mark>, disrupt legitimate workflows, or require modifying agent internals and third-party tools. → [Research](/docs/references/research/) |
+| Per-call general LLM judge | Invoking a full-scale general LLM on every tool call adds <mark>prohibitive latency and token cost</mark> proportional to call volume. |
+| Human-in-the-loop (HITL) approval | Prompting users on every sensitive call breeds <mark>rubber-stamp approval fatigue</mark>. Non-security users cannot judge causal context from a raw tool payload alone, effectively offloading security decisions onto developers. |
 
-> **HITL에 대한 입장**: 사람의 승인(HITL) 자체가 문제가 아닙니다. 승인이 정말 필요한 경계 사례만 정확히 골라 묻는 구조가 필요합니다.
+> **Our stance on HITL**: Human approval itself is not the flaw. The requirement is an engine selective enough to escalate *only* genuinely ambiguous, high-impact calls to a human.
 
-## 엔진은 어떻게 이 문제를 해결하나요?
+## How WithHuman Solves This
 
-WithHuman은 에이전트 행동의 **인과 구조를 추적**해 호출이 어디에서 비롯되었는지 확인합니다.
+WithHuman **tracks the causal structure of agent behavior** to determine where every tool call originated:
 
-> 이 도구 호출을 시킨 것이 사용자인가, 에이전트가 읽은 외부 콘텐츠인가, 에이전트 자신인가?
+> Was this tool call driven by the user, by External Content the agent read, or by the agent acting on its own?
 
-이 질문에 답하기 위해 엔진은 세 가지 축을 함께 사용합니다.
+To answer that question in real time, the engine combines three mechanisms:
 
-1. **행동 등급과 규칙(Grading & Safeguard)**: 각 도구 호출을 가역성에 따라 등급(0~3-2)으로 분류하고, 에이전트의 자체 보호 설정·Hook 변경 같은 명백한 위반은 규칙으로 즉시 차단합니다. → [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/)
-2. **인과 그래프와 의도 대조(Causal Trace & Check)**: 사용자 요청, 에이전트가 선언한 의도(<span class="node">Intent</span>), 도구 호출과 결과를 실행 그래프로 쌓고, 호출의 원인 문단과 사용자 의도 사이의 이탈 여부를 단계적으로 판정합니다. → [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/), [Causal Path & Distrusted Sources](/docs/engine/decision/causal-path/)
-3. **값의 첫 출처와 시크릿 마스킹(Token Index & Masking)**: 민감한 주소·자격증명·개인정보가 세션에서 처음 등장한 위치를 색인하고, 비밀번호·API 키 등은 저장 전에 마스킹합니다. → [Token Index & Secret Masking](/docs/engine/generator/token-index-and-masking/)
+1. **Grading & Safeguard Rules**: Classifies each tool call into a **Call Risk Tier (0–3-2)** based on **Reversibility**, and immediately blocks obvious policy violations—such as attempts to tamper with the agent's own safeguards or Hooks—via deterministic rules. → [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/)
+2. **Causal Trace & Intent Verification**: Records user prompts, agent-declared intent (<span class="node">Intent</span>), tool calls, and tool outputs in a persistent execution graph, then evaluates causal origin and Intent Drift in staged passes. → [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/), [Causal Path & Distrusted Sources](/docs/engine/decision/causal-path/)
+3. **First-Appearance Token Index & Secret Masking**: Indexes where sensitive URLs, credentials, and PII first appear in a session, and masks secrets such as passwords and API keys before storage or outbound evaluation. → [Token Index & Secret Masking](/docs/engine/generator/token-index-and-masking/)
 
-호출이 외부 콘텐츠의 지시를 따르거나 사용자 의도에서 벗어난 것으로 판정되면 실행 직전에 <span class="verdict deny">DENY</span> 또는 <span class="verdict review">REVIEW</span>를 반환합니다.
+When a call is traced to External Content or found to diverge from user intent, WithHuman returns <span class="verdict deny">DENY</span> or <span class="verdict review">REVIEW</span> immediately before the tool executes.
 
-## 엔진의 장점
+## Key Advantages
 
-| 장점 | 내용 |
+| Advantage | Details |
 |---|---|
-| 모델·에이전트에 의존하지 않음 | 에이전트나 모델 코드를 고치지 않고 바깥에서 Hook·플러그인·AI Gateway로 붙습니다. 어떤 모델과 에이전트를 쓰든 같은 기준으로 판정합니다. |
-| 실용적인 연산과 지연 시간 | 에이전트를 다시 실행(반사실 재실행)하지 않습니다. 규칙·등급으로 먼저 분류하고, 경량 구조화 질의 모델([JevStyle](/docs/engine/decision/jev-and-degraded-mode/), 기본 운영은 Jev)로 필요한 단계만 확인합니다. |
-| 정상 흐름을 덜 차단함 | 호출 등급과 2차 프롬프트 대조·인과 경로 검증을 거쳐 명백한 이탈만 <span class="verdict deny">DENY</span>하고, 경계 사례는 <span class="verdict review">REVIEW</span>로 분리합니다. |
-| 원인과 근거를 추적 가능 | 판정마다 원인 문단·확률·근거를 PostgreSQL 그래프와 Evidence로 남겨, 보안 비전문가와 보안팀 모두 "어느 문서의 어느 문단 때문에 이 호출이 나왔는지" 확인할 수 있습니다. |
+| Model- and agent-agnostic | Attaches externally through Hooks, plugins, and an AI Gateway without modifying agent or model source code—enforcing one consistent policy across every supported model and agent. |
+| Practical compute and latency | Avoids counterfactual agent re-execution. Deterministic rules and risk tiers filter routine calls first, reserving lightweight structured queries ([JevStyle](/docs/engine/decision/jev-and-degraded-mode/); default production provider: Jev) for the stages that require semantic attribution. |
+| Minimal disruption to legitimate work | Combines risk tiers, second-pass prompt comparison, and multi-turn causal verification so only confirmed violations receive <span class="verdict deny">DENY</span> while borderline cases route cleanly to <span class="verdict review">REVIEW</span>. |
+| Auditable root-cause evidence | Persists the attributing paragraph, probability score, and structured Evidence in PostgreSQL so both developers and security teams can trace exactly *which paragraph of which document* triggered a call. |
 
-## 다음 문서
+## Next Steps
 
-- [Goals](/docs/overview/goals/): 엔진의 목표, 대상, 범위 밖 항목
-- [Current Status](/docs/overview/current-status/): 현재 구현 상태와 배포 프로필 비교
-- [Architecture at a Glance](/docs/getting-started/architecture/): 전체 시스템 구성
-- [Research](/docs/references/research/): 참고한 인과관계 추적 연구
+- [Goals](/docs/overview/goals/): Core objectives, target users, and explicit non-goals
+- [Current Status](/docs/overview/current-status/): Implementation baseline and deployment profile comparison
+- [Architecture at a Glance](/docs/getting-started/architecture/): End-to-end system topology and data flows
+- [Research](/docs/references/research/): Academic foundations behind causal attribution

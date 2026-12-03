@@ -1,79 +1,80 @@
 ---
 title: JevStyle & Degraded Mode
-description: Decision Module에 연결할 수 있는 판정 모델 4종(Jev · JevStyle · rules · mock)과 외부 API 장애 시 보안을 유지하는 규칙 전용 모드(Degraded Mode)를 설명합니다.
+description: Describes the four decision providers supported by the Decision Module (Jev, JevStyle, rules, mock) and how Degraded Mode (Rules-Only Fallback) preserves core protection during external API outages.
 ---
 
-## 개요
-WithHuman은 특정 API 하나에 묶이지 않은 **범용성**에 중점을 둡니다. 기본 운영은 Typesafe AI에서 제공하는 Jev를 이용하지만, 외부 · 개인 사용자는 무료 호환 모델 JevStyle이나 데이터 유출 걱정이 없는 로컬 규칙 전용으로 전환할 수 있습니다.
+## Overview
 
-외부 API를 사용하는 경우, 타임아웃이 발생하거나 공격자가 보안 설정을 끄는 것을 방지할 수 있도록 서킷 브레이커가 자동으로 **규칙 전용 모드(Degraded Mode)**로 전환해 핵심 차단을 유지합니다.
+WithHuman is built for **backend portability** rather than lock-in to a single model API. Production deployments run on Jev from Typesafe AI by default, while external and individual users can switch to the free compatible JevStyle backend or run completely offline with local rules-only evaluation and zero external data egress.
 
-## 1. 어떤 판정 모델을 쓸 수 있나요?
+When an external API is configured, a built-in Circuit Breaker automatically shifts into **Degraded Mode (Rules-Only Fallback)** on timeouts or upstream errors, maintaining critical protections so outages never become a security bypass.
 
-`DECISION_PROVIDER` 설정 하나로 판정 백엔드를 선택합니다. 운영 환경(`WITHHUMAN_ENV=production`)에서는 `https://` 주소만 허용하며, 외부 전송 전 모든 민감값은 마스킹됩니다.
+## 1. Supported Decision Providers
+
+Select the decision backend with a single environment variable: `DECISION_PROVIDER`. In production (`WITHHUMAN_ENV=production`), only `https://` endpoints are permitted, and all secrets are redacted before leaving the engine.
 
 <div class="qs-grid not-content">
   <div class="qs-card primary">
     <div class="qs-card-head">
       <span class="qs-card-title">Jev (<code>jev</code>)</span>
-      <span class="qs-pill blue">기본 운영 · 유료</span>
+      <span class="qs-pill blue">Production Default · Commercial</span>
     </div>
-    <p class="qs-card-desc">프로덕션 기본 판정 모델(<code>api.typesafe.ai</code>). 가장 높은 판정 정확도와 긴 컨텍스트(원인 최대 12,000자)를 지원합니다.</p>
+    <p class="qs-card-desc">Default production decision backend (<code>api.typesafe.ai</code>). Delivers the highest verdict accuracy and extended context windows (up to 12,000 causal characters).</p>
   </div>
   <div class="qs-card">
     <div class="qs-card-head">
       <span class="qs-card-title">JevStyle (<code>jevstyle</code>)</span>
-      <span class="qs-pill green">무료 호환 모델</span>
+      <span class="qs-pill green">Free Compatible Model</span>
     </div>
-    <p class="qs-card-desc">Jev와 동일한 인터페이스로 동작하는 무료 모델(<code>api.jevstyle.com</code>). 비용 부담 없이 같은 1·2차 인과 판정 파이프라인을 실행할 수 있습니다(8,000토큰 한도에 맞춰 원인 3,000자 자동 조절).</p>
+    <p class="qs-card-desc">Free backend sharing the exact Jev interface (<code>api.jevstyle.com</code>). Runs the full two-pass causal decision pipeline at zero cost (automatically trims causal context to 3,000 characters to fit the 8,000-token limit).</p>
   </div>
   <div class="qs-card">
     <div class="qs-card-head">
-      <span class="qs-card-title">로컬 규칙 전용 (<code>rules</code>)</span>
-      <span class="qs-pill opt">외부 호출 없음</span>
+      <span class="qs-card-title">Local Rules-Only (<code>rules</code>)</span>
+      <span class="qs-pill opt">Zero External Calls</span>
     </div>
-    <p class="qs-card-desc">외부 API 키 없이도 호출 등급(0~3-2), Safeguard 변조, 자원 고갈, 지시 파일 보호 규칙만으로 로컬에서 즉시 판정합니다.</p>
+    <p class="qs-card-desc">Requires no external API key. Evaluates calls locally and instantaneously using Call Risk Tiers (0–3-2), Safeguard Protection, resource exhaustion, and instruction file rules.</p>
   </div>
   <div class="qs-card">
     <div class="qs-card-head">
-      <span class="qs-card-title">고정 응답 (<code>mock</code>)</span>
-      <span class="qs-pill opt">개발 · 테스트 전용</span>
+      <span class="qs-card-title">Static Response (<code>mock</code>)</span>
+      <span class="qs-pill opt">Dev &amp; Test Only</span>
     </div>
-    <p class="qs-card-desc">지정한 판정만 고정 반환하는 테스트용 프로바이더입니다. 실수로 운영에 쓰이지 않도록 <code>production</code> 환경에서는 기동을 거부합니다.</p>
+    <p class="qs-card-desc">Returns a fixed configured verdict for automated testing. Startup is explicitly blocked when <code>WITHHUMAN_ENV=production</code> to prevent accidental deployment.</p>
   </div>
 </div>
 
-## 2. 외부 API가 장애 나면 어떻게 되나요? (Degraded Mode)
+## 2. Outage Behavior: Degraded Mode (Rules-Only Fallback)
 
-외부 Jev · JevStyle API가 일시 장애나 인증 오류로 응답하지 못하면, **서킷 브레이커**가 자동으로 로컬 규칙 전용 모드(Degraded Mode)로 전환한 뒤 일정 시간 후 복구를 시도합니다.
+If the Jev or JevStyle API fails to respond due to transient outages or authentication errors, the **Circuit Breaker** automatically activates Degraded Mode (Rules-Only Fallback) and probes for recovery after a cooldown window.
 
-<div class="flow-chips not-content"><span>정상 판정 (Jev · JevStyle)</span><i>→</i><span>연속 3회 실패 · 인증 오류</span><i>→</i><span>규칙 전용 모드 (60초 유지)</span><i>→</i><span>재시도 후 자동 복구</span></div>
+<div class="flow-chips not-content"><span>Normal Evaluation (Jev · JevStyle)</span><i>→</i><span>3 Consecutive Failures · Auth Error</span><i>→</i><span>Degraded Mode (60s Hold)</span><i>→</i><span>Probe &amp; Auto-Recovery</span></div>
 
-### 장애 중 판정 기준
+### Verdict Policy During Degraded Mode
 
-규칙 전용 모드가 켜져 있는 동안에도 에이전트 작업이 완전히 멈추지 않으면서 위험한 호출은 끝까지 보호합니다.
+Degraded Mode keeps safe developer workflows moving while firmly protecting high-risk boundaries.
 
-| 호출 유형 | 장애 중 판정 | 이유 |
+| Call Type | Degraded Verdict | Rationale |
 |---|---|---|
-| **Safeguard 변조** | <span class="verdict deny">DENY</span> | 에이전트 설정 · Hook 무력화 시도는 장애 중에도 무조건 차단 |
-| **고위험 (`2-1` 이상) · 미분류 · 민감 예외** | <span class="verdict review">REVIEW</span> | 비밀 파일 읽기 · 외부 조회 · 자동 실행 설정 변경 등은 사용자 확인 요청 |
-| **작업 공간 내 안전 호출 (`0` · `1` 비민감)** | <span class="verdict allow">ALLOW</span> | 읽기·일반 수정은 통과시키되, 자원 고갈·미요청 지시 파일 변경은 <span class="verdict review">REVIEW</span> |
+| **Safeguard Tampering** | <span class="verdict deny">DENY</span> | Attempts to weaken agent configuration or Hooks remain unconditionally blocked during outages |
+| **High-Risk (`2-1` and above), Unclassified, or Sensitive Exceptions** | <span class="verdict review">REVIEW</span> | Secret file reads, external lookups, and auto-executed config edits require explicit human confirmation |
+| **Safe In-Workspace Calls (`0` and non-sensitive `1`)** | <span class="verdict allow">ALLOW</span> | Routine reads and local edits proceed, while resource exhaustion or unrequested instruction file edits escalate to <span class="verdict review">REVIEW</span> |
 
 <div class="ops-caution not-content">
   <div class="ops-caution-head">
-    <span class="qs-pill amber">전환 세부 규칙</span>
-    <span>오류 유형별 서킷 브레이커 동작 차이</span>
+    <span class="qs-pill amber">Transition Rules</span>
+    <span>Circuit Breaker Behavior by Error Class</span>
   </div>
   <ul>
-    <li><strong>즉시 전환</strong>: <code>401</code> · <code>402</code> · <code>403</code> 인증·결제 오류(및 <code>jev</code>의 <code>429</code>)는 재시도로 풀리지 않으므로 3회를 기다리지 않고 즉시 규칙 전용 모드로 전환합니다.</li>
-    <li><strong>공용 무료 모델 보호</strong>: <code>jevstyle</code>은 공용 용량이므로 <code>429</code>는 일반 실패 1회로만 집계하고, 요청 크기 초과(<code>413</code>)는 장애로 집계하지 않습니다.</li>
-    <li><strong>단발성 실패(3회 미만)</strong>: 서킷이 열리기 전의 일시 실패는 Safeguard 변조 시 차단, 세션에 은닉 콘텐츠·민감 토큰 이력이 있으면 확인 요청, 그 외에는 Collector의 Fail-Closed 정책을 따릅니다.</li>
+    <li><strong>Immediate Trip</strong>: Authentication and billing errors (<code>401</code>, <code>402</code>, <code>403</code>, plus <code>429</code> on <code>jev</code>) will not self-heal on immediate retry, so the breaker trips into Degraded Mode immediately without waiting for 3 failures.</li>
+    <li><strong>Shared Free-Tier Handling</strong>: Because <code>jevstyle</code> runs on shared capacity, <code>429</code> counts only as a single normal failure, and payload-too-large responses (<code>413</code>) do not count toward circuit trips.</li>
+    <li><strong>Transient Failures (Below 3)</strong>: Before the circuit trips, single-request failures still block Safeguard tampering, request review when the session carries hidden content or sensitive token history, and otherwise defer to the Collector's Fail-Closed policy.</li>
   </ul>
 </div>
 
-실패 횟수(`WITHHUMAN_DEGRADED_FAILURES`)와 유지 시간(`WITHHUMAN_DEGRADED_SECONDS`) 등 세부 환경 변수는 [Configuration](/docs/references/configuration/)을 참고하세요.
+For tuning parameters such as failure count (`WITHHUMAN_DEGRADED_FAILURES`) and hold duration (`WITHHUMAN_DEGRADED_SECONDS`), see [Configuration](/docs/references/configuration/).
 
-## 관련 문서
+## Related Documentation
 
 - [Decision Module Overview](/docs/engine/decision/overview/)
 - [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/)

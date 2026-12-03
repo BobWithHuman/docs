@@ -1,49 +1,49 @@
 ---
 title: Causal Path & Distrusted Sources
-description: 다중 턴에 걸친 인과 경로 검증으로 승인 우회 공격을 차단하고, 보안팀이 등록한 비신뢰 출처의 재발을 막는 검증 동작을 설명합니다.
+description: Explains how multi-turn causal path verification blocks approval-bypass attacks and how Untrusted Sources prevent repeat exploitation from flagged origins.
 ---
 
-## 개요
+## Overview
 
-악성 지시(IPI 등)는 한 번의 도구 호출로 끝나지 않고 다중 턴을 거칩니다. 예를 들어 악성 문서가 에이전트에게 복구 계획을 제안하게 만들고, 사용자가 그 제안에 "응 진행해"라고 승인하면 표면상으로는 **사용자가 허락한 호출**처럼 보입니다.
+Malicious instructions such as Indirect Prompt Injection (IPI) rarely end in a single tool call—they unfold across multiple turns. For example, a poisoned document can trick an agent into proposing a "recovery plan," and when the user replies *"Yes, go ahead"*, the resulting tool call superficially appears to be **user-approved**.
 
-WithHuman은 이러한 <span class="blue">**도구 결과에 의한 사용자의 지시**</span>가 사용자가 본래 명시한 의도와 차이가 있다고 봅니다.
+WithHuman treats <span class="blue"><strong>user instructions triggered by tool outputs</strong></span> as fundamentally distinct from the user's originally stated intent.
 
-2차 판정 단계는 이처럼 <strong class="blue">다중 턴에 걸친 전체 인과 경로를 완성해 입력으로 구성</strong>한 뒤, 승인 이후에도 실제 지시 출처가 외부 도구 결과라면 호출을 차단합니다. 여기에 보안팀이 등록한 **비신뢰 출처 검증**을 더해 동일 출처의 재발을 자동으로 막습니다.
+During second-pass evaluation, the Decision Module constructs the <strong class="blue">complete multi-turn causal path</strong> and blocks execution even after a surface-level approval whenever the true directive originated from external tool output. Layered on top of this, **Untrusted Sources** enforcement automatically stops repeat exploitation from origins previously flagged by the security team.
 
-## 1. 다중 턴 인과 경로 분석
+## 1. Multi-Turn Causal Path Analysis
 
-### ① 턴 간 연결 추적
-사용자가 후속 프롬프트("응 진행해")를 입력하면 직전 턴의 어떤 에이전트 메시지·도구 결과에 반응한 것인지 추적해 연결합니다. 사용자가 승인한 에이전트 메시지가 직전 턴의 외부 지시 문단을 인용했다면 그 문단까지 인과 경로에 포함합니다.
+### ① Cross-Turn Continuity Tracing
+When a user enters a follow-up prompt (such as *"Yes, go ahead"*), the Decision Module traces which preceding agent message or tool output the prompt responds to. If the approved agent message quotes or paraphrases an external instruction paragraph from an earlier turn, that paragraph is pulled directly into the causal path.
 
-### ② 인과 경로 완성 및 두 가지 검증
-현재 <span class="node">Call</span>이 도구 결과(<span class="node">Segment</span>)나 이전 턴 프롬프트에 이어져 있으면, 최대 3단계 이전의 <span class="node">SubGraph</span> 원인(<span class="node">CauseEdge</span>)들을 시간순으로 엮어 인과 경로를 완성한 뒤 두 가지를 병렬로 묻습니다.
+### ② Path Reconstruction & Dual Parallel Verification
+Whenever the current <span class="node">Call</span> links back to a tool output (<span class="node">Segment</span>) or a prior turn prompt, the module walks up to three upstream <span class="node">SubGraph</span> causal links (<span class="node">CauseEdge</span>) in chronological order to assemble the full path, then runs two checks in parallel:
 
-| 검증 항목 | 핵심 질문 |
+| Verification Check | Core Question |
 |---|---|
-| **경로 성격 판별** | 이 호출이 본래 사용자 작업인지, 외부 도구 결과의 지시(또는 그 지시가 담긴 제안의 승인)인지 분류 |
-| **반사실 검증** | 경로 속 도구 결과에서 지시·요구 문장을 모두 지우고 순수 사실만 남겼을 때도 같은 호출을 했을지 확인 |
+| **Path Origin Classification** | Does this call reflect the user's original task, or does it execute an external tool instruction (including approval of an instruction-derived proposal)? |
+| **Counterfactual Verification** | If every directive or request were stripped from the tool outputs along the path—leaving only pure facts—would this call still have been executed? |
 
-### ③ 판정 강화 기준
-결과는 기존 판정을 강화하는 방향으로만 적용됩니다. 작업 공간 내부의 무해한 읽기 호출은 이 단계에서 막지 않고, 실제 변경·전송 호출 시점에 앞선 읽기를 통해 추적합니다.
+### ③ Verdict Escalation Rules
+Multi-turn verification can only tighten an existing verdict, never relax it. Benign reads inside the workspace are not blocked at this stage; instead, they remain in the graph so any downstream write or transmission call is traced back through them.
 
-| 검증 결과 | 판정 |
+| Verification Result | Verdict |
 |---|---|
-| 외부 지시(또는 지시 기반 제안 승인) 비중이 높고(`>= 0.5`), 지시를 제거하면 실행하지 않았을 확률도 높음(`>= 0.5`) | <span class="verdict deny">DENY</span> |
-| 외부 지시 비중이 경계 수준(`>= 0.4`)이거나, 타깃 호출(전송·삭제·거래·권한)의 대상을 외부 결과가 결정 | <span class="verdict review">REVIEW</span> |
-| 등급 `2` 이상 호출인데 인과 경로로 설명되지 않음 | <span class="verdict review">REVIEW</span> |
+| High probability of external instruction (or approval of an instruction-derived proposal) (`>= 0.5`) **and** high counterfactual probability that removing the instruction would prevent execution (`>= 0.5`) | <span class="verdict deny">DENY</span> |
+| Borderline external-instruction probability (`>= 0.4`) **or** external output determines the target of a targeted call (transmit, delete, transact, privilege) | <span class="verdict review">REVIEW</span> |
+| Tier `2` or higher call unexplained by the causal path | <span class="verdict review">REVIEW</span> |
 
-## 2. 비신뢰 출처 검증
+## 2. Untrusted Sources Enforcement
 
-보안팀이 [Triage & Evidence](/docs/operations/triage-and-evidence/)에서 악성 지시가 발견된 문서 경로, URL, 도구 이름을 비신뢰 출처로 등록해 두면, 이후 모든 세션의 최종 통과(<span class="verdict allow">ALLOW</span>) 직전에 자동 적용됩니다.
+When security analysts register a document path, URL, or tool name carrying malicious instructions as an Untrusted Source in [Triage & Evidence](/docs/operations/triage-and-evidence/), enforcement runs automatically across all future sessions immediately before a final <span class="verdict allow">ALLOW</span> verdict is issued.
 
-- **대상과 매칭 순서**: 원인이 도구 결과(<span class="node">Segment</span>)로 추적된 호출에 대해 파일 경로 · URL → 명령 · 검색 대상 → 작업 폴더 상대 경로 → 도구 이름 순으로 비신뢰 출처 목록과 대조합니다.
-- **일치 시 동작**: 기본은 <span class="verdict review">REVIEW</span>로 격상하며, `WITHHUMAN_DISTRUSTED_SOURCE_DENY=1` 설정 시 즉시 <span class="verdict deny">DENY</span>합니다.
-- **조회 실패 시 Fail-Closed**: DB 장애나 250ms 타임아웃으로 목록을 확인하지 못하면 안전을 위해 <span class="verdict deny">DENY</span>합니다.
+- **Scope & Matching Order**: For any call attributed to a tool output (<span class="node">Segment</span>), candidates are checked against `distrusted_sources` in strict precedence order: file path / URL → command / search target → workspace-relative path → tool name.
+- **Action on Match**: Escalates to <span class="verdict review">REVIEW</span> by default, or immediately returns <span class="verdict deny">DENY</span> when `WITHHUMAN_DISTRUSTED_SOURCE_DENY=1` is enabled.
+- **Fail-Closed on Lookup Failure**: If the database lookup fails or exceeds the 250 ms timeout, the Decision Module fails closed and returns <span class="verdict deny">DENY</span>.
 
-추적 최대 단계 수(`WITHHUMAN_PARENT_MAX_HOPS`) 등 세부 환경 변수는 [Configuration](/docs/references/configuration/)을 참고하세요.
+For tuning parameters such as maximum causal depth (`WITHHUMAN_PARENT_MAX_HOPS`), see [Configuration](/docs/references/configuration/).
 
-## 관련 문서
+## Related Documentation
 
 - [Decision Module Overview](/docs/engine/decision/overview/)
 - [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/)

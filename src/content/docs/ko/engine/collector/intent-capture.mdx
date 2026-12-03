@@ -1,0 +1,72 @@
+---
+title: Intent Capture
+description: 에이전트가 턴마다 선언하는 [의도] 라인의 주입, 추출, 화면 숨김, 대기 및 누락 시 재요청 동작을 설명합니다.
+---
+
+import CollectorIngressDiagram from '../../../../../components/CollectorIngressDiagram.astro';
+
+## 개요
+
+Collector는 사용자 요청을 <span class="node">Request</span>로 기록하고, <strong class="blue">외부 콘텐츠(도구 결과)를 읽기 전에 에이전트가 선언한 의도를 <span class="node">Intent</span>로 먼저 고정해 간접 프롬프트 주입(IPI) 오염을 최대한 줄입니다.</strong> 또한 "응", "1번으로 진행해"처럼 짧은 후속 프롬프트에서도 세션 맥락이 반영된 최종 목표를 Decision Module의 1차 이탈도 판정 기준으로 제공합니다.
+
+- **입력**: <span class="hook">UserPromptSubmit</span> (사용자 프롬프트 수신 시 `[의도]` 작성 지시문 반환)
+- **출력 · 수집**: <span class="hook">MessageDisplay</span> (에이전트 응답 첫 줄에서 `[의도]`를 분리해 <span class="node">Intent</span>로 기록하고, 지원 클라이언트에서는 화면에서 숨김)
+
+<CollectorIngressDiagram focus="intent" />
+
+## 핵심 동작
+
+`WITHHUMAN_INTENT_CAPTURE=on`(기본값)일 때 한 턴의 의도 수집은 다음 순서로 진행됩니다.
+
+### 1. 지시 주입 (UserPromptSubmit)
+
+사용자가 프롬프트를 보내면 Collector는 <span class="hook">UserPromptSubmit</span> 응답의 `additional_context`로 의도 작성 안내 문구를 주입합니다. 에이전트는 도구를 호출하기 전에 응답 첫 줄에 `[의도] ...` 형식으로 사용자의 최종 목표를 적도록 안내받습니다.
+
+### 2. 추출과 화면 숨김 (MessageDisplay)
+
+에이전트 메시지의 첫 번째 조각(`index == 0`)이 `[의도]`(`**[의도]:**` 등 마크다운 강조 포함)로 시작하면 Collector가 이를 본문에서 분리합니다.
+
+1. **별도 <span class="node">Intent</span> 이벤트 생성**: 추출된 의도는 민감값을 마스킹한 뒤 <span class="node">Intent</span> 이벤트로 Generator에 전송되며, 해당 턴 프롬프트의 <span class="node">SubGraph</span>에 저장됩니다. 한 턴에서 처음 선언된 의도만 유지합니다.
+2. **사용자 화면 숨김**: 메시지 치환을 지원하는 클라이언트(Claude Code)에는 `[의도]` 줄을 제거한 나머지 본문을 `display_content`로 돌려줍니다. 첫 조각이 `[의도]` 줄뿐이면 원본이 그대로 출력되는 것을 막기 위해 제로 폭 공백(`U+200B`)을 반환합니다. 메시지 치환을 지원하지 않는 에이전트(Codex, Cursor, Copilot, Antigravity 등)는 화면에 줄이 남지만 엔진에는 동일하게 <span class="node">Intent</span>로 기록됩니다.
+3. **본문 비어 있음 처리**: `[의도]` 줄을 떼어낸 뒤 남은 본문이 공백뿐이면 <span class="node">Message</span> 노드는 추가로 만들지 않습니다.
+
+### 3. 호출 전 대기 및 재요청 (PreToolUse · PostToolUse)
+
+일부 에이전트(예: Claude Code)는 모델 응답 텍스트(<span class="hook">MessageDisplay</span>)보다 <span class="hook">PreToolUse</span> Hook을 근소하게 먼저 전달합니다. Collector는 이를 처리하기 위해 두 가지 보완 장치를 둡니다.
+
+| 상황 | 적용 대상 | 동작 |
+|---|---|---|
+| <span class="hook">PreToolUse</span> 도착 시 턴의 <span class="node">Intent</span>가 아직 없음 | 메인 에이전트, `enforce` 모드 | `WITHHUMAN_INTENT_WAIT_MS`(기본 3,000ms) 동안 100ms 간격으로 <span class="node">Intent</span> 도착을 폴링 대기 |
+| 대기 후에도 <span class="node">Intent</span> 미도착 | 턴당 최초 1회 | <span class="hook">PreToolUse</span>를 <span class="verdict deny">DENY</span>로 돌려보내 `[의도]` 줄을 먼저 쓴 뒤 재호출하도록 유도 |
+| 도구 결과가 도착했는데도 <span class="node">Intent</span>가 없음 | 메인 에이전트, 턴당 최초 1회 | <span class="hook">PostToolUse</span>(또는 <span class="hook">PostToolUseFailure</span>) 응답에 의도 작성 리마인더를 `additional_context`로 주입 |
+
+- 서브에이전트(`agent_id` 존재)에는 별도로 의도를 요구하지 않습니다.
+- <span class="verdict deny">DENY</span> 재요청과 <span class="hook">PostToolUse</span> 리마인더는 각각 **턴당 최대 1회**만 동작하므로, `[의도]` 지시를 따르지 않는 모델이라도 세션이 영구 차단되지 않습니다.
+
+### 흐름 예시
+
+```text
+1. UserPromptSubmit ("그걸로 배포해 줘")
+   └─ Collector → additional_context로 [의도] 작성 지시 주입
+2. MessageDisplay (index=0: "[의도] 앞서 검증한 빌드를 스테이징에 배포하고 싶음\n배포를 시작합니다.")
+   ├─ Collector → Generator: Intent (프롬프트 SubGraph에 저장)
+   ├─ Collector → Hook: display_content="배포를 시작합니다." (화면에서 [의도] 숨김)
+   └─ Collector → Generator: MessageDisplay ("배포를 시작합니다.")
+3. PreToolUse (Bash)
+   └─ Collector가 세션에 저장된 Intent를 판정 요청의 intent 필드로 전달
+```
+
+## 주요 설정
+
+| 환경 변수 | 기본값 | 설명 |
+|---|---|---|
+| `WITHHUMAN_INTENT_CAPTURE` | `on` | `[의도]` 지시 주입과 추출 활성화 (`on` / `off`) |
+| `WITHHUMAN_INTENT_WAIT_MS` | `3000` | `enforce` 모드에서 <span class="hook">PreToolUse</span>가 <span class="node">Intent</span> 도착을 기다리는 최대 시간(ms) |
+
+전체 설정은 [Configuration](/docs/ko/references/configuration/)을 참고하세요.
+
+## 관련 문서
+
+- [Ingress & Agent Adapters](/docs/ko/engine/collector/ingress-and-adapters/)
+- [Trace, Deviation & Second-Pass Check](/docs/ko/engine/decision/trace-and-check/)
+- [Graph Model](/docs/ko/engine/generator/graph-model/)

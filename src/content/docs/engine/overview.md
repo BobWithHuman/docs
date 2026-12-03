@@ -1,77 +1,77 @@
 ---
 title: Overview
-description: WithHuman 엔진을 구성하는 Collector, Generator, Decision Module, Storage의 내부 동작과 데이터 흐름을 안내합니다.
+description: Internal architecture and data flow of the WithHuman engine across Collector, Generator, Decision Module, and Storage.
 ---
 
-Engine 섹션은 WithHuman 엔진의 내부 구조를 다루는 개발자 레퍼런스입니다. 각 서비스가 어떤 입력을 받아 어떤 규칙으로 처리하고 저장하는지 정리합니다. 전체 네트워크 경계와 다이어그램은 [Architecture at a Glance](/docs/getting-started/architecture/)를 참고하세요.
+The Engine section is the developer reference for WithHuman's internal runtime. Each page details what inputs a service accepts, how it processes and persists them, and how enforcement propagates back to the agent. For network boundaries and system diagrams, see [Architecture at a Glance](/docs/getting-started/architecture/).
 
-## 처리 흐름
+## Processing Flow
 
-<div class="flow-chips not-content"><span>Hook (Bridge)</span><i>→</i><span>Collector</span><i>→</i><span>Generator</span><i>→</i><span>Decision Module</span><i>→</i><span>판정 집행 (Hook · extAuthz)</span></div>
+<div class="flow-chips not-content"><span>Hook (Bridge)</span><i>→</i><span>Collector</span><i>→</i><span>Generator</span><i>→</i><span>Decision Module</span><i>→</i><span>Enforcement (Hook · extAuthz)</span></div>
 
-Collector는 세션 상태와 판정 캐시를 유지합니다. Generator와 Decision Module은 PostgreSQL의 실행 그래프를 공유하며, Decision Module은 판정이 필요한 호출마다 판정 모델(Jev · JevStyle)에 질의합니다.
+The Collector maintains session state and the verdict cache. The Generator and Decision Module share the execution graph stored in PostgreSQL, and the Decision Module queries the judging model (Jev or JevStyle) whenever a tool call requires evaluation.
 
-## 핵심 구현 원칙
+## Core Design Principles
 
-- **에이전트 비침습 애드온 구조**: 에이전트 코드 수정이나 LLM 재호출·재학습 없이 Hook 바깥에서 붙어 동작하므로, Claude Code 기준 계약 하나로 7종 에이전트에 동일한 판정 파이프라인을 적용합니다.
-- **<span class="node">SubGraph</span> 단위 묶음과 과부하 방지**: 세션이 길어져 노드가 누적되더라도 에이전트의 메시지·도구 호출·결과를 턴 단위 <span class="node">SubGraph</span>로 묶어 기록·조회합니다. 그래프 탐색 과부하를 막고 판정 모델의 추론 품질과 응답 속도를 일정하게 유지합니다.
-- **PDP / PEP 분리**: Collector는 수신·정규화·차단 집행(PEP)만 맡고, 판정(PDP)은 Decision Module이 전담합니다.
-- **단방향 판정 강화**: Safeguard, 비신뢰 출처 검증 등 후속 제어 단계는 앞선 판정을 더 엄격하게(<span class="verdict allow">ALLOW</span> → <span class="verdict review">REVIEW</span> → <span class="verdict deny">DENY</span>) 만들 뿐 완화하지 않습니다.
-- **저장소 쓰기 책임 분리**: 세션 이벤트와 그래프 구조는 Generator가 세션 단위 잠금 트랜잭션으로 직렬 커밋하고, Decision Module은 판정 결과와 <span class="node">CauseEdge</span>만 기록합니다.
-- **Fail-Closed와 최소 안내**: 엔진 오류나 타임아웃 시 기본 동작은 차단이며, 에이전트에는 내부 근거를 숨기고 최소 안내만 반환합니다.
-- **저장·전송 전 마스킹**: 민감값(비밀번호, API 키, JWT 등)은 PostgreSQL 저장과 외부 판정 모델 전송 전에 마스킹합니다.
+- **Non-invasive add-on architecture**: WithHuman attaches outside agent Hooks without modifying agent source code, re-invoking the agent's LLM, or requiring model retraining — applying one unified pipeline across all 7 supported agents using Claude Code's Hook contract as the canonical schema.
+- **<span class="node">SubGraph</span> grouping and bounded traversal**: As long sessions accumulate nodes, messages, tool calls, and outputs are grouped into turn-level <span class="node">SubGraph</span> units. This prevents graph-traversal overload while preserving consistent inference quality and latency in the judging model.
+- **PDP / PEP separation**: The Collector operates purely as the Policy Enforcement Point (PEP) for ingress, normalization, and enforcement, while the Decision Module acts exclusively as the Policy Decision Point (PDP).
+- **Monotonic Verdict Escalation**: Downstream controls such as Safeguard rules and Untrusted Sources checks can only escalate an earlier verdict (<span class="verdict allow">ALLOW</span> → <span class="verdict review">REVIEW</span> → <span class="verdict deny">DENY</span>); they never downgrade or relax a stricter verdict.
+- **Separated storage write ownership**: The Generator serially commits session events and graph structure inside session-locked transactions, while the Decision Module writes only verdicts and <span class="node">CauseEdge</span> records.
+- **Fail-Closed & Minimal Disclosure Principle**: Engine errors or decision timeouts default to blocking tool execution, and responses returned to the agent omit internal evidence in favor of minimal guidance.
+- **Pre-Storage & Pre-Transmission Redaction**: Sensitive values (passwords, API keys, JWTs, and similar secrets) are redacted before PostgreSQL persistence and before transmission to external judging models.
 
-## 자주 찾는 문서
+## Quick Links
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/references/configuration/"><span class="nav-q">환경 변수와 기본값을 한눈에 확인하고 싶다면</span><span class="nav-go">Configuration 바로가기 →</span></a>
-<a class="nav-card" href="/docs/references/api-reference/"><span class="nav-q">서비스 간 HTTP · gRPC 엔드포인트와 OpenAPI를 확인하려면</span><span class="nav-go">API Reference 바로가기 →</span></a>
-<a class="nav-card" href="/docs/getting-started/walkthrough/"><span class="nav-q">실제 도구 호출 1건이 판정까지 이어지는 예시를 보려면</span><span class="nav-go">Walkthrough 바로가기 →</span></a>
-<a class="nav-card" href="/docs/references/evaluation/"><span class="nav-q">벤치마크 탐지 성능, 판정 지연, 비용 결과를 확인하고 싶다면</span><span class="nav-go">Evaluation 바로가기 →</span></a>
+<a class="nav-card" href="/docs/references/configuration/"><span class="nav-q">Look up every environment variable and default value</span><span class="nav-go">Configuration →</span></a>
+<a class="nav-card" href="/docs/references/api-reference/"><span class="nav-q">Inspect inter-service HTTP, gRPC, and OpenAPI specifications</span><span class="nav-go">API Reference →</span></a>
+<a class="nav-card" href="/docs/getting-started/walkthrough/"><span class="nav-q">Follow a single tool call end to end through evaluation</span><span class="nav-go">Walkthrough →</span></a>
+<a class="nav-card" href="/docs/references/evaluation/"><span class="nav-q">Review benchmark detection rates, latency, and cost metrics</span><span class="nav-go">Evaluation →</span></a>
 </div>
 
 ## Collector
 
-에이전트별 Hook을 수신해 공통 이벤트로 정규화·의도 수집 후 Generator로 넘기고, Decision Module의 판정 결과를 Hook 응답이나 AgentGateway로 전달하는 매개체입니다.
+Ingests agent-specific Hooks, normalizes them into the canonical event schema, captures turn-level intent before forwarding to the Generator, and translates Decision Module verdicts back into Hook or AgentGateway responses.
 
-<p class="nav-meta not-content"><a href="/docs/engine/collector/overview/">모듈 개요 보기 →</a></p>
+<p class="nav-meta not-content"><a href="/docs/engine/collector/overview/">Read Collector Overview →</a></p>
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/collector/ingress-and-adapters/"><span class="nav-q">7종 에이전트 어댑터 변환과 정규화(순번 부여 · <span class="node">SubGraph</span>)가 궁금하다면</span><span class="nav-go">Ingress &amp; Agent Adapters 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/collector/intent-capture/"><span class="nav-q">[의도] 라인 주입·추출·화면 숨김 방식을 확인하고 싶다면</span><span class="nav-go">Intent Capture 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/collector/egress-and-enforcement/"><span class="nav-q"><span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span> 집행과 extAuthz · Fail-Closed 정책을 보려면</span><span class="nav-go">Egress &amp; Enforcement 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/collector/ingress-and-adapters/"><span class="nav-q">7-agent adapter translation and normalization (ordering &amp; <span class="node">SubGraph</span>)</span><span class="nav-go">Ingress &amp; Agent Adapters →</span></a>
+<a class="nav-card" href="/docs/engine/collector/intent-capture/"><span class="nav-q"><code>[의도]</code> (intent) line injection, extraction, and display hiding</span><span class="nav-go">Intent Capture →</span></a>
+<a class="nav-card" href="/docs/engine/collector/egress-and-enforcement/"><span class="nav-q"><span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span> enforcement, extAuthz, and Fail-Closed behavior</span><span class="nav-go">Egress &amp; Enforcement →</span></a>
 </div>
 
 ## Generator
 
-정규화된 이벤트를 PostgreSQL 실행 그래프로 기록하고, 도구 결과 분할·은닉 콘텐츠 탐지·토큰 색인과 민감값 마스킹을 수행합니다.
+Persists normalized events into the PostgreSQL execution graph while performing tool output chunking, hidden-content detection, token indexing, and sensitive-value redaction.
 
-<p class="nav-meta not-content"><a href="/docs/engine/generator/overview/">모듈 개요 보기 →</a></p>
+<p class="nav-meta not-content"><a href="/docs/engine/generator/overview/">Read Generator Overview →</a></p>
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/generator/graph-model/"><span class="nav-q"><span class="node">Session</span> · <span class="node">SubGraph</span> · <span class="node">Node</span> · <span class="node">CauseEdge</span> 구조를 확인하고 싶다면</span><span class="nav-go">Graph Model 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/generator/chunking-and-hidden/"><span class="nav-q"><span class="node">Paragraph</span> 분할, 출처 분류, 은닉 콘텐츠 탐지 규칙이 궁금하다면</span><span class="nav-go">Chunking &amp; Hidden Content 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/generator/token-index-and-masking/"><span class="nav-q"><span class="node">Token</span> 색인, 저장 전 마스킹, 과거 세션 소급 마스킹을 보려면</span><span class="nav-go">Token Index &amp; Secret Masking 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/generator/graph-model/"><span class="nav-q"><span class="node">Session</span> · <span class="node">SubGraph</span> · <span class="node">Node</span> · <span class="node">CauseEdge</span> structure and linking rules</span><span class="nav-go">Graph Model →</span></a>
+<a class="nav-card" href="/docs/engine/generator/chunking-and-hidden/"><span class="nav-q"><span class="node">Paragraph</span> chunking, origin classification, and hidden-content detection</span><span class="nav-go">Chunking &amp; Hidden Content →</span></a>
+<a class="nav-card" href="/docs/engine/generator/token-index-and-masking/"><span class="nav-q"><span class="node">Token</span> indexing, Pre-Storage Redaction, and Retroactive Redaction</span><span class="nav-go">Token Index &amp; Secret Masking →</span></a>
 </div>
 
 ## Decision Module
 
-<span class="hook">PreToolUse</span>마다 호출 등급, Safeguard 규칙, 원인 추적, 2차 프롬프트 대조, 다중 턴 인과 경로를 거쳐 <span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span>를 판정합니다.
+Evaluates every <span class="hook">PreToolUse</span> call through risk grading, Safeguard rules, primary cause tracing, second-pass prompt alignment, and Multi-Turn causal path analysis to issue <span class="verdict allow">ALLOW</span>, <span class="verdict review">REVIEW</span>, or <span class="verdict deny">DENY</span>.
 
-<p class="nav-meta not-content"><a href="/docs/engine/decision/overview/">모듈 개요 보기 →</a></p>
+<p class="nav-meta not-content"><a href="/docs/engine/decision/overview/">Read Decision Module Overview →</a></p>
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/decision/grading-and-rules/"><span class="nav-q">호출 등급(0~3-2), Safeguard 보호, 자원 고갈 규칙을 확인하고 싶다면</span><span class="nav-go">Grading &amp; Safeguard Rules 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision/trace-and-check/"><span class="nav-q">1차 원인 추적·이탈도 산정과 2차 프롬프트 대조가 궁금하다면</span><span class="nav-go">Trace, Deviation &amp; Second-Pass Check 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision/causal-path/"><span class="nav-q">다중 턴 인과 추적·반사실 검증과 비신뢰 출처 규칙을 보려면</span><span class="nav-go">Causal Path &amp; Distrusted Sources 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/decision/jev-and-degraded-mode/"><span class="nav-q">Jev · JevStyle · 규칙 프로바이더와 장애 시 Degraded Mode를 보려면</span><span class="nav-go">JevStyle &amp; Degraded Mode 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/decision/grading-and-rules/"><span class="nav-q">Call grades (0–3-2), Safeguard protections, and resource exhaustion rules</span><span class="nav-go">Grading &amp; Safeguard Rules →</span></a>
+<a class="nav-card" href="/docs/engine/decision/trace-and-check/"><span class="nav-q">Primary cause tracing, deviation scoring, and second-pass prompt check</span><span class="nav-go">Trace, Deviation &amp; Second-Pass Check →</span></a>
+<a class="nav-card" href="/docs/engine/decision/causal-path/"><span class="nav-q">Multi-Turn causal paths, counterfactual validation, and Untrusted Sources</span><span class="nav-go">Causal Path &amp; Distrusted Sources →</span></a>
+<a class="nav-card" href="/docs/engine/decision/jev-and-degraded-mode/"><span class="nav-q">Jev, JevStyle, rule providers, and Degraded Mode during outages</span><span class="nav-go">JevStyle &amp; Degraded Mode →</span></a>
 </div>
 
 ## Storage
 
-실행 그래프·인벤토리·트리아지를 저장하는 PostgreSQL과 세션 상태·판정 캐시를 관리하는 Redis 구조를 설명합니다.
+Documents the PostgreSQL schema storing execution graphs, device inventory, and triage state alongside the Redis structures managing session ordering and the verdict cache.
 
 <div class="nav-cards not-content">
-<a class="nav-card" href="/docs/engine/storage/postgresql/"><span class="nav-q">실행 그래프·토큰·인벤토리·EDR 테이블과 읽기 전용 Viewer 권한을 보려면</span><span class="nav-go">PostgreSQL Schema 바로가기 →</span></a>
-<a class="nav-card" href="/docs/engine/storage/redis/"><span class="nav-q">세션 순서, 판정 캐시 TTL, 재전송 영수증의 Redis 키 구조를 확인하고 싶다면</span><span class="nav-go">Redis State 바로가기 →</span></a>
+<a class="nav-card" href="/docs/engine/storage/postgresql/"><span class="nav-q">Execution graph, token, inventory, EDR tables, and read-only Viewer grants</span><span class="nav-go">PostgreSQL Schema →</span></a>
+<a class="nav-card" href="/docs/engine/storage/redis/"><span class="nav-q">Redis keys for session ordering, verdict cache TTLs, and delivery receipts</span><span class="nav-go">Redis State →</span></a>
 </div>

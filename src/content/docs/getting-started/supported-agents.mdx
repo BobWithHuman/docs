@@ -1,39 +1,39 @@
 ---
 title: Supported Agents
-description: Claude Code를 기준으로 7종 AI 코딩 에이전트의 지원 범위, 공통 설치 방법, 에이전트별 핵심 차이점을 한눈에 정리합니다.
+description: Feature matrix, unified installation commands, and per-agent behavior differences across all 7 supported AI coding agents.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-WithHuman의 내부 이벤트와 판정 규칙은 **Claude Code**를 기준 계약으로 삼습니다. 나머지 6종 에이전트는 클라이언트 Bridge와 Collector 어댑터가 Claude Code 형식으로 변환하므로, **판정 로직 · MCP Hook 집행 · Fail-Closed 정책은 모두 동일**하며 설치 범위와 사전 승인 절차, <span class="verdict review">REVIEW</span> UI 지원 여부만 다릅니다.
+WithHuman defines its canonical internal event contract and policy rules around **Claude Code**. For the other six agents, each endpoint `Bridge` and Collector adapter translates native events into the Claude Code contract—meaning **decision logic, MCP Hook enforcement, and Fail-Closed behavior are identical across all seven agents**. Differences are limited to installation scope, trust-approval steps, and whether the agent offers a native confirmation UI for <span class="verdict review">REVIEW</span> verdicts.
 
-<div class="qs-kicker not-content"><b>01</b> 한눈에 비교</div>
+<div class="qs-kicker not-content"><b>01</b> At-a-Glance Comparison</div>
 
-| 에이전트 | 설치 범위 | <span class="verdict review">REVIEW</span> 처리 | 설치 후 필수 단계 |
+| Agent | Install Scope | <span class="verdict review">REVIEW</span> Handling | Required Post-Install Step |
 |---|---|---|---|
-| **Claude Code** | 프로젝트 · 사용자 · 기기 정책 | 사용자 확인 UI | 바로 동작 |
-| **OpenClaw** | 상태 디렉터리(`~/.openclaw`) | 사용자 확인 UI | **설치 전 종료** → 재시작 |
-| **Codex CLI** | 프로젝트(`.codex/hooks/`) | <span class="verdict deny">DENY</span> (확인 UI 없음) | `/hooks`에서 신뢰 승인 |
-| **Cursor CLI** | 프로젝트(`.cursor/hooks/`) | <span class="verdict deny">DENY</span> (확인 UI 없음) | 워크스페이스 신뢰 승인 |
-| **Hermes Agent** | 프로필(`$HERMES_HOME/plugins/`) | <span class="verdict deny">DENY</span> (확인 UI 없음) | `hermes gateway restart` |
-| **GitHub Copilot CLI** | 프로젝트(`.github/hooks/`) | <span class="verdict deny">DENY</span> (확인 UI 없음) | 폴더 신뢰 승인 |
-| **Antigravity CLI** | 프로젝트(`.agents/hooks/`) | <span class="verdict deny">DENY</span> (확인 UI 없음) | 폴더 신뢰 승인 |
+| **Claude Code** | Project · User · Managed policy | Native confirmation UI | Ready immediately |
+| **OpenClaw** | State directory (`~/.openclaw`) | Native confirmation UI | **Stop before install** → restart |
+| **Codex CLI** | Project (`.codex/hooks/`) | <span class="verdict deny">DENY</span> (no confirmation UI) | Trust Hooks via `/hooks` |
+| **Cursor CLI** | Project (`.cursor/hooks/`) | <span class="verdict deny">DENY</span> (no confirmation UI) | Approve workspace trust |
+| **Hermes Agent** | Profile (`$HERMES_HOME/plugins/`) | <span class="verdict deny">DENY</span> (no confirmation UI) | Run `hermes gateway restart` |
+| **GitHub Copilot CLI** | Project (`.github/hooks/`) | <span class="verdict deny">DENY</span> (no confirmation UI) | Approve folder trust |
+| **Antigravity CLI** | Project (`.agents/hooks/`) | <span class="verdict deny">DENY</span> (no confirmation UI) | Approve folder trust |
 
 ---
 
-<div class="qs-kicker not-content"><b>02</b> 공통 설치 · 제거</div>
+<div class="qs-kicker not-content"><b>02</b> Unified Install &amp; Uninstall</div>
 
-7종 모두 동일한 원라인 설치 스크립트를 사용합니다. 대상 프로젝트 폴더에서 `WITHHUMAN_AGENT` 값만 바꿔 실행하세요(기본값 `claude`).
+All seven agents share the same one-line installer. Run it inside the target project directory and set `WITHHUMAN_AGENT` to your agent ID (defaults to `claude`):
 
 <Tabs syncKey="os">
 <TabItem label="macOS / Linux">
 
 ```bash
-# 설치 (예: codex / cursor / hermes / openclaw / copilot / antigravity)
+# Install (e.g., codex / cursor / hermes / openclaw / copilot / antigravity)
 curl -fsSL https://raw.githubusercontent.com/BobWithHuman/withhuman-core/main/deploy/client/setup-project.sh \
   | WITHHUMAN_SERVER=http://127.0.0.1:3000 WITHHUMAN_AGENT=codex bash
 
-# 제거 (기존 사용자 Hook은 유지)
+# Uninstall (preserves existing user Hooks)
 curl -fsSL https://raw.githubusercontent.com/BobWithHuman/withhuman-core/main/deploy/client/setup-project.sh \
   | WITHHUMAN_AGENT=codex WITHHUMAN_UNINSTALL=1 bash
 ```
@@ -42,11 +42,11 @@ curl -fsSL https://raw.githubusercontent.com/BobWithHuman/withhuman-core/main/de
 <TabItem label="Windows (PowerShell)">
 
 ```powershell
-# 설치 (예: codex / cursor / hermes / openclaw / copilot / antigravity)
+# Install (e.g., codex / cursor / hermes / openclaw / copilot / antigravity)
 $env:WITHHUMAN_SERVER = "http://127.0.0.1:3000"; $env:WITHHUMAN_AGENT = "codex"
 irm https://raw.githubusercontent.com/BobWithHuman/withhuman-core/main/deploy/client/setup-project.ps1 | iex
 
-# 제거 (기존 사용자 Hook은 유지)
+# Uninstall (preserves existing user Hooks)
 $env:WITHHUMAN_AGENT = "codex"; $env:WITHHUMAN_UNINSTALL = "1"
 irm https://raw.githubusercontent.com/BobWithHuman/withhuman-core/main/deploy/client/setup-project.ps1 | iex
 ```
@@ -54,106 +54,106 @@ irm https://raw.githubusercontent.com/BobWithHuman/withhuman-core/main/deploy/cl
 </TabItem>
 </Tabs>
 
-팀 사용자 키가 활성화된 Enterprise 환경에서는 `WITHHUMAN_KEY=whk_...`를 함께 전달합니다.
+In Enterprise environments with user-key authentication enabled, also pass `WITHHUMAN_KEY=whk_...`.
 
-### Claude Code 전용 전역 설치 · 초기화
+### Claude Code Global, Managed Policy & Reset Options
 
-Claude Code는 프로젝트 단위 외에 **사용자 전역**과 **기기 관리자 정책** 설치, 전체 초기화를 추가로 지원합니다(`withhuman-core` 체크아웃 기준).
+Beyond per-project installation, Claude Code supports **user-wide** installation, **device-wide managed policy** enforcement, and bulk cleanup (run from a `withhuman-core` checkout):
 
 ```bash
-# 현재 사용자의 모든 폴더 (~/.claude/settings.json)
+# All projects for the current user (~/.claude/settings.json)
 python3 deploy/client/configure.py --scope user --team personal --server http://127.0.0.1:3000
 
-# 기기 전체 강제 정책 (관리자 권한 필요, 사용자가 끌 수 없음 · 중복 Hook 차단)
+# Device-wide managed policy (requires root; non-disableable by users & blocks duplicate Hooks)
 sudo python3 deploy/client/configure.py --scope managed --team personal \
   --server http://127.0.0.1:3000 --managed-hooks-only
 
-# 기존 설치 일괄 정리 (기기 client_id는 유지)
+# Clean up existing installations (preserves device client_id)
 sudo python3 deploy/client/configure.py --reset ~/src/app ~/src/api
 ```
 
 ---
 
-<div class="qs-kicker not-content"><b>03</b> 에이전트별 핵심 차이점 (Claude Code 대비)</div>
+<div class="qs-kicker not-content"><b>03</b> Per-Agent Differences (vs. Claude Code)</div>
 
 <div class="qs-grid not-content">
   <div class="qs-card">
     <div class="qs-card-head">
       <span class="qs-card-title">Codex CLI</span>
-      <span class="qs-pill opt">프로젝트 · .codex/hooks/</span>
+      <span class="qs-pill opt">Project · .codex/hooks/</span>
     </div>
     <ul class="sa-list">
-      <li>세션 시작 후 <code>/hooks</code>에서 신뢰 승인이 필요하며, <code>hooks.json</code>이 바뀌면 다시 승인해야 합니다.</li>
-      <li>확인 UI가 없어 <span class="verdict review">REVIEW</span>는 차단되며, <code>[의도]</code> 줄이 화면에 노출됩니다.</li>
-      <li>네이티브 웹 호출은 사후 기록되며, 열린 셸에 추가 입력되는 명령은 Hook 범위 밖입니다.</li>
+      <li>Requires trusting Hooks via <code>/hooks</code> after session launch, and re-approving whenever <code>hooks.json</code> changes.</li>
+      <li>Without a confirmation UI, <span class="verdict review">REVIEW</span> degrades to a block and the <code>[의도]</code> intent line remains visible in the terminal.</li>
+      <li>Native web fetches are logged post-hoc, and extra input typed into an already open shell falls outside Hook coverage.</li>
     </ul>
   </div>
 
   <div class="qs-card">
     <div class="qs-card-head">
       <span class="qs-card-title">Cursor CLI</span>
-      <span class="qs-pill opt">프로젝트 · .cursor/hooks/</span>
+      <span class="qs-pill opt">Project · .cursor/hooks/</span>
     </div>
     <ul class="sa-list">
-      <li>처음 실행 시 워크스페이스 신뢰 승인이 필요합니다. 엔진 주소는 커맨드가 아닌 <code>.cursor/hooks/server</code>에 저장됩니다.</li>
-      <li>비대화형 <code>cursor-agent -p</code>는 프롬프트 Hook이 발생하지 않아 <code>record</code> · <code>shadow</code> 모드를 권장합니다.</li>
-      <li><code>Grep</code> 매치 본문과 Cursor Tab 자체 파일 접근은 보호 범위 밖입니다.</li>
+      <li>Requires workspace trust approval on first launch. The engine URL is stored in <code>.cursor/hooks/server</code> rather than inline in the Hook command.</li>
+      <li>Non-interactive <code>cursor-agent -p</code> runs do not fire prompt Hooks; use <code>record</code> or <code>shadow</code> mode for headless invocations.</li>
+      <li><code>Grep</code> match bodies and Cursor Tab's internal file reads are outside Hook coverage.</li>
     </ul>
   </div>
 
   <div class="qs-card">
     <div class="qs-card-head">
       <span class="qs-card-title">Hermes Agent</span>
-      <span class="qs-pill opt">프로필 · $HERMES_HOME/plugins/</span>
+      <span class="qs-pill opt">Profile · $HERMES_HOME/plugins/</span>
     </div>
     <ul class="sa-list">
-      <li>프로젝트 폴더가 아닌 프로필 단위 플러그인으로 설치되며, <code>hermes gateway restart</code> 후 모든 세션에 적용됩니다.</li>
-      <li><code>execute_code</code> 내부 도구 호출과 위임된 서브에이전트 호출까지 같은 세션에서 함께 판정합니다.</li>
-      <li>확인 UI가 없어 <span class="verdict review">REVIEW</span>는 차단되며, <code>[의도]</code> 줄이 화면에 남습니다.</li>
+      <li>Installs as a profile-level plugin rather than per project, applying to all sessions once you run <code>hermes gateway restart</code>.</li>
+      <li>Evaluates nested tool calls inside <code>execute_code</code> as well as delegated subagent calls within the same session.</li>
+      <li>Without a confirmation UI, <span class="verdict review">REVIEW</span> degrades to a block and the <code>[의도]</code> intent line remains visible on screen.</li>
     </ul>
   </div>
 
   <div class="qs-card">
     <div class="qs-card-head">
       <span class="qs-card-title">OpenClaw</span>
-      <span class="qs-pill opt">상태 디렉터리 · ~/.openclaw/</span>
+      <span class="qs-pill opt">State Dir · ~/.openclaw/</span>
     </div>
     <ul class="sa-list">
-      <li><strong>설치 전 Gateway 종료가 필수</strong>입니다. 설치 시 <code>allowConversationAccess</code>가 자동 활성화되며 재시작 후 적용됩니다.</li>
-      <li>Claude Code 외 유일하게 <code>requireApproval</code>로 <span class="verdict review">REVIEW</span> 사용자 확인을 지원합니다.</li>
-      <li>차단 사유는 로컬 감사 로그(<code>~/.openclaw/withhuman-state/audit.jsonl</code>)에 남고, 미번역 도구는 <code>WITHHUMAN_TOOL_CATEGORIES</code>로 보완할 수 있습니다.</li>
+      <li><strong>Stop the Gateway before installing.</strong> Installation automatically enables <code>allowConversationAccess</code>, which takes effect after restart.</li>
+      <li>Alongside Claude Code, the only agent that supports interactive <span class="verdict review">REVIEW</span> confirmations via <code>requireApproval</code>.</li>
+      <li>Block reasons are written to a local audit log (<code>~/.openclaw/withhuman-state/audit.jsonl</code>), and unmapped tools can be categorized via <code>WITHHUMAN_TOOL_CATEGORIES</code>.</li>
     </ul>
   </div>
 
   <div class="qs-card">
     <div class="qs-card-head">
       <span class="qs-card-title">GitHub Copilot CLI</span>
-      <span class="qs-pill opt">프로젝트 · .github/hooks/</span>
+      <span class="qs-pill opt">Project · .github/hooks/</span>
     </div>
     <ul class="sa-list">
-      <li>폴더 신뢰 승인(<code>~/.copilot/config.json</code>의 <code>trustedFolders</code> 또는 대화형 승인)이 필요합니다.</li>
-      <li><code>.github/hooks/</code>가 저장소 내부에 생성되므로 개인용이라면 <code>.gitignore</code>에 추가하세요.</li>
-      <li><span class="hook">PreToolUse</span>에서 MCP까지 통합 판정하며, 타임아웃 시 Bridge가 자체 차단합니다.</li>
+      <li>Requires folder trust approval (either interactively or via <code>trustedFolders</code> in <code>~/.copilot/config.json</code>).</li>
+      <li>Because <code>.github/hooks/</code> lives inside the repository, add it to <code>.gitignore</code> for personal-only setups.</li>
+      <li>Evaluates both built-in and MCP tools uniformly in <span class="hook">PreToolUse</span>, with the Bridge enforcing Fail-Closed blocking on timeouts.</li>
     </ul>
   </div>
 
   <div class="qs-card">
     <div class="qs-card-head">
       <span class="qs-card-title">Antigravity CLI</span>
-      <span class="qs-pill opt">프로젝트 · .agents/hooks/</span>
+      <span class="qs-pill opt">Project · .agents/hooks/</span>
     </div>
     <ul class="sa-list">
-      <li>폴더 신뢰 승인이 필요하며, 자동화 실행 시 <code>--skip-trust</code> 또는 <code>GEMINI_CLI_TRUST_WORKSPACE=true</code>를 사용합니다.</li>
-      <li><code>.agents/</code>가 저장소 내부에 생성되므로 개인용이라면 <code>.gitignore</code>에 추가하세요.</li>
-      <li>도구 결과와 모델 응답은 트랜스크립트에서 수집하며, 미번역 도구는 <code>antigravity_untranslated</code>로 표시됩니다.</li>
+      <li>Requires folder trust approval; for automated runs, pass <code>--skip-trust</code> or set <code>GEMINI_CLI_TRUST_WORKSPACE=true</code>.</li>
+      <li>Because <code>.agents/</code> lives inside the repository, add it to <code>.gitignore</code> for personal-only setups.</li>
+      <li>Collects tool outputs and model responses from the session transcript and tags unmapped tools as <code>antigravity_untranslated</code>.</li>
     </ul>
   </div>
 </div>
 
 ---
 
-## 다음 문서
+## Next Steps
 
-- [Quickstart & Deployment](/docs/getting-started/quickstart/): Enterprise · Personal 엔진 실행과 Viewer 연결
-- [Adapter Contract](/docs/references/adapter-contract/): 새 에이전트 어댑터 추가 규격
-- [Ingress & Adapters](/docs/engine/collector/ingress-and-adapters/): Collector의 에이전트별 Hook 정규화 내부 동작
+- [Quickstart & Deployment](/docs/getting-started/quickstart/): Launch Enterprise or Personal engines and connect Viewer
+- [Adapter Contract](/docs/references/adapter-contract/): Specification for adding a new agent adapter
+- [Ingress & Adapters](/docs/engine/collector/ingress-and-adapters/): How Collector normalizes Hook events from each agent

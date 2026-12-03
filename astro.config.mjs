@@ -9,12 +9,24 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'WithHuman Docs',
+      defaultLocale: 'root',
+      locales: {
+        root: { label: 'English', lang: 'en' },
+        ko: { label: '한국어', lang: 'ko' },
+      },
       tableOfContents: false,
       logo: { src: './src/assets/logo.png' },
       customCss: ['./src/styles/theme.css'],
       routeMiddleware: './src/routeData.ts',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/BobWithHuman/docs' }],
-      components: { Header: './src/components/Header.astro', SocialIcons: './src/components/HeaderNav.astro', PageTitle: './src/components/PageTitle.astro', Head: './src/components/Head.astro', ThemeSelect: './src/components/ThemeSelect.astro' },
+      components: {
+        Header: './src/components/Header.astro',
+        SocialIcons: './src/components/HeaderNav.astro',
+        PageTitle: './src/components/PageTitle.astro',
+        Head: './src/components/Head.astro',
+        ThemeSelect: './src/components/ThemeSelect.astro',
+        LanguageSelect: './src/components/LanguageSelect.astro',
+      },
       sidebar: [
         pages('Overview', 'overview', ['motivation', 'goals', 'current-status', 'how-to-read']),
         pages('Getting Started', 'getting-started', ['architecture', 'walkthrough', 'quickstart', 'supported-agents']),

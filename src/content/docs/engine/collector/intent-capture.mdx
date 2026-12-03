@@ -1,71 +1,71 @@
 ---
 title: Intent Capture
-description: 에이전트가 턴마다 선언하는 [의도] 라인의 주입, 추출, 화면 숨김, 대기 및 누락 시 재요청 동작을 설명합니다.
+description: How the Collector injects, extracts, hides, waits for, and re-prompts the agent's per-turn [의도] (intent) declaration line before tool execution.
 ---
 
 import CollectorIngressDiagram from '../../../../components/CollectorIngressDiagram.astro';
 
-## 개요
+## Overview
 
-Collector는 사용자 요청을 <span class="node">Request</span>로 기록하고, <strong class="blue">외부 콘텐츠(도구 결과)를 읽기 전에 에이전트가 선언한 의도를 <span class="node">Intent</span>로 먼저 고정해 간접 프롬프트 주입(IPI) 오염을 최대한 줄입니다.</strong> 또한 "응", "1번으로 진행해"처럼 짧은 후속 프롬프트에서도 세션 맥락이 반영된 최종 목표를 Decision Module의 1차 이탈도 판정 기준으로 제공합니다.
+The Collector records each user prompt as a <span class="node">Request</span> and <strong class="blue">locks in the agent's declared goal as an <span class="node">Intent</span> before the agent reads External Content (tool outputs), minimizing Indirect Prompt Injection (IPI) contamination.</strong> This also ensures that terse follow-up prompts — such as "yes" or "go with option 1" — resolve into a full, context-aware objective that serves as the Decision Module's primary Intent Drift baseline.
 
-- **입력**: <span class="hook">UserPromptSubmit</span> (사용자 프롬프트 수신 시 `[의도]` 작성 지시문 반환)
-- **출력 · 수집**: <span class="hook">MessageDisplay</span> (에이전트 응답 첫 줄에서 `[의도]`를 분리해 <span class="node">Intent</span>로 기록하고, 지원 클라이언트에서는 화면에서 숨김)
+- **Input**: <span class="hook">UserPromptSubmit</span> (returns an instruction directive requesting a `[의도]` (intent) declaration line)
+- **Output & Extraction**: <span class="hook">MessageDisplay</span> (strips the leading `[의도]` line into an <span class="node">Intent</span> event and hides it from the user's screen on supported clients)
 
 <CollectorIngressDiagram focus="intent" />
 
-## 핵심 동작
+## How Intent Capture Works
 
-`WITHHUMAN_INTENT_CAPTURE=on`(기본값)일 때 한 턴의 의도 수집은 다음 순서로 진행됩니다.
+When `WITHHUMAN_INTENT_CAPTURE=on` (the default), each turn executes the following lifecycle:
 
-### 1. 지시 주입 (UserPromptSubmit)
+### 1. Directive Injection (`UserPromptSubmit`)
 
-사용자가 프롬프트를 보내면 Collector는 <span class="hook">UserPromptSubmit</span> 응답의 `additional_context`로 의도 작성 안내 문구를 주입합니다. 에이전트는 도구를 호출하기 전에 응답 첫 줄에 `[의도] ...` 형식으로 사용자의 최종 목표를 적도록 안내받습니다.
+When a user submits a prompt, the Collector injects an intent-declaration instruction via the `additional_context` field of the <span class="hook">UserPromptSubmit</span> response. Before invoking any tool, the agent is instructed to state the user's ultimate objective on the first line of its reply using the literal wire prefix `[의도] ...`.
 
-### 2. 추출과 화면 숨김 (MessageDisplay)
+### 2. Extraction & Display Hiding (`MessageDisplay`)
 
-에이전트 메시지의 첫 번째 조각(`index == 0`)이 `[의도]`(`**[의도]:**` 등 마크다운 강조 포함)로 시작하면 Collector가 이를 본문에서 분리합니다.
+When the first chunk of an assistant message (`index == 0`) starts with the `[의도]` prefix (including Markdown-styled variants such as `**[의도]:**`), the Collector separates it from the visible message body:
 
-1. **별도 <span class="node">Intent</span> 이벤트 생성**: 추출된 의도는 민감값을 마스킹한 뒤 <span class="node">Intent</span> 이벤트로 Generator에 전송되며, 해당 턴 프롬프트의 <span class="node">SubGraph</span>에 저장됩니다. 한 턴에서 처음 선언된 의도만 유지합니다.
-2. **사용자 화면 숨김**: 메시지 치환을 지원하는 클라이언트(Claude Code)에는 `[의도]` 줄을 제거한 나머지 본문을 `display_content`로 돌려줍니다. 첫 조각이 `[의도]` 줄뿐이면 원본이 그대로 출력되는 것을 막기 위해 제로 폭 공백(`U+200B`)을 반환합니다. 메시지 치환을 지원하지 않는 에이전트(Codex, Cursor, Copilot, Antigravity 등)는 화면에 줄이 남지만 엔진에는 동일하게 <span class="node">Intent</span>로 기록됩니다.
-3. **본문 비어 있음 처리**: `[의도]` 줄을 떼어낸 뒤 남은 본문이 공백뿐이면 <span class="node">Message</span> 노드는 추가로 만들지 않습니다.
+1. **Dedicated <span class="node">Intent</span> event**: The extracted intent text is redacted for sensitive values, emitted to the Generator as an <span class="node">Intent</span> event, and anchored inside the turn's prompt <span class="node">SubGraph</span>. Only the first declared intent per turn is retained.
+2. **Client-side display hiding**: For clients that support message substitution (Claude Code), the Collector returns the remaining body via `display_content` with the `[의도]` line removed. If the first chunk contained only the `[의도]` line, the Collector returns a zero-width space (`U+200B`) so the client does not fall back to rendering the raw chunk. Agents without message substitution (Codex, Cursor, Copilot, Antigravity, etc.) display the line on screen while still recording <span class="node">Intent</span> identically in the engine.
+3. **Empty body suppression**: If stripping the `[의도]` line leaves only whitespace, no separate <span class="node">Message</span> node is created.
 
-### 3. 호출 전 대기 및 재요청 (PreToolUse · PostToolUse)
+### 3. Pre-Call Wait & Re-Prompting (`PreToolUse` · `PostToolUse`)
 
-일부 에이전트(예: Claude Code)는 모델 응답 텍스트(<span class="hook">MessageDisplay</span>)보다 <span class="hook">PreToolUse</span> Hook을 근소하게 먼저 전달합니다. Collector는 이를 처리하기 위해 두 가지 보완 장치를 둡니다.
+Some agents (notably Claude Code) occasionally deliver the <span class="hook">PreToolUse</span> Hook slightly ahead of the assistant's text stream (<span class="hook">MessageDisplay</span>). The Collector handles this race condition with two safeguards:
 
-| 상황 | 적용 대상 | 동작 |
+| Condition | Scope | Behavior |
 |---|---|---|
-| <span class="hook">PreToolUse</span> 도착 시 턴의 <span class="node">Intent</span>가 아직 없음 | 메인 에이전트, `enforce` 모드 | `WITHHUMAN_INTENT_WAIT_MS`(기본 3,000ms) 동안 100ms 간격으로 <span class="node">Intent</span> 도착을 폴링 대기 |
-| 대기 후에도 <span class="node">Intent</span> 미도착 | 턴당 최초 1회 | <span class="hook">PreToolUse</span>를 <span class="verdict deny">DENY</span>로 돌려보내 `[의도]` 줄을 먼저 쓴 뒤 재호출하도록 유도 |
-| 도구 결과가 도착했는데도 <span class="node">Intent</span>가 없음 | 메인 에이전트, 턴당 최초 1회 | <span class="hook">PostToolUse</span>(또는 <span class="hook">PostToolUseFailure</span>) 응답에 의도 작성 리마인더를 `additional_context`로 주입 |
+| <span class="hook">PreToolUse</span> arrives before the turn's <span class="node">Intent</span> | Main agent, `enforce` mode | Polls every 100ms up to `WITHHUMAN_INTENT_WAIT_MS` (default `3000`ms) waiting for <span class="node">Intent</span> to arrive |
+| <span class="node">Intent</span> still absent after waiting | Once per turn | Returns <span class="verdict deny">DENY</span> on <span class="hook">PreToolUse</span> to prompt the agent to emit the `[의도]` line before retrying the tool call |
+| Tool result arrives with <span class="node">Intent</span> still missing | Main agent, once per turn | Injects an intent-declaration reminder via `additional_context` on the <span class="hook">PostToolUse</span> (or <span class="hook">PostToolUseFailure</span>) response |
 
-- 서브에이전트(`agent_id` 존재)에는 별도로 의도를 요구하지 않습니다.
-- <span class="verdict deny">DENY</span> 재요청과 <span class="hook">PostToolUse</span> 리마인더는 각각 **턴당 최대 1회**만 동작하므로, `[의도]` 지시를 따르지 않는 모델이라도 세션이 영구 차단되지 않습니다.
+- Subagents (requests carrying `agent_id`) are not required to declare separate intents.
+- Both the <span class="verdict deny">DENY</span> retry prompt and the <span class="hook">PostToolUse</span> reminder trigger **at most once per turn**, ensuring that a model that ignores the `[의도]` instruction is never permanently deadlocked.
 
-### 흐름 예시
+### Example Turn Flow
 
 ```text
-1. UserPromptSubmit ("그걸로 배포해 줘")
-   └─ Collector → additional_context로 [의도] 작성 지시 주입
-2. MessageDisplay (index=0: "[의도] 앞서 검증한 빌드를 스테이징에 배포하고 싶음\n배포를 시작합니다.")
-   ├─ Collector → Generator: Intent (프롬프트 SubGraph에 저장)
-   ├─ Collector → Hook: display_content="배포를 시작합니다." (화면에서 [의도] 숨김)
-   └─ Collector → Generator: MessageDisplay ("배포를 시작합니다.")
+1. UserPromptSubmit ("Deploy that one")
+   └─ Collector → injects [의도] declaration instruction via additional_context
+2. MessageDisplay (index=0: "[의도] Deploy the previously verified build to staging\nStarting deployment.")
+   ├─ Collector → Generator: Intent (anchored in the prompt's SubGraph)
+   ├─ Collector → Hook: display_content="Starting deployment." ([의도] line hidden on screen)
+   └─ Collector → Generator: MessageDisplay ("Starting deployment.")
 3. PreToolUse (Bash)
-   └─ Collector가 세션에 저장된 Intent를 판정 요청의 intent 필드로 전달
+   └─ Collector attaches the stored turn Intent to the decision request's intent field
 ```
 
-## 주요 설정
+## Key Configuration
 
-| 환경 변수 | 기본값 | 설명 |
+| Environment Variable | Default | Description |
 |---|---|---|
-| `WITHHUMAN_INTENT_CAPTURE` | `on` | `[의도]` 지시 주입과 추출 활성화 (`on` / `off`) |
-| `WITHHUMAN_INTENT_WAIT_MS` | `3000` | `enforce` 모드에서 <span class="hook">PreToolUse</span>가 <span class="node">Intent</span> 도착을 기다리는 최대 시간(ms) |
+| `WITHHUMAN_INTENT_CAPTURE` | `on` | Enables or disables `[의도]` directive injection and extraction (`on` / `off`) |
+| `WITHHUMAN_INTENT_WAIT_MS` | `3000` | Maximum wait duration (ms) in `enforce` mode for <span class="hook">PreToolUse</span> to receive a turn's <span class="node">Intent</span> |
 
-전체 설정은 [Configuration](/docs/references/configuration/)을 참고하세요.
+See [Configuration](/docs/references/configuration/) for the full reference.
 
-## 관련 문서
+## Related Documentation
 
 - [Ingress & Agent Adapters](/docs/engine/collector/ingress-and-adapters/)
 - [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/)

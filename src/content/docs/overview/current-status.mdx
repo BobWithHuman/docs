@@ -1,40 +1,40 @@
 ---
 title: Current Status
-description: 이 문서가 기준으로 삼는 withhuman-core 버전, 배포 프로필별 차이, 모듈별 구현 상태입니다.
+description: Reference withhuman-core baseline commit, deployment profile comparison, and per-module implementation status.
 ---
 
 import StatusTable from '../../../components/StatusTable.astro';
 
-## 기준 버전
+## Baseline Version
 
-| 항목 | 값 |
+| Field | Value |
 |---|---|
-| 기준 저장소 | [BobWithHuman/withhuman-core](https://github.com/BobWithHuman/withhuman-core) |
-| 기준 커밋 | `e9e04ea` (2026-11-30) |
-| 패키지 버전 / 이미지 태그 | `0.1.0` (`IMAGE_TAG=edge`가 `main` 추적) |
-| 서비스 구성 | Collector, Generator, Decision Module, Local(`withhuman-local`) 4개 서비스 전체 구현 |
-| 런타임 계약 확인 | Collector `GET /version` (`POSTGRES_SCHEMA_VERSION`, `HOOK_API`) |
+| Reference repository | [BobWithHuman/withhuman-core](https://github.com/BobWithHuman/withhuman-core) |
+| Baseline commit | `e9e04ea` (2026-11-30) |
+| Package version / image tag | `0.1.0` (`IMAGE_TAG=edge` tracks `main`) |
+| Services implemented | All 4 services: Collector, Generator, Decision Module, and Local (`withhuman-local`) |
+| Runtime contract check | Collector `GET /version` (`POSTGRES_SCHEMA_VERSION`, `HOOK_API`) |
 
-모든 문서는 기준 커밋(`e9e04ea`)의 구현과 동작에 맞춰 작성되어 있습니다.
+All documentation on this site reflects the exact implementation and runtime behavior of baseline commit `e9e04ea`.
 
-## 프로필별 구성 차이
+## Deployment Profile Comparison
 
-하나의 엔진 코드를 `WITHHUMAN_PROFILE` 설정에 따라 **Enterprise**와 **Personal** 두 가지 프로필로 실행합니다. 판정 로직은 동일하며 운영 인프라와 차단 정책의 기본값이 다릅니다. → [Quickstart & Deployment](/docs/getting-started/quickstart/)
+A single codebase runs in either **Enterprise** or **Personal** profile via `WITHHUMAN_PROFILE`. Both profiles share identical decision logic and differ only in runtime topology and default enforcement policy. → [Quickstart & Deployment](/docs/getting-started/quickstart/)
 
-| 항목 | Enterprise (기본값) | Personal (`withhuman-local`) |
+| Dimension | Enterprise (Default) | Personal (`withhuman-local`) |
 |---|---|---|
-| 실행 형태 | Collector · Generator · Decision Module 분리 배포 (Docker Compose / AWS EKS Helm) | 단일 프로세스(`withhuman-local`) + 내장 PostgreSQL(`WITHHUMAN_HOME`) |
-| 모드 및 차단 | `shadow`(Compose 기본) · `record` · `enforce` 지원 | `shadow` · `record` 전용 (`enforce` 거부, 관찰·기록 목적) |
-| 판정 실패 시 | Fail-Closed (`WITHHUMAN_ON_FAILURE=closed`) | `shadow`에서도 판정 실패·미응답 시 차단 |
-| 진입점 | AgentGateway → Collector (Hook · `extAuthz`) | Collector 직접 연결, AI Gateway 없음 |
-| 저장소 | 공유 PostgreSQL 16 + Redis 7.4 | 내장 PostgreSQL + 인메모리 상태(Redis 미사용) |
-| 보안 운영 기능 | 사용자 키 인증, Admin API, Triage, Device Stop, Wazuh EDR 지원 | 비활성 |
+| Runtime topology | Separate Collector, Generator, and Decision Module services (Docker Compose / AWS EKS Helm) | Single binary (`withhuman-local`) with embedded PostgreSQL (`WITHHUMAN_HOME`) |
+| Modes & enforcement | Supports `shadow` (Compose default), `record`, and `enforce` | `shadow` and `record` only (`enforce` rejected; built for local observation and recording) |
+| Failure behavior | Fail-Closed (`WITHHUMAN_ON_FAILURE=closed`) | Blocks on engine error or timeout even in `shadow` mode |
+| Entry point | AgentGateway → Collector (Hook & `extAuthz`) | Direct connection to Collector; no AI Gateway |
+| Storage | Shared PostgreSQL 16 + Redis 7.4 | Embedded PostgreSQL + in-memory state (no Redis) |
+| Security operations | User key auth, Admin API, Triage, Emergency Device Stop (Kill Switch), Wazuh EDR | Disabled |
 
-## 구현 상태
+## Implementation Status
 
-| 상태 | 뜻 |
+| Status | Meaning |
 |---|---|
-| 구현됨 | 기준 커밋(`e9e04ea`)에 코드가 구현되어 동작합니다. |
-| 예정 | 설계와 범위는 정했고 구현·공개 예정입니다. |
+| Implemented | Implemented and operational in baseline commit `e9e04ea`. |
+| Planned | Design and scope defined; scheduled for upcoming implementation and release. |
 
 <StatusTable />

@@ -1,0 +1,96 @@
+---
+title: Architecture at a Glance
+description: WithHuman이 적용될 수 있는 대략적 네트워크 경계, 데이터 흐름(DFD), 핵심 클래스·Trait 구조를 세 장의 다이어그램으로 살펴봅니다.
+---
+
+import SystemArchitectureDiagram from '../../../../components/SystemArchitectureDiagram.astro';
+import DataFlowDiagram from '../../../../components/DataFlowDiagram.astro';
+import ClassArchitectureDiagram from '../../../../components/ClassArchitectureDiagram.astro';
+
+## 1. 네트워크 · 핵심 엔진 구조
+
+사용자 단말의 에이전트에 부착된 Hook이 도구 실행 전후 이벤트를 핵심 엔진(WithHuman Engine)으로 보내고, 엔진은 외부 콘텐츠·MCP에서 유입된 지시와 의도 이탈 여부를 실시간으로 판정합니다.
+
+우측 상단 토글로 <strong class="blue">Enterprise</strong>(분리 서비스 · AgentGateway · Redis · 차단 집행)와 <strong class="blue">Personal</strong>(`withhuman-local` 단일 프로세스 · 내장 PostgreSQL · 인메모리 상태) 구성을 비교할 수 있습니다.
+
+<SystemArchitectureDiagram />
+
+## 2. 데이터 흐름도 (DFD)
+
+에이전트에서 발생한 이벤트가 세 단계(1.0 정규화·집행 → 2.0 그래프 기록 → 3.0 인과 판정)와 두 저장소(Redis, PostgreSQL)를 거쳐 <span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span> 판정과 사후 근거(Evidence)로 이어지는 흐름입니다.
+
+<DataFlowDiagram />
+
+- **Collector** (`Normalizer`): 에이전트별 이벤트를 공통 형식으로 정규화하고, Redis(`VerdictStore`)에 세션 순서와 판정 캐시를 유지합니다.
+- **Generator** (`GraphRepo`): 정규화된 이벤트를 PostgreSQL의 <span class="node">SubGraph</span> · <span class="node">Node</span> · <span class="node">Paragraph</span>로 기록하고, 호출 시점에 판정을 요청합니다.
+- **Decision Module** (`Provider`): 그래프에서 후보 문단을 조회해 민감값을 마스킹한 뒤 JevStyle API에 질의하고, 확정된 원인을 <span class="node">CauseEdge</span>로 저장합니다.
+
+## 3. 클래스 · Trait 구조 (UML)
+
+위 두 다이어그램에 등장하는 대표 배지(`Bridge`, `Agent`, `Normalizer`, `GraphRepo`, `Provider`)와 실행 그래프 도메인 모델(<span class="node">Session</span>, <span class="node">SubGraph</span>, <span class="node">Node</span>, <span class="node">Token</span>, <span class="node">CauseEdge</span>, <span class="node">Paragraph</span>)의 1:1 관계입니다.
+
+<ClassArchitectureDiagram />
+
+- **서비스 · 어댑터 계층**: 클라이언트 `Bridge`와 Collector의 `Agent` 트레이트가 에이전트 차이를 흡수하므로, `Normalizer` → `GraphRepo` → `Provider` 파이프라인은 모든 지원 에이전트에서 동일하게 동작합니다.
+- **인과 실행 그래프 도메인 모델**: 하나의 <span class="node">Session</span>은 여러 <span class="node">SubGraph</span>와 <span class="node">Node</span>(<span class="node">Request</span> · <span class="node">Intent</span>, <span class="node">Call</span>, <span class="node">Segment</span>)로 구성되며, 각 <span class="node">Call</span>의 원인 문단(<span class="node">Paragraph</span>)과 확률이 <span class="node">CauseEdge</span>로 연결됩니다.
+
+---
+
+## 4. 컴포넌트 간 통신과 보안 경계
+
+각 구간은 역할에 따라 프로토콜과 인증 방식을 분리합니다.
+
+### 에이전트 Hook · Bridge → AgentGateway (또는 Collector)
+클라이언트 Bridge가 <span class="hook">PreToolUse</span> · <span class="hook">PostToolUse</span> 등 Hook 이벤트를 HTTP JSON(`/v1/hooks/...`)으로 전송합니다. Enterprise에서 `WITHHUMAN_REQUIRE_KEY=on`을 켜면 사용자 키(`whk_...`)와 기기 `client_id` 헤더로 호출자를 검증하며, 엔진 오류나 타임아웃 시 Fail-Closed(`WITHHUMAN_ON_FAILURE=closed`) 원칙에 따라 도구 호출을 차단합니다. Personal(`withhuman-local`)은 AI Gateway 없이 로컬 Collector(`127.0.0.1:47380`)에 직접 연결합니다.
+
+### AgentGateway ↔ Collector (Enterprise)
+AgentGateway가 단일 진입점 역할을 맡아 Hook(`/v1/hooks`), 기기 등록(`/v1/clients`), Admin API(`/v1/admin`, `WITHHUMAN_ADMIN_TOKEN` 인증)를 Collector HTTP(`8080`)로 전달합니다. MCP 서버를 AgentGateway 뒤에 배치한 경우, 도구 호출마다 Collector gRPC `extAuthz`(`9000`)로 인가를 질의하며 장애 시 차단합니다.
+
+### Collector ↔ Generator ↔ Decision Module
+세 서비스는 내부 HTTP API로 통신합니다. Enterprise는 공유 PostgreSQL 16과 Redis 7.4를, Personal은 내장 PostgreSQL과 인메모리 상태를 사용합니다. Enterprise에서는 클러스터 NetworkPolicy와 선택적 `WITHHUMAN_INTERNAL_TOKEN`으로 내부 경로를 보호하고, Personal은 기동할 때마다 새 내부 토큰을 자동 발급해 같은 머신의 다른 프로세스가 Generator · Decision Module을 직접 호출하지 못하게 차단합니다.
+
+### Decision Module → Jev · JevStyle API
+판정에 필요한 최소 컨텍스트(사용자 프롬프트, 에이전트 의도, 현재 <span class="node">Call</span>, 후보 <span class="node">Paragraph</span>)만 HTTPS로 전송하며, **비밀번호 · API 키 · PII는 전송 전 마스킹**됩니다. 운영 환경(`WITHHUMAN_ENV=production`)에서는 `https://` 주소만 허용하며, 외부 판정 모델 장애가 반복되면 서킷 브레이커가 로컬 `rules` 기반 Degraded Mode로 자동 전환합니다.
+
+### Viewer → PostgreSQL · Generator → Wazuh (선택)
+Viewer는 엔진 API를 거치지 않고 PostgreSQL에 읽기 전용 계정(`withhuman_viewer`)으로 직접 접속합니다. 그래프 · 인벤토리 · 트리아지 테이블의 `SELECT` 권한만 부여되며 `api_keys.hash`는 제외됩니다. Enterprise에서 `WITHHUMAN_WAZUH_URL`을 설정하면 Generator가 조직 내부 Wazuh Manager API와 주기적으로 동기화해 등록 기기와 EDR 인벤토리를 대조합니다.
+
+---
+
+## 5. 네트워크 포트 · 프로토콜
+
+방화벽 및 보안 그룹 구성 시 참고하는 기본 포트 목록입니다.
+
+| 컴포넌트 | Enterprise | Personal (`withhuman-local`) | 프로토콜 | 노출 범위 | 용도 |
+|---|---|---|---|---|---|
+| AgentGateway | `3000` (`GATEWAY_PORT`) | 미사용 | HTTP (클러스터는 HTTPS Ingress) | 외부 진입점 | Hook · 기기 등록 · Admin API · `/healthz` |
+| Collector (HTTP) | `8080` | `47380` | HTTP | Enterprise 내부 / Personal `127.0.0.1` | Hook 수신 · 정규화 · Admin API · Swagger UI |
+| Collector (`extAuthz`) | `9000` | `47390` | gRPC | 내부 전용 (`127.0.0.1`) | AI Gateway MCP 도구 호출 인가 |
+| Generator | `8081` | `47381` | HTTP | 내부 전용 (`127.0.0.1`) | 실행 그래프 커밋 · 근거 조회 · Wazuh 동기화 |
+| Decision Module | `8082` | `47382` | HTTP | 내부 전용 (`127.0.0.1`) | 인과 판정(`/v1/decide`) |
+| PostgreSQL 16 | `15432` (`POSTGRES_PORT` → `5432`) | `47432` | TCP (PostgreSQL) | `127.0.0.1` 또는 프라이빗 DB 망 | 그래프 저장소 · `withhuman_viewer` 읽기 접속 |
+| Redis 7.4 | `6379` | 미사용 | TCP (Redis) | 내부 전용 | 세션 순번 · 판정 캐시 |
+
+---
+
+## 6. 외부 통신(Outbound) 및 데이터 경계
+
+WithHuman 엔진은 별도의 사용량 텔레메트리를 수집하거나 외부로 전송하지 않습니다. 런타임 및 배포 과정에서 발생하는 외부 통신은 아래 대상에 한정됩니다.
+
+| 대상 | 기본 주소 · 포트 | 발신 주체 | 용도 및 전송 범위 |
+|---|---|---|---|
+| **Jev** (기본 운영) | `https://api.typesafe.ai` (`443`) | Decision Module | 인과 판정 질의 (시크릿 · PII 마스킹 후 최소 판정 컨텍스트만 전송) |
+| **JevStyle** (무료 호환) | `https://api.jevstyle.com` (`443`) | Decision Module | `DECISION_PROVIDER=jevstyle` 설정 시 인과 판정 질의 (동일하게 마스킹 후 전송) |
+| **Wazuh Manager** *(선택)* | `WITHHUMAN_WAZUH_URL` (기본 `55000`) | Generator | Enterprise 환경에서 조직 내부 EDR 에이전트 · 프로세스 목록 동기화 |
+| **이미지 · 설치 스크립트** | `ghcr.io`, `raw.githubusercontent.com` (`443`) | 배포 호스트 · 개발자 PC | Docker 이미지 pull 및 초기 에이전트 설치 시에만 사용 (런타임 미사용) |
+
+Personal 프로필에서 `JEV_API_KEY`를 비워 두면 로컬 `rules` 엔진으로만 판정하므로 런타임 외부 통신이 발생하지 않습니다.
+
+---
+
+## 다음 문서
+
+- [Walkthrough](/docs/ko/getting-started/walkthrough/): 실제 도구 호출 1건이 판정까지 이어지는 구체적 예시
+- [Quickstart & Deployment](/docs/ko/getting-started/quickstart/): 로컬 실행, Enterprise · Personal 배포 구성, 개발 환경
+- [Supported Agents](/docs/ko/getting-started/supported-agents/): 7종 지원 에이전트 연결 방법과 지원 기능 비교
+- [Engine Overview](/docs/ko/engine/overview/): 핵심 구현 원칙과 모듈별 내부 동작 레퍼런스

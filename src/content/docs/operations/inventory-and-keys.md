@@ -1,46 +1,46 @@
 ---
 title: Device Inventory & Keys
-description: 기기 인벤토리 등록, 사용자별 API 키 발급·폐기, 소유자 지정, 긴급 기기 정지 운영 방법을 안내합니다.
+description: Manage automatic device inventory registration, per-user API key issuance and revocation, owner assignment, and Emergency Device Stop (Kill Switch).
 ---
 
 <div class="ops-intro not-content">
   <div class="ops-intro-head">
-    <span class="qs-pill blue">Enterprise 전용</span>
-    <span class="ops-intro-title">이 문서의 대상과 제공 서비스</span>
+    <span class="qs-pill blue">Enterprise Only</span>
+    <span class="ops-intro-title">Audience &amp; Capabilities</span>
   </div>
   <dl class="ops-intro-list">
-    <dt>대상 · 상황</dt>
-    <dd>사내 여러 개발자 PC에 AI 코딩 에이전트를 배포해 중앙 관리하는 <strong>보안팀 · IT 관리자</strong>를 위한 문서입니다. Personal 프로필에서는 비활성화됩니다.</dd>
-    <dt>제공 서비스</dt>
-    <dd>조직 내 어떤 기기와 사용자가 에이전트를 쓰는지 <strong>자산 인벤토리</strong>로 파악하고(Viewer의 기기 · 사용자 현황 화면의 기반 데이터), 퇴사 · 키 유출 · 노트북 분실 시 <strong>사용자 키 폐기</strong>와 <strong>긴급 기기 정지(</strong>로 도구 호출을 즉시 차단합니다.</dd>
-    <dt>주요 내용</dt>
-    <dd>기기 자동 등록 항목, 사용자 키 발급 · 폐기, 기기 소유자 지정과 긴급 기기 정지(Device Stop) 방법을 안내합니다. 모든 관리 API(<code>/v1/admin/*</code>)는 <code>WITHHUMAN_ADMIN_TOKEN</code> Bearer 인증이 필요합니다.</dd>
+    <dt>Audience · Context</dt>
+    <dd>Designed for <strong>security teams and IT administrators</strong> who centrally deploy and govern AI coding agents across corporate developer workstations. Disabled in the Personal profile.</dd>
+    <dt>Capabilities</dt>
+    <dd>Maintain a centralized <strong>asset inventory</strong> of every device and user running protected agents (powering the Viewer's device and user overview), and immediately block tool execution via <strong>user key revocation</strong> and <strong>Emergency Device Stop (Kill Switch)</strong> during offboarding, key compromise, or device loss.</dd>
+    <dt>In This Guide</dt>
+    <dd>Automatic device registration fields, per-user API key issuance and revocation, asset owner assignment, and Emergency Device Stop procedures. All administrative APIs (<code>/v1/admin/*</code>) require Bearer authentication with <code>WITHHUMAN_ADMIN_TOKEN</code>.</dd>
   </dl>
 </div>
 
-## 기기 인벤토리 자동 등록
+## Automatic Device Registration
 
-에이전트 설치 스크립트(`setup-project.sh` · `setup-project.ps1` · `configure.py`)를 실행하면 클라이언트가 엔진의 `POST /v1/clients/register`로 기기 정보를 자동 등록합니다. 설치 스크립트 실행 방법은 [Quickstart & Deployment](/docs/getting-started/quickstart/)와 [Supported Agents](/docs/getting-started/supported-agents/)를 참고하세요.
+Running an agent installer script (`setup-project.sh`, `setup-project.ps1`, or `configure.py`) automatically registers the workstation with the engine via `POST /v1/clients/register`. See [Quickstart & Deployment](/docs/getting-started/quickstart/) and [Supported Agents](/docs/getting-started/supported-agents/) for installation details.
 
-| 등록 항목 | 설명 |
+| Field | Description |
 |---|---|
-| `client_id` · `team` | 기기 고유 식별자(`<team>/<uuid>`, `~/.config/withhuman/client-id` 저장)와 팀 이름 |
-| 호스트 · OS · 계정 | `hostname`, `os`, `os_user`, 설치된 `agent` · `hook_version`, 프로젝트 경로(`client_projects`) |
-| 하드웨어 시리얼 | 메인보드·플랫폼 시리얼(`serial`) 및 보조 시리얼(`other_serials`) — [Wazuh EDR](/docs/operations/edr-wazuh/) 매칭에 사용 |
-| 활동 시각 | 최초·최근 등록 시각(`registered_at`, `updated_at`) 및 최근 Hook 수신 시각(`first_seen`, `last_seen`, 30초 단위 갱신) |
+| `client_id` · `team` | Unique device identifier (`<team>/<uuid>`, persisted at `~/.config/withhuman/client-id`) and team name |
+| Host · OS · Account | `hostname`, `os`, `os_user`, installed `agent` and `hook_version`, and project paths (`client_projects`) |
+| Hardware Serials | Motherboard/platform serial (`serial`) and auxiliary serials (`other_serials`) — used for [Wazuh EDR](/docs/operations/edr-wazuh/) reconciliation |
+| Activity Timestamps | Initial and latest registration timestamps (`registered_at`, `updated_at`) plus Hook observation timestamps (`first_seen`, `last_seen`, updated every 30 seconds) |
 
-설치 시점에 엔진에 연결할 수 없어도 로컬 Hook 설치는 정상 완료되며, 이후 Hook 이벤트가 도달하면 기기 레코드가 자동 생성됩니다.
+If the engine is unreachable during installation, local Hook setup still completes normally; the device record is created automatically as soon as the first Hook event arrives.
 
 ---
 
-## 사용자 키 발급 · 폐기
+## User Key Issuance & Revocation
 
-사용자 키(`whk_...`)는 각 Hook을 실제 사용자(이메일)에 연결하며, 퇴사·계정 침해 시 해당 사용자의 모든 에이전트 호출을 차단할 때 사용합니다. 엔진은 키 원문을 보관하지 않고 **SHA-256 해시**만 `api_keys` 테이블에 저장하며, 발급·폐기·차단 이력은 `key_events`에 감사 로그로 남깁니다.
+Per-user API keys (`whk_...`) bind every Hook event to an authenticated user identity (email address), enabling immediate revocation of all agent activity during offboarding or account compromise. The engine never stores plaintext keys — only the **SHA-256 hash** is stored in the `api_keys` table, while issuance, revocation, and blocked-call events are audited in `key_events`.
 
-### 키 발급 및 클라이언트 적용
+### Issuing and Installing a Key
 
 ```bash
-# 1. 보안팀: 사용자 키 발급 (응답의 키 원문은 최초 1회만 표시)
+# 1. Security team: issue a per-user key (plaintext is returned once in the response)
 curl -X POST \
   -H "Authorization: Bearer $WITHHUMAN_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -48,28 +48,28 @@ curl -X POST \
   http://127.0.0.1:3000/v1/admin/users/ana@example.com/keys
 ```
 
-개발자는 발급받은 키를 `WITHHUMAN_KEY=whk_...`(또는 `configure.py --key whk_...`)로 전달해 설치합니다. 키는 사용자 전용 권한으로 `~/.config/withhuman/key`에 저장됩니다.
+Developers supply the issued key during setup via `WITHHUMAN_KEY=whk_...` (or `configure.py --key whk_...`). The key is stored at `~/.config/withhuman/key` with user-only file permissions.
 
-### 키 강제 정책 (`WITHHUMAN_REQUIRE_KEY`)
+### Key Enforcement Policy (`WITHHUMAN_REQUIRE_KEY`)
 
-| 설정 | 동작 |
+| Setting | Behavior |
 |---|---|
-| `WITHHUMAN_REQUIRE_KEY=off` *(기본)* | 유효한 키가 없는 Hook도 사용자 미지정 상태로 수신 |
-| `WITHHUMAN_REQUIRE_KEY=on` | 유효한 키가 없는 Hook은 도구 호출 <span class="verdict deny">DENY</span> 및 기타 이벤트 거부 |
+| `WITHHUMAN_REQUIRE_KEY=off` *(default)* | Hooks without a valid key are still accepted as unattributed (no user identity) |
+| `WITHHUMAN_REQUIRE_KEY=on` | Tool calls without a valid key receive <span class="verdict deny">DENY</span>; all other Hook events are rejected |
 
-키 폐기로 사용자를 확실히 차단하려면 `WITHHUMAN_REQUIRE_KEY=on`을 켜 두어야 합니다(꺼 두면 사용자가 로컬 키를 지워 우회할 수 있습니다).
+To guarantee that key revocation reliably blocks a user, keep `WITHHUMAN_REQUIRE_KEY=on` enabled. When disabled, a user could bypass revocation by deleting their local key file.
 
-### 키 폐기
+### Revoking Keys
 
 ```bash
-# 단일 키 폐기
+# Revoke a single key
 curl -X POST \
   -H "Authorization: Bearer $WITHHUMAN_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"actor": "security@example.com", "reason": "key rotated"}' \
   http://127.0.0.1:3000/v1/admin/keys/<key_id>/revoke
 
-# 특정 사용자의 모든 키 일괄 폐기
+# Revoke all keys belonging to a user
 curl -X POST \
   -H "Authorization: Bearer $WITHHUMAN_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -77,19 +77,20 @@ curl -X POST \
   http://127.0.0.1:3000/v1/admin/users/ana@example.com/revoke
 ```
 
-폐기된 키로 들어오는 도구 호출은 `WITHHUMAN_KEY_CACHE_MS`(기본 5초) 이내에 모든 Collector 인스턴스에서 즉시 차단됩니다.
+Tool calls carrying a revoked key are blocked across all Collector instances within `WITHHUMAN_KEY_CACHE_MS` (5 seconds by default).
 
 ---
 
-## 기기 소유자 지정과 긴급 기기 정지 (Device Stop)
+## Owner Assignment & Emergency Device Stop (Kill Switch)
 
-인벤토리는 기기마다 두 명의 사용자를 구분해 기록합니다.
-- **`user_email`**: 해당 기기가 마지막으로 제시한 API 키의 소유자(자동 갱신)
-- **`owner_email`**: 보안팀이 명시적으로 지정한 기기 자산 담당자(관리 API로만 변경)
+The device inventory distinguishes two user associations per workstation:
 
-`client_id`에는 슬래시(`<team>/<uuid>`)가 포함되므로 URL 경로에 넣을 때 `/`를 `%2F`로 인코딩해야 합니다.
+- **`user_email`**: The owner of the API key most recently presented by the device (updated automatically).
+- **`owner_email`**: The asset custodian explicitly assigned by the security team (modifiable only via the Admin API).
 
-### 기기 소유자 지정 · 해제
+Because `client_id` contains a slash (`<team>/<uuid>`), URL-encode `/` as `%2F` when placing it in a URL path.
+
+### Assigning or Clearing a Device Owner
 
 ```bash
 curl -X POST \
@@ -99,14 +100,14 @@ curl -X POST \
   http://127.0.0.1:3000/v1/admin/clients/platform%2F6f1c0d1e-0000-4000-8000-000000000000/owner
 ```
 
-`"owner": null`을 보내면 소유자 지정을 해제합니다.
+Send `"owner": null` to clear the owner assignment.
 
-### 긴급 기기 정지
+### Activating Emergency Device Stop
 
-노트북 분실이나 침해가 의심될 때 해당 기기의 모든 <span class="hook">PreToolUse</span> 도구 호출을 **모드(`record` · `shadow` · `enforce`)와 무관하게** 즉시 <span class="verdict deny">DENY</span>합니다.
+When a laptop is lost or suspected of compromise, activating Emergency Device Stop immediately returns <span class="verdict deny">DENY</span> for every <span class="hook">PreToolUse</span> call from that device, **regardless of execution mode (`record`, `shadow`, or `enforce`)**.
 
 ```bash
-# 기기 정지
+# Stop a device immediately
 curl -X POST \
   -H "Authorization: Bearer $WITHHUMAN_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -114,26 +115,26 @@ curl -X POST \
   http://127.0.0.1:3000/v1/admin/clients/platform%2F6f1c0d1e-0000-4000-8000-000000000000/stop
 ```
 
-- 정지 해제 시 `"stopped": false`를 전송합니다. 정지 중 거부된 호출 횟수(`stop_denied_count`)와 마지막 거부 시각(`stop_last_denied_at`)은 해제 후에도 감사 기록으로 남습니다.
-- 정지 사유(`reason`)는 관리자 DB에만 기록되며, 에이전트나 단말에는 고정된 차단 메시지만 반환합니다.
-- 정지 요청을 받은 Collector는 즉시 반영하고, 다른 Collector 인스턴스는 `WITHHUMAN_KEY_CACHE_MS`(기본 5초) 내에 반영합니다. 이미 <span class="hook">PreToolUse</span>를 통과해 실행 중인 명령은 중단하지 않으며, 다른 관찰용 Hook 이벤트는 계속 기록됩니다.
+- Send `"stopped": false` to lift the stop. The count of blocked calls during the stop (`stop_denied_count`) and the timestamp of the last blocked call (`stop_last_denied_at`) are preserved for auditing even after lifting the stop.
+- The `reason` field is stored exclusively in the administrative database; the agent and endpoint receive only a fixed block message under the Minimal Disclosure Principle.
+- The Collector handling the stop request applies it immediately, and all peer Collector instances enforce it within `WITHHUMAN_KEY_CACHE_MS` (default 5 seconds). Commands that already passed <span class="hook">PreToolUse</span> are not terminated mid-flight, and observational Hook events continue to be recorded for forensics.
 
 <div class="ops-caution not-content">
   <div class="ops-caution-head">
-    <span class="qs-pill amber">적용 범위와 한계</span>
-    <span>기기 정지 운영 시 반드시 확인할 사항</span>
+    <span class="qs-pill amber">Scope &amp; Limitations</span>
+    <span>Operational Boundaries of Emergency Device Stop</span>
   </div>
   <ul>
-    <li><strong>OS 잠금(MDM)이 아닙니다</strong>: 설치된 Hook이 전송하는 <code>client_id</code>를 기준으로 도구 호출을 차단합니다. 단말에서 Hook을 제거하거나 <code>client_id</code>를 변경하면 기기 정지만으로는 막을 수 없습니다.</li>
-    <li><strong>사용자 단위 차단은 키 폐기로 수행하세요</strong>: 퇴사자나 침해 계정의 모든 실행을 확실히 막으려면 <code>WITHHUMAN_REQUIRE_KEY=on</code>을 활성화한 상태에서 해당 사용자의 키를 폐기해야 합니다.</li>
-    <li><strong>MCP 단독 경로 제외</strong>: Hook을 거치지 않고 AgentGateway MCP 경로만 단독 통과하는 호출에는 사용자 키 검증과 기기 정지가 적용되지 않습니다.</li>
+    <li><strong>Not an OS lock (MDM)</strong>: Device Stop blocks tool calls matched against the <code>client_id</code> sent by the installed Hook. Removing the local Hook or modifying <code>client_id</code> on the endpoint bypasses device-level stops alone.</li>
+    <li><strong>Use key revocation for user-wide containment</strong>: To reliably block all execution by an offboarded employee or compromised account, revoke the user's keys with <code>WITHHUMAN_REQUIRE_KEY=on</code> enabled.</li>
+    <li><strong>Standalone MCP path excluded</strong>: Calls routed exclusively through the AgentGateway MCP path without passing through a Hook are not subject to user key checks or Emergency Device Stop.</li>
   </ul>
 </div>
 
 ---
 
-## 다음 문서
+## Next Steps
 
-- [Triage & Evidence](/docs/operations/triage-and-evidence/): 세션 분류, 비신뢰 출처 등록, 호출별 근거 JSON 조회
-- [EDR Integration (Wazuh)](/docs/operations/edr-wazuh/): Wazuh 매니저 동기화와 미보호 에이전트 탐지
-- [Viewer & Maintenance](/docs/operations/viewer-and-maintenance/): 읽기 전용 Viewer 접속과 유지보수 명령
+- [Triage & Evidence](/docs/operations/triage-and-evidence/): Session triage states, Untrusted Sources registration, and per-call evidence JSON export
+- [EDR Integration (Wazuh)](/docs/operations/edr-wazuh/): Wazuh Manager synchronization and Unprotected Agents detection
+- [Viewer & Maintenance](/docs/operations/viewer-and-maintenance/): Read-only Viewer access and storage maintenance commands

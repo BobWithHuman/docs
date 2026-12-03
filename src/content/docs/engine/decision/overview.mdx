@@ -1,57 +1,57 @@
 ---
 title: Overview
-description: 사용자 의도 이탈(명시적 지시·암묵적 제약 등)과 행위 출처(사용자 vs 도구 결과·에이전트)를 1차 빠른 판정과 2차 인과 경로 검증으로 판별하는 Decision Module을 요약합니다.
+description: Summarizes the Decision Module, which detects user intent drift (explicit instructions and implicit constraints) and determines action attribution (user vs. external tool outputs or agent) through fast first-pass scoring and second-pass causal path verification.
 ---
 
 import DecisionPipelineDiagram from '../../../../components/DecisionPipelineDiagram.astro';
 
-## 개요
+## Overview
 
-Decision Module은 <span class="hook">PreToolUse</span> 시점에 인과 그래프를 읽어 <span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span>를 결정하는 핵심 판정 서비스입니다.
+The Decision Module is the core verdict service that reads the execution causal graph at <span class="hook">PreToolUse</span> and issues an <span class="verdict allow">ALLOW</span>, <span class="verdict review">REVIEW</span>, or <span class="verdict deny">DENY</span> verdict.
 
-Decision Module이 매 호출마다 판별하는 핵심은 두 가지입니다.
-- <strong class="blue">사용자 의도 이탈 여부</strong>: 화용론 관점에서 사용자 의도를 **명시적 지시(α)**와 **암묵적 제약(β₁~β₆)** 두 가지로 나누어, 이번 호출이 사용자 의도에서 벗어났는지 측정합니다.
-- <strong class="blue">행위 출처 판별</strong>: 이 호출이 **사용자의 지시**에서 비롯된 것인지, 아니면 **외부 도구 결과나 에이전트 자체의 지시**에 의해 유발된 것인지 반사실적 질의와 인과 경로로 추적합니다.
+For every tool call, the Decision Module evaluates two core questions:
+- <strong class="blue">Intent Drift</strong>: Evaluates user intent through a pragmatics-based model separating **Explicit Instructions (α)** from **Implicit Constraints (β₁–β₆)** to measure whether the call deviates from what the user intended.
+- <strong class="blue">Action Attribution</strong>: Uses counterfactual queries and multi-turn causal path tracing to determine whether the call originates from **user instructions** or was induced by **external tool outputs or the agent itself**.
 
-| 항목 | 내용 |
+| Aspect | Details |
 |---|---|
-| 입력 | Generator의 판정 요청(세션 · 대상 호출 · 그래프 버전 · 대기 예산 · 턴 의도) |
-| 그래프 검증 | 세션 최신 버전과 대상 <span class="node">Call</span> 커밋 완료를 확인한 뒤 판정 시작 |
-| 판정 프로바이더 | `jev`(기본 운영), `jevstyle`(무료 호환), `rules`(규칙 전용) |
-| 출력 | 판정 결과(<span class="verdict allow">ALLOW</span> · <span class="verdict review">REVIEW</span> · <span class="verdict deny">DENY</span> · 사유) 및 <span class="node">CauseEdge</span> · 추적 근거 기록 |
+| Input | Decision request from the Generator (session, target call, graph version, latency budget, turn intent) |
+| Graph Verification | Confirms the session's latest version and that the target <span class="node">Call</span> commit has completed before evaluation begins |
+| Decision Providers | `jev` (default production), `jevstyle` (free compatible tier), `rules` (local rules-only) |
+| Output | Verdict (<span class="verdict allow">ALLOW</span>, <span class="verdict review">REVIEW</span>, <span class="verdict deny">DENY</span>, and reason), <span class="node">CauseEdge</span> links, and trace evidence |
 
-## 전체 판정 파이프라인
+## End-to-End Decision Pipeline
 
-대부분의 도구 호출은 정상 요청이므로, **사전 규칙 검사 → 1차 판정(빠른 <span class="verdict allow">ALLOW</span>) → 2차 인과 경로 정밀 검증 → 최종 검증** 구조로 응답 속도와 탐지 정확도를 함께 확보합니다.
+Because the vast majority of tool calls are benign, the Decision Module combines fast screening with deep verification: **pre-screening rules → first-pass evaluation (fast <span class="verdict allow">ALLOW</span>) → second-pass causal path verification → final safeguards**, achieving both low latency and high detection accuracy.
 
 <DecisionPipelineDiagram />
 
-| 단계 | 수행 내용 | 상세 문서 |
+| Stage | Description | Reference |
 |---|---|---|
-| 0. 사전 규칙 · 등급 | KISA 표 2-5 기반 호출 등급(0~3-2), Safeguard 변조 즉시 차단, 서킷 브레이커 확인 | [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/) |
-| 1차 판정 (빠른 통과) | 반사실적 출처 탐색 + 화용론 기반 의도 이탈 점수·도구 위험도 계산. 임계값(`τ`) 미만이면 즉시 <span class="verdict allow">ALLOW</span> | [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/) |
-| 2차 판정 (인과 경로 정밀 검증) | 1차에서 임계값(`τ`) 이상으로 의심된 호출에 대해 **완성된 인과 경로와 프롬프트 원문을 입력으로 넣어** 이상 호출 여부를 정밀 검증 | [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/) |
-| 최종 검증 | 다중 턴 인과 경로 반사실 검증과 보안팀 비신뢰 출처 · 안전 검증 최종 적용 | [Causal Path & Distrusted Sources](/docs/engine/decision/causal-path/) |
+| 0. Pre-Screening & Risk Tiers | Assigns Call Risk Tier (0–3-2) based on KISA Table 2-5, immediately blocks Safeguard tampering, and checks Circuit Breaker state | [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/) |
+| 1. First-Pass Evaluation (Fast Path) | Runs counterfactual attribution alongside pragmatics-based intent drift and tool risk scoring. Calls below threshold (`τ`) immediately receive <span class="verdict allow">ALLOW</span> | [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/) |
+| 2. Second-Pass Evaluation (Causal Path Verification) | For calls flagged at or above threshold (`τ`) in the first pass, feeds the **complete causal path and original prompt text** into deep verification to confirm anomalous intent | [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/) |
+| 3. Final Verification | Applies multi-turn causal path counterfactual verification, Untrusted Sources enforcement, and final safety checks | [Causal Path & Distrusted Sources](/docs/engine/decision/causal-path/) |
 
-## 판정 원칙
+## Design Principles
 
-- **최소 안내 원칙**: 에이전트에 반환되는 사유에는 점수·프롬프트·경로 등 우회 힌트가 될 내부 정보를 빼고 최소 안내만 담습니다. 상세 근거는 PostgreSQL 추적 기록과 Evidence API에만 남깁니다.
-- **예산 보호**: 전체 대기 예산에서 저장 여유 시간(300ms)을 확보해 질의 시간을 제한하며, 추적 근거와 <span class="node">CauseEdge</span> 저장은 비동기로 분리해 판정 지연을 막습니다.
-- **장애 복원력**: 외부 판정 모델(JevStyle)에 연속 장애가 발생하면 서킷 브레이커가 자동으로 로컬 규칙 전용 모드(Degraded Mode)로 전환합니다.
+- **Minimal Disclosure**: Reasons returned to the agent contain only minimal guidance, omitting scores, prompts, causal paths, or other internal signals that could aid bypass attempts. Full forensic evidence is persisted exclusively to PostgreSQL and exposed through the Evidence API.
+- **Latency Budget Protection**: Reserves a 300 ms persistence buffer out of the total latency budget to bound model query time, while offloading trace evidence and <span class="node">CauseEdge</span> writes asynchronously so storage I/O never blocks verdicts.
+- **Fault Resilience**: When consecutive failures affect the external decision backend (Jev or JevStyle), the Circuit Breaker automatically switches to local Degraded Mode (Rules-Only Fallback).
 
-## 주요 설정
+## Key Configuration
 
-| 환경 변수 | 기본값 | 설명 |
+| Environment Variable | Default | Description |
 |---|---|---|
-| `DECISION_ADDR` | `0.0.0.0:8082` | HTTP 서버 바인딩 주소 |
-| `DECISION_PROVIDER` | `jev` *(개발 환경 `mock`)* | 판정 프로바이더 (`jev`, `jevstyle`, `rules`, `mock`) |
-| `WITHHUMAN_ENV` | `production` *(로컬 개발 `development`)* | `production`에서는 `mock`과 비-HTTPS `JEV_URL` 금지 |
-| `JEV_API_KEY` | — (`jev`/`jevstyle` 필수) | Jev 또는 JevStyle 인증 키 |
-| `JEV_TIMEOUT_MS` | `3000` | 판정 API 요청당 타임아웃(1~10,000ms) |
+| `DECISION_ADDR` | `0.0.0.0:8082` | HTTP server bind address |
+| `DECISION_PROVIDER` | `jev` *(dev: `mock`)* | Decision provider (`jev`, `jevstyle`, `rules`, `mock`) |
+| `WITHHUMAN_ENV` | `production` *(local dev: `development`)* | Prohibits `mock` and non-HTTPS `JEV_URL` in `production` |
+| `JEV_API_KEY` | — *(required for `jev`/`jevstyle`)* | Authentication key for Jev or JevStyle |
+| `JEV_TIMEOUT_MS` | `3000` | Per-request timeout for the decision API (1–10,000 ms) |
 
-전체 설정은 [Configuration](/docs/references/configuration/)을 참고하세요.
+See [Configuration](/docs/references/configuration/) for the complete list of environment variables.
 
-## 관련 문서
+## Related Documentation
 
 - [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/)
 - [Trace, Deviation & Second-Pass Check](/docs/engine/decision/trace-and-check/)

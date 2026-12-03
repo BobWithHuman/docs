@@ -1,49 +1,49 @@
 ---
 title: Overview
-description: 여러 Hook 이벤트를 그래프 노드로 매핑하고 턴 단위 SubGraph로 묶어 실행 그래프를 구축하는 Generator의 역할과 처리 순서를 요약합니다.
+description: How the Generator maps normalized Hook events into graph nodes, groups turns into SubGraphs, redacts secrets, chunks tool outputs, and delegates decisions.
 ---
 
 import GeneratorSubGraphDiagram from '../../../../components/GeneratorSubGraphDiagram.astro';
 
-## 개요
+## Overview
 
-Generator는 Collector가 정규화한 Hook 이벤트를 받아 그래프 노드(<span class="node">Request</span>, <span class="node">Intent</span>, <span class="node">Message</span>, <span class="node">Call</span>, <span class="node">Segment</span>, <span class="node">Paragraph</span> 등)로 매핑하고, <strong class="blue">턴 단위 <span class="node">SubGraph</span>로 묶어 실행 순서대로 PostgreSQL 그래프에 누적</strong>하는 서비스입니다. 커밋 과정에서 도구 결과 문단 분할, 은닉 콘텐츠 탐지, 토큰 색인과 민감값 마스킹을 함께 수행하며, <span class="hook">PreToolUse</span> 커밋 직후 Decision Module에 판정을 요청합니다.
+The Generator ingests normalized Hook events from the Collector, maps them onto typed graph nodes (<span class="node">Request</span>, <span class="node">Intent</span>, <span class="node">Message</span>, <span class="node">Call</span>, <span class="node">Segment</span>, <span class="node">Paragraph</span>, and more), and <strong class="blue">persists them sequentially into PostgreSQL grouped into turn-level <span class="node">SubGraph</span> units</strong>. During each commit transaction, it chunks tool outputs, detects hidden content, indexes tokens, and redacts sensitive values — then immediately invokes the Decision Module upon committing a <span class="hook">PreToolUse</span> node.
 
 <GeneratorSubGraphDiagram />
 
-| 항목 | 내용 |
+| Aspect | Details |
 |---|---|
-| 입력 | Collector의 정규화 이벤트, 세션 커서 · 인벤토리 · 키 · 트리아지 조회 요청 |
-| 저장소 | PostgreSQL 16 |
-| 판정 위임 | <span class="hook">PreToolUse</span> 커밋 직후 Decision Module에 판정 요청 (`record` 모드는 비동기) |
-| 부가 기능 | Wazuh EDR 주기 동기화, 유지보수 CLI (`reindex-paragraphs`, `backtrack-secrets`) |
+| Ingress | Normalized events from the Collector; session cursor, inventory, API key, and triage queries |
+| Storage | PostgreSQL 16 |
+| Verdict Delegation | Invokes the Decision Module immediately after committing <span class="hook">PreToolUse</span> (asynchronous in `record` mode) |
+| Auxiliary Tasks | Periodic Wazuh EDR synchronization; maintenance CLI (`reindex-paragraphs`, `backtrack-secrets`) |
 
-## 핵심 동작
+## Processing Order
 
-하위 문서는 이해를 돕기 위해 전체 구조([Graph Model](/docs/engine/generator/graph-model/))부터 설명하지만, 실제 커밋 트랜잭션에서는 **DB에 평문 민감값이 남지 않도록 마스킹과 문단 분할을 먼저 끝낸 뒤** 그래프에 기록합니다. 이벤트 하나가 도착하면 단일 PostgreSQL 트랜잭션 안에서 다음 순서로 처리됩니다.
+Although the sub-pages introduce the overall structure first ([Graph Model](/docs/engine/generator/graph-model/)) for clarity, each live commit transaction **finishes redaction and paragraph chunking before writing to PostgreSQL** so plaintext secrets never reach disk. Every incoming event executes these stages inside a single PostgreSQL transaction:
 
-| 단계 | 처리 내용 | 상세 문서 |
+| Stage | Responsibility | Reference |
 |---|---|---|
-| 1. 토큰 색인 · 마스킹 | 이벤트 원문에서 외부 주소와 민감값을 추출해 <span class="node">Token</span>으로 색인하고, 저장 전 평문 민감값을 마스킹 | [Token Index & Secret Masking](/docs/engine/generator/token-index-and-masking/) |
-| 2. 문단 분할 · 은닉 탐지 | <span class="hook">PostToolUse</span> 도구 결과를 <span class="node">Paragraph</span>로 나누고, 출처(로컬·외부)에 맞춰 은닉 콘텐츠 규칙 적용 | [Chunking & Hidden Content](/docs/engine/generator/chunking-and-hidden/) |
-| 3. 그래프 커밋 | 세션 단위 잠금 아래 중복 순번을 검사하고, <span class="node">Node</span> · <span class="node">SubGraph</span> 생성 및 구조 연결 갱신 | [Graph Model](/docs/engine/generator/graph-model/) |
-| 4. 실시간 소급 마스킹 | 새 비밀값이 처음 탐지되면 같은 세션의 이전 저장본에서 평문 복사본을 찾아 마스킹하고 출처 보정 | [Token Index & Secret Masking](/docs/engine/generator/token-index-and-masking/) |
-| 5. 판정 요청 | <span class="hook">PreToolUse</span>일 때 남은 대기 시간 예산과 최신 그래프 버전을 실어 Decision Module에 판정 요청 | [Decision Module Overview](/docs/engine/decision/overview/) |
+| 1. Token Indexing & Redaction | Extract external addresses and secrets from raw events as <span class="node">Token</span> records and apply Pre-Storage Redaction | [Token Index & Secret Masking](/docs/engine/generator/token-index-and-masking/) |
+| 2. Chunking & Hidden Detection | Split <span class="hook">PostToolUse</span> outputs into <span class="node">Paragraph</span> rows and run origin-aware hidden-content detectors | [Chunking & Hidden Content](/docs/engine/generator/chunking-and-hidden/) |
+| 3. Graph Commit | Acquire the session lock, verify sequence idempotency, create <span class="node">Node</span> and <span class="node">SubGraph</span> records, and update structural links | [Graph Model](/docs/engine/generator/graph-model/) |
+| 4. Real-Time Retroactive Redaction | When a new secret is detected for the first time, scrub earlier plaintext copies in the same session and correct origin attribution | [Token Index & Secret Masking](/docs/engine/generator/token-index-and-masking/) |
+| 5. Decision Request | For <span class="hook">PreToolUse</span> events, pass the remaining wait budget and latest graph version to the Decision Module | [Decision Module Overview](/docs/engine/decision/overview/) |
 
-## 주요 설정
+## Key Configuration
 
-| 환경 변수 | 기본값 | 설명 |
+| Environment Variable | Default | Description |
 |---|---|---|
-| `GENERATOR_ADDR` | `0.0.0.0:8081` | HTTP 서버 바인딩 주소 |
-| `DECISION_URL` | `http://decision:8082` | Decision Module 서비스 주소 |
-| `DATABASE_URL` | 필수 | PostgreSQL 연결 문자열 |
-| `DATABASE_POOL_SIZE` | `16` | PostgreSQL 커넥션 풀 크기 |
-| `WITHHUMAN_VIEWER_PASSWORD` | 미설정 | 읽기 전용 Viewer 계정(`withhuman_viewer`) 비밀번호 |
-| `WITHHUMAN_INTERNAL_TOKEN` | 미설정 | 서비스 간 내부 호출 검증 토큰 |
+| `GENERATOR_ADDR` | `0.0.0.0:8081` | HTTP listen address |
+| `DECISION_URL` | `http://decision:8082` | Decision Module service URL |
+| `DATABASE_URL` | Required | PostgreSQL connection string |
+| `DATABASE_POOL_SIZE` | `16` | PostgreSQL connection pool size |
+| `WITHHUMAN_VIEWER_PASSWORD` | Unset | Password for the auto-provisioned read-only Viewer role (`withhuman_viewer`) |
+| `WITHHUMAN_INTERNAL_TOKEN` | Unset | Shared authentication token for inter-service calls |
 
-전체 설정과 Wazuh EDR 변수는 [Configuration](/docs/references/configuration/)을 참고하세요.
+See [Configuration](/docs/references/configuration/) for all Generator and Wazuh EDR environment variables.
 
-## 관련 문서
+## Related Documentation
 
 - [Graph Model](/docs/engine/generator/graph-model/)
 - [Chunking & Hidden Content](/docs/engine/generator/chunking-and-hidden/)

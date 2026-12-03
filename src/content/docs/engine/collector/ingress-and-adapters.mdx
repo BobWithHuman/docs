@@ -1,77 +1,77 @@
 ---
 title: Ingress & Agent Adapters
-description: Hook 이벤트 수신하여 Engine이 이해할 수 있는 데이터로 변환하는 정규화 과정을 설명합니다.
+description: How the Collector authenticates Hook requests, translates 7 coding agents into the canonical schema, and normalizes events for the Generator.
 ---
 
 import CollectorIngressDiagram from '../../../../components/CollectorIngressDiagram.astro';
 
-## 개요
+## Overview
 
-Collector는 에이전트에서 들어온 모든 Hook 이벤트를 **① 인증·기기 정지 검사 → ② 7종 에이전트 어댑터 변환 → ③ 이벤트 정규화** 세 단계로 처리한 뒤 Generator에 전달합니다.
+The Collector processes every incoming Hook event through three sequential stages — **① authentication and Emergency Device Stop checks → ② 7-agent adapter translation → ③ event normalization** — before forwarding it to the Generator.
 
-- **입력**: Claude Code Hook(`POST /v1/hooks/<Event>`) 또는 타 에이전트 Hook(`POST /v1/hooks/{agent}/{event}`)
-- **출력**: `order`, `observed_at`, `subgraph`, `meta`가 채워진 13종 정규화 이벤트 (`POST /v1/events/{Event}`)
+- **Input**: Claude Code Hooks (`POST /v1/hooks/<Event>`) or adapter-specific Hooks (`POST /v1/hooks/{agent}/{event}`)
+- **Output**: 13 canonical normalized event types populated with `order`, `observed_at`, `subgraph`, and `meta` (`POST /v1/events/{Event}`)
 
 <CollectorIngressDiagram />
 
-## 1. 인증 및 기기 정지
+## 1. Authentication & Emergency Device Stop
 
-모든 `/v1/hooks/*` 요청은 어댑터 변환 전에 인증 미들웨어를 가장 먼저 통과합니다.
+Every `/v1/hooks/*` request passes through authentication middleware before reaching any agent adapter:
 
-1. 클라이언트가 보낸 `x-withhuman-user` 헤더를 제거해 위조를 막습니다.
-2. WithHuman 키(`Authorization: Bearer ...`)를 검증해 유효하면 검증된 사용자 이메일을 `x-withhuman-user`로 주입합니다. 검증 결과는 `WITHHUMAN_KEY_CACHE_MS`(기본 5초) 동안 캐시합니다.
-3. **폐기된 키** 또는 **정지된 기기**(`x-withhuman-client` 기준)의 <span class="hook">PreToolUse</span>는 뒤 단계로 넘기지 않고 즉시 HTTP `200`과 함께 <span class="verdict deny">DENY</span> 응답을 돌려줍니다. 에이전트가 비-2xx 응답에서 호출을 통과시키는 것을 막기 위해서입니다. 다른 Hook 이벤트는 감사 기록을 위해 계속 수집합니다.
-4. `WITHHUMAN_REQUIRE_KEY=on`이면 유효한 키가 없는 <span class="hook">PreToolUse</span>는 차단하고, 그 외 Hook은 `401`로 거절합니다.
+1. Any client-supplied `x-withhuman-user` header is stripped immediately to prevent spoofing.
+2. The WithHuman API key (`Authorization: Bearer ...`) is validated; if valid, the verified user email is injected into `x-withhuman-user`. Validation results are cached for `WITHHUMAN_KEY_CACHE_MS` (5 seconds by default).
+3. Any <span class="hook">PreToolUse</span> call from a **revoked key** or **stopped device** (matched via `x-withhuman-client`) short-circuits immediately with HTTP `200` and a <span class="verdict deny">DENY</span> payload. Returning HTTP `200` prevents agents from failing open on non-2xx responses. All other Hook events continue to be ingested for audit trails.
+4. When `WITHHUMAN_REQUIRE_KEY=on`, <span class="hook">PreToolUse</span> calls lacking a valid key are blocked, and all other Hooks are rejected with HTTP `401`.
 
-## 2. 에이전트 어댑터
+## 2. Agent Adapters
 
-Claude Code의 Hook 계약이 엔진 내부 표준입니다. 나머지 6종 에이전트는 전용 어댑터를 통해 각 에이전트의 Hook과 도구 이름·인자를 Claude Code 대응 형식으로 변환합니다.
+Claude Code's Hook contract serves as the engine's canonical internal representation. The remaining 6 supported agents route through dedicated adapters that map each agent's Hook events, tool names, and arguments onto their Claude Code equivalents.
 
-| 에이전트 (`{agent}`) | 수신 경로 | 도구 변환 예시 | <span class="verdict review">REVIEW</span> 정책 | 재전송 영수증 |
+| Agent (`{agent}`) | Ingress Route | Tool Mapping Examples | <span class="verdict review">REVIEW</span> Policy | Delivery Receipts |
 |---|---|---|---|---|
-| Claude Code | `/v1/hooks/<Event>` | 원본 그대로 사용 | `WITHHUMAN_ASK` 따름 | 미사용 |
-| `codex` | `/v1/hooks/codex/{event}` | `exec_command` → `Bash`/`PowerShell`, `apply_patch` → `Write`/`MultiEdit`/`Bash` | <span class="verdict deny">DENY</span> | 사용 |
-| `cursor` | `/v1/hooks/cursor/{event}` | `Shell` → `Bash`/`PowerShell`, `beforeMCPExecution` → `mcp__<server>__<tool>` | <span class="verdict deny">DENY</span> | 미사용 |
-| `copilot` | `/v1/hooks/copilot/{event}` | `bash` → `Bash`/`PowerShell`, `view` → `Read`, `<server>-<tool>` → `mcp__*` | <span class="verdict deny">DENY</span> | 사용 |
-| `antigravity` | `/v1/hooks/antigravity/{event}` | `run_command` → `Bash`/`PowerShell`, `read_file`/`write_file`/`edit_file` → `Read`/`Write`/`Edit` | <span class="verdict deny">DENY</span> | 사용 |
-| `hermes` | `/v1/hooks/hermes/{event}` | `terminal` → `Bash`/`Read`/`Write`, `patch` → `Edit`, `mcp_<srv>_<tool>` → `mcp__*` | <span class="verdict deny">DENY</span> | 미사용 |
-| `openclaw` | `/v1/hooks/openclaw/{event}` | `exec` → `Bash`/`PowerShell`, `read`/`write`/`edit` → `Read`/`Write`/`MultiEdit` | `ask` (확인 요청) | 미사용 |
+| Claude Code | `/v1/hooks/<Event>` | Passed through natively | Follows `WITHHUMAN_ASK` | Unused |
+| `codex` | `/v1/hooks/codex/{event}` | `exec_command` → `Bash`/`PowerShell`, `apply_patch` → `Write`/`MultiEdit`/`Bash` | <span class="verdict deny">DENY</span> | Enabled |
+| `cursor` | `/v1/hooks/cursor/{event}` | `Shell` → `Bash`/`PowerShell`, `beforeMCPExecution` → `mcp__<server>__<tool>` | <span class="verdict deny">DENY</span> | Unused |
+| `copilot` | `/v1/hooks/copilot/{event}` | `bash` → `Bash`/`PowerShell`, `view` → `Read`, `<server>-<tool>` → `mcp__*` | <span class="verdict deny">DENY</span> | Enabled |
+| `antigravity` | `/v1/hooks/antigravity/{event}` | `run_command` → `Bash`/`PowerShell`, `read_file`/`write_file`/`edit_file` → `Read`/`Write`/`Edit` | <span class="verdict deny">DENY</span> | Enabled |
+| `hermes` | `/v1/hooks/hermes/{event}` | `terminal` → `Bash`/`Read`/`Write`, `patch` → `Edit`, `mcp_<srv>_<tool>` → `mcp__*` | <span class="verdict deny">DENY</span> | Unused |
+| `openclaw` | `/v1/hooks/openclaw/{event}` | `exec` → `Bash`/`PowerShell`, `read`/`write`/`edit` → `Read`/`Write`/`MultiEdit` | `ask` (confirm prompt) | Unused |
 
-- **신뢰 헤더**: `x-withhuman-client`(기기 ID), `x-withhuman-repo`(저장소), `x-withhuman-shell`(`powershell` 여부)을 읽습니다.
-- **배달 영수증(`x-withhuman-event`)**: 재전송을 지원하는 어댑터(`codex`, `copilot`, `antigravity`)는 64자리 16진수 ID를 보냅니다. 이미 완료된 ID는 저장된 응답을 그대로 돌려주고, 처리가 완료되지 않은 ID는 중복 적용을 막기 위해 `409 resync_required`를 반환합니다.
-- **원본 보존**: 변환된 이벤트에는 `meta.agent_kind`와 원본 페이로드가 함께 기록됩니다.
+- **Context headers**: Adapters inspect `x-withhuman-client` (device ID), `x-withhuman-repo` (repository identifier), and `x-withhuman-shell` (whether the shell is `powershell`).
+- **Delivery receipts (`x-withhuman-event`)**: Adapters that support retries (`codex`, `copilot`, `antigravity`) attach a 64-character hex event ID. Already-completed IDs replay their cached response directly; incomplete IDs return `409 resync_required` to prevent duplicate execution.
+- **Raw payload preservation**: Translated events retain both `meta.agent_kind` and the original raw payload for auditing.
 
-## 3. 이벤트 정규화와 13종 내부 이벤트
+## 3. Event Normalization & the 13 Internal Event Types
 
-Collector는 세션 상태를 원자적으로 갱신하며 13종 내부 이벤트를 생성합니다.
+The Collector atomically updates session state while emitting 13 canonical internal event types:
 
-| 이벤트 분류 | 이벤트 이름 | 주요 정규화 동작 |
+| Category | Event Names | Normalization Behavior |
 |---|---|---|
-| 세션 생명주기 | <span class="hook">SessionStart</span>, <span class="hook">SessionEnd</span> | 세션 시작(`source`)·종료(`reason`) 기록, <span class="hook">SessionStart</span> 응답에 `watch_paths` 전달 |
-| 프롬프트 · 의도 | <span class="hook">UserPromptSubmit</span>, <span class="node">Intent</span> | 새 턴 시작(이전 <span class="node">Intent</span> 초기화), <span class="hook">MessageDisplay</span> 첫 줄에서 분리한 <span class="node">Intent</span>를 프롬프트 <span class="node">SubGraph</span>에 배치 |
-| 메시지 | <span class="hook">MessageDisplay</span> | `message_id`와 `index` 기준으로 스트리밍 조각을 마스킹해 버퍼링하고, `final: true`에서 하나로 병합 |
-| 도구 호출 · 결과 | <span class="hook">PreToolUse</span>, <span class="hook">PostToolUse</span>, <span class="hook">PostToolUseFailure</span>, <span class="hook">PostToolBatch</span> | `tool_input` 임시 보관(민감값 마스킹), 다운로드 경로 추적, 결과의 외부 출처(`content_origin: external`) 판별 |
-| 보조 메타 | <span class="hook">SubagentStart</span>, <span class="hook">SubagentStop</span>, <span class="hook">ConfigChange</span>, <span class="hook">ToolDescriptions</span> | 서브에이전트별 `sequence` 부여, 설정 변경·도구 설명 전달 |
+| Session Lifecycle | <span class="hook">SessionStart</span>, <span class="hook">SessionEnd</span> | Records session start (`source`) and termination (`reason`); returns `watch_paths` in <span class="hook">SessionStart</span> responses |
+| Prompt & Intent | <span class="hook">UserPromptSubmit</span>, <span class="node">Intent</span> | Starts a new turn (resetting prior <span class="node">Intent</span>); places <span class="node">Intent</span> extracted from the first line of <span class="hook">MessageDisplay</span> into the prompt's <span class="node">SubGraph</span> |
+| Messages | <span class="hook">MessageDisplay</span> | Buffers and redacts streaming chunks keyed by `message_id` and `index`, then merges them on `final: true` |
+| Tool Calls & Outputs | <span class="hook">PreToolUse</span>, <span class="hook">PostToolUse</span>, <span class="hook">PostToolUseFailure</span>, <span class="hook">PostToolBatch</span> | Temporarily holds redacted `tool_input`, tracks downloaded file paths, and classifies External Content (`content_origin: external`) |
+| Auxiliary Metadata | <span class="hook">SubagentStart</span>, <span class="hook">SubagentStop</span>, <span class="hook">ConfigChange</span>, <span class="hook">ToolDescriptions</span> | Assigns per-subagent `sequence` numbers; forwards configuration diffs and tool schemas |
 
-### 순서, SubGraph, 커서 복구
+### Ordering, SubGraphs, and Cursor Recovery
 
-- **`order`와 <span class="node">SubGraph</span>**: 세션 저장소가 세션별로 단조 증가하는 `order`와 세션 전역 <span class="node">SubGraph</span> 번호를 부여합니다. 메인 에이전트와 각 서브에이전트는 독립된 열린 <span class="node">SubGraph</span> 레인을 유지해 호출이 섞이지 않습니다.
-- **세션 커서 복구**: Collector 재시작이나 Redis 만료로 세션 상태가 없으면 Generator의 `GET /v1/sessions/{id}/cursor`를 조회해 마지막 커밋 시점을 복구합니다. 전송 중이던 이벤트와 번호가 겹치지 않도록 마지막 순번에 간격(100)을 확보해 이어서 부여합니다.
-- **첨부 파일 제한**: Bridge가 <span class="hook">PreToolUse</span>에 첨부하는 실행 대상 프로그램(`programs`)은 최대 8개(각 64 KiB), 에이전트 지시 파일(`instructions`)은 최대 8개(각 32 KiB)까지만 절대 경로 기준으로 허용합니다.
+- **`order` and <span class="node">SubGraph</span>**: The session store assigns a monotonically increasing `order` and a session-wide <span class="node">SubGraph</span> ID per session. The main agent and each subagent maintain independent open <span class="node">SubGraph</span> lanes so concurrent tool calls never interleave.
+- **Session cursor recovery**: If session state is missing after a Collector restart or Redis TTL expiry, the Collector queries the Generator's `GET /v1/sessions/{id}/cursor` endpoint to recover the last committed point and resumes numbering with a safety gap (`100`) to avoid colliding with in-flight events.
+- **Attachment limits**: Files attached by the Bridge on <span class="hook">PreToolUse</span> are capped at 8 target executables (`programs`, up to 64 KiB each) and 8 agent instruction files (`instructions`, up to 32 KiB each), validated strictly by absolute path.
 
-## 주요 설정
+## Key Configuration
 
-| 환경 변수 | 기본값 | 설명 |
+| Environment Variable | Default | Description |
 |---|---|---|
-| `WITHHUMAN_REQUIRE_KEY` | `false` | Hook 요청에 유효한 WithHuman 키 필수 여부 (Enterprise 전용) |
-| `WITHHUMAN_KEY_CACHE_MS` | `5000` | 키 검증·기기 정지 상태 캐시 유지 시간(ms) |
-| `WITHHUMAN_WATCH_PATHS` | 없음 | <span class="hook">SessionStart</span> 응답으로 클라이언트에 감시 요청할 경로 목록(쉼표 구분) |
-| `WITHHUMAN_EXTERNAL_COMMANDS` | 없음 | 기본 목록 외에 네트워크 외부 출처로 분류할 추가 셸 명령 목록 |
-| `WITHHUMAN_SESSION_TTL_SECS` | `604800` (7일) | Redis 세션 상태 비활성 만료 시간(초) |
+| `WITHHUMAN_REQUIRE_KEY` | `false` | Require a valid WithHuman API key on Hook requests (Enterprise only) |
+| `WITHHUMAN_KEY_CACHE_MS` | `5000` | Cache TTL (ms) for key validation and Emergency Device Stop state |
+| `WITHHUMAN_WATCH_PATHS` | None | Comma-separated paths returned in <span class="hook">SessionStart</span> for client-side monitoring |
+| `WITHHUMAN_EXTERNAL_COMMANDS` | None | Additional shell commands to classify as network External Content beyond the built-in list |
+| `WITHHUMAN_SESSION_TTL_SECS` | `604800` (7 days) | Inactivity TTL (seconds) for Redis session state |
 
-전체 설정은 [Configuration](/docs/references/configuration/)을 참고하세요.
+See [Configuration](/docs/references/configuration/) for the full reference.
 
-## 관련 문서
+## Related Documentation
 
 - [Supported Agents](/docs/getting-started/supported-agents/)
 - [Adapter Contract](/docs/references/adapter-contract/)

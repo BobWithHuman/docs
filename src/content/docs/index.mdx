@@ -1,26 +1,26 @@
 ---
 title: WithHuman Docs
-description: 사용자 의도와 다르게 행동하는 AI 에이전트를 관찰하는 정책 엔진에 대해서 설명합니다.
+description: Real-time policy engine that observes and blocks AI coding agents when their actions diverge from user intent.
 ---
 
 import FeatureCard from '../../components/FeatureCard.astro';
 
-WithHuman은 사용자 의도와 다르게 행동하는 AI 코딩 에이전트를 실시간으로 관찰하고 차단하는 정책 엔진입니다. 외부 콘텐츠(파일, 웹 페이지, 이슈, MCP 응답)에 심긴 지시를 따르는 경우와 에이전트가 자율적으로 요청 범위를 벗어나는 경우를 함께 다룹니다.
+WithHuman is a real-time policy engine that observes and blocks AI coding agents when they act against user intent. It addresses both threats that cause agent misalignment: **Indirect Prompt Injection (IPI)**—where an agent follows hidden instructions embedded in External Content (files, web pages, issues, or MCP responses)—and **Intent Drift**, where an agent autonomously exceeds the scope of the user's request.
 
-도구 호출마다 실행 그래프를 기반으로 원인을 추적하고, 사용자 의도에서 벗어난 호출은 실행 직전에 차단하거나 확인을 요청합니다. 에이전트나 AI Gateway 코드를 고치지 않고 바깥에서 붙는 애드온 구조로, 7종의 AI 코딩 에이전트와 개인용(`withhuman-local`)·기업용(Enterprise) 환경을 모두 지원합니다.
+On every tool invocation, WithHuman traces causal origin across the session's execution graph and either blocks or requests confirmation for out-of-intent calls immediately before execution. Designed as an external add-on that requires zero changes to agent or AI Gateway source code, it supports seven AI coding agents across both Personal (`withhuman-local`) and Enterprise deployments.
 
 <FeatureCard href="/overview/motivation/" icon="book" eyebrow="Section 0" title="Overview">
-  엔진이 해결하려는 문제, 목표와 비목표, 현재 구현 상태, 문서 읽는 법입니다.
+  The problem WithHuman solves, design goals and non-goals, current implementation status, and how to navigate these docs.
 </FeatureCard>
 <FeatureCard href="/getting-started/architecture/" icon="layers" eyebrow="Section 1" title="Getting Started">
-  전체 아키텍처, 실행 사례(Walkthrough), 빠른 시작·배포, 7종 지원 에이전트 연결 방법입니다.
+  System architecture, an end-to-end attack walkthrough, quickstart and deployment guides, and setup for all 7 supported agents.
 </FeatureCard>
 <FeatureCard href="/operations/inventory-and-keys/" icon="shield" eyebrow="Section 2" title="Security Operations">
-  기기 인벤토리와 사용자 키, 긴급 기기 정지, 트리아지·근거 조회, Wazuh EDR, Viewer 운영입니다.
+  Device inventory and user keys, Emergency Device Stop (Kill Switch), triage and evidence inspection, Wazuh EDR integration, and Viewer operations.
 </FeatureCard>
 <FeatureCard href="/engine/overview/" icon="nodes" eyebrow="Section 3" title="Engine">
-  핵심 구현 원칙과 Collector, Generator, Decision Module, Storage 내부 동작입니다.
+  Core engineering principles and internals of the Collector, Generator, Decision Module, and storage layer.
 </FeatureCard>
 <FeatureCard href="/references/configuration/" icon="database" eyebrow="Section 4" title="Reference">
-  환경 변수 설정, API 레퍼런스, 용어 사전(Glossary), 어댑터 규격, 평가·연구·변경 이력입니다.
+  Environment configuration, API reference, Glossary, adapter contract, evaluations, research background, and changelog.
 </FeatureCard>

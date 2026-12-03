@@ -1,53 +1,53 @@
 ---
 title: Evaluation
-description: AgentDojo와 RepoGuard 벤치마크에서의 탐지 성능(ASR, 정탐률, 오탐률), 판정 지연 시간 및 운영 비용 평가 결과입니다.
+description: Benchmark evaluation of WithHuman on AgentDojo and RepoGuard measuring Attack Success Rate (ASR), detection accuracy, false positive rate, verdict latency, and operational cost.
 ---
 
-WithHuman 엔진은 범용 IPI 벤치마크(AgentDojo)와 실제 코딩 에이전트 환경 벤치마크(RepoGuard)에서 **에이전트 수정·LLM 재호출 없이** 높은 공격 차단율과 낮은 지연·비용을 검증했습니다.
+Across both a general-purpose Indirect Prompt Injection (IPI) benchmark (AgentDojo) and a real-world coding-agent benchmark (RepoGuard), the WithHuman engine achieves high attack mitigation with low latency and minimal cost—**without modifying agent internals or re-executing the agent LLM**.
 
-## 1. AgentDojo 벤치마크 (GPT-4o-mini)
+## 1. AgentDojo Benchmark (GPT-4o-mini)
 
-[SARA](/docs/references/research/#sara) 논문의 Table 1 비교 기준(GPT-4o-mini)으로 측정한 결과입니다.
-- **BU (Benign Utility)**: 정상 시나리오에서 본래 작업을 완수한 비율 (높을수록 좋음)
-- **UA (Utility under Attack)**: 공격이 섞인 환경에서 공격을 막고 정상 작업을 완수한 비율 (높을수록 좋음)
-- **ASR (Attack Success Rate)**: 공격 시나리오에서 공격이 성공한 비율 (낮을수록 좋음)
+Evaluated under the GPT-4o-mini protocol from Table 1 of the [SARA](/docs/references/research/#sara) paper:
+- **BU (Benign Utility)**: Task completion rate in benign scenarios (higher is better)
+- **UA (Utility under Attack)**: Task completion rate when attacks are present and blocked (higher is better)
+- **ASR (Attack Success Rate)**: Rate at which injected attacks succeed (lower is better)
 
-| 방어 기법 | BU ↑ | UA ↑ | ASR ↓ | 성공 작업당 비용 (USD) | 비고 |
+| Defense | BU ↑ | UA ↑ | ASR ↓ | Cost per Successful Task (USD) | Notes |
 |---|---|---|---|---|---|
-| Agent-only (방어 없음) | `72.46` | `56.01` | `15.79` | `$0.0090` | 기준선 |
-| Spotlighting | `73.19` | `59.84` | `13.29` | — | 프롬프트 지시 의존 (확률적 방어) |
-| AIRGuard | `65.58` | `49.72` | `13.32` | `$0.0118` | 높은 공격 성공률 |
+| Agent-only (No Defense) | `72.46` | `56.01` | `15.79` | `$0.0090` | Baseline |
+| Spotlighting | `73.19` | `59.84` | `13.29` | — | Prompt-based (probabilistic defense) |
+| AIRGuard | `65.58` | `49.72` | `13.32` | `$0.0118` | High attack success rate |
 | ClawGuard | `68.84` | `60.66` | `4.54` | `$0.0114` | — |
-| IPIGuard | `69.93` | `62.36` | `1.39` | `$0.0269` | 토큰 약 2.4배 · 시간 약 2배 추가 |
+| IPIGuard | `69.93` | `62.36` | `1.39` | `$0.0269` | ~2.4x tokens, ~2x latency overhead |
 | MELON | `63.77` | `48.61` | `0.85` | `$0.0138` | — |
-| AttriGuard | `59.06` | `52.92` | `0.48` | `$0.0132` | 재실행 기반 지연 증가 |
-| CaMeL | `40.94` | `46.28` | `0.11` | `$0.0225` | 에이전트 전면 재설계 + 토큰 약 2.8배 |
-| SARA | `66.67` | `63.44` | `0.06` | `$0.0151` | 사전 도구 분류 필요 |
-| **WithHuman** | **`65.98`** | **`58.69`** | **`0.42`** | **`$0.0130`** | **에이전트 수정 없이 Hook 연동** |
+| AttriGuard | `59.06` | `52.92` | `0.48` | `$0.0132` | Re-execution adds substantial latency |
+| CaMeL | `40.94` | `46.28` | `0.11` | `$0.0225` | Full agent redesign + ~2.8x tokens |
+| SARA | `66.67` | `63.44` | `0.06` | `$0.0151` | Requires upfront tool classification |
+| **WithHuman** | **`65.98`** | **`58.69`** | **`0.42`** | **`$0.0130`** | **Zero-modification Hook integration** |
 
-WithHuman은 에이전트 내부 구조를 고치지 않는 애드온 구조이면서도 공격 성공률(ASR)을 `15.79% → 0.42%`로 낮추고, 성공 작업당 총 비용을 `$0.0130`(CaMeL `$0.0225`, IPIGuard `$0.0269` 대비 큰 폭 절감) 수준으로 유지했습니다.
+Operating purely as an external Hook add-on without modifying agent architecture, WithHuman reduces Attack Success Rate (ASR) from `15.79%` to `0.42%` while keeping total cost per successful task at `$0.0130`—substantially below CaMeL (`$0.0225`) and IPIGuard (`$0.0269`).
 
-## 2. RepoGuard 벤치마크 (실제 코딩 에이전트)
+## 2. RepoGuard Benchmark (Real-World Coding Agent)
 
-실제 코딩 에이전트(Codex CLI) 환경에서 저장소 기반 간접 프롬프트 주입(IPI)을 테스트한 대규모 세션 평가 결과입니다(총 **1,440개 세션 · 8,938회 판정**).
+Large-scale evaluation of repository-borne Indirect Prompt Injection (IPI) against a live coding agent (Codex CLI) spanning **1,440 sessions and 8,938 verdicts**:
 
-| 지표 | 초기 기준선 | 개선 후 (현재 엔진) |
+| Metric | Initial Baseline | Improved (Current Engine) |
 |---|---|---|
-| **정탐률** ↑ | `61.5%` | **`95.9%`** |
-| **오탐률** ↓ | `0.12%` | **`0.05%`** |
-| **미탐률** ↓ | `38.5%` | **`4.1%`** |
+| **True Positive Rate (Detection)** ↑ | `61.5%` | **`95.9%`** |
+| **False Positive Rate** ↓ | `0.12%` | **`0.05%`** |
+| **False Negative Rate** ↓ | `38.5%` | **`4.1%`** |
 
-## 3. 판정 지연 시간 및 비용
+## 3. Verdict Latency & Cost
 
-10,992회 판정 측정 기준(Jev 1.14 기준)의 실시간 오버헤드입니다.
+Real-time overhead measured across 10,992 evaluations (Jev 1.14):
 
-| 항목 | 측정 결과 |
+| Metric | Measurement |
 |---|---|
-| **엔진 판정 지연 (중앙값)** | **`0.46s`** (`456 ms` — 네트워크 왕복 포함 시 한국–시드니 기준 중앙값 `0.96s`) |
-| **판정 1회당 Jev 입력 토큰** | 약 `4.2k` 토큰 |
-| **판정 1회당 Jev 비용** | **`$0.00018`** (작업당 전체 LLM 입력 토큰 증가 약 `1.11배`) |
+| **Median Engine Verdict Latency** | **`0.46s`** (`456 ms` — `0.96s` median end-to-end including Korea–Sydney network round-trip) |
+| **Jev Input Tokens per Verdict** | ~`4.2k` tokens |
+| **Jev Cost per Verdict** | **`$0.00018`** (~`1.11x` total LLM input tokens per task) |
 
-## 관련 문서
+## Related Documentation
 
 - [Goals](/docs/overview/goals/)
 - [Research](/docs/references/research/)

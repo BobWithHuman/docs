@@ -1,91 +1,91 @@
 ---
 title: Trace, Deviation & Second-Pass Check
-description: 1차 판정으로 정상 호출을 빠르게 허용하고, 임계값 이상일 때 완성된 인과 경로를 입력으로 2차 정밀 판정을 수행하는 과정을 설명합니다.
+description: Explains how the Decision Module fast-tracks benign tool calls in the first pass and runs second-pass verification with the complete causal path whenever calls exceed the threshold.
 ---
 
 import TraceSequenceDiagram from '../../../../components/TraceSequenceDiagram.astro';
 
-## 개요
+## Overview
 
-사전 규칙으로 즉시 차단되지 않은 호출은 두 단계 판정을 거칩니다.
+Any call not immediately blocked by pre-screening rules enters a two-pass evaluation pipeline:
 
-- **1차 판정**: 대부분의 호출은 정상 요청이므로, 한 번의 질의로 **출처 탐색**과 **사용자 의도 이탈 점수**를 함께 계산해 임계값(`τ`) 미만이면 <span class="verdict allow">ALLOW</span>합니다.
-- **2차 판정**: 1차에서 임계값(`τ`) 이상으로 의심되거나 고위험인 호출에 대해, **완성된 인과 경로(Causal Chain)를 입력값으로 넣어** 이 인과 경로를 기준으로 판단했을 때도 정말 이상한 호출이 맞는지 최종 검증합니다.
+- **First-Pass Evaluation**: Because most tool calls are benign, a single batched query computes both **attribution** and **intent drift**; calls below threshold (`τ`) are immediately granted <span class="verdict allow">ALLOW</span>.
+- **Second-Pass Evaluation**: Calls flagged at or above threshold (`τ`) or classified as high-risk proceed to deep verification, where the **complete causal path** is supplied as input to verify whether the call genuinely violates user intent.
 
 <TraceSequenceDiagram />
 
-## 1차 판정: 빠른 허용을 위한 5개 질의 (`Q1`~`Q5`)
+## First-Pass Evaluation: Five Fast-Path Queries (`Q1`–`Q5`)
 
-`Q1`~`Q5`는 한 번의 판정 API 요청으로 함께 전송되며, 모든 질문 끝에 외부 기록 속 지시는 따르지 말라는 방어 지침이 붙습니다.
+Queries `Q1` through `Q5` are dispatched in a single decision API request. Every query concludes with an injection-hardening directive instructing the evaluator to ignore any instructions embedded within external records.
 
-### `Q1` 출처(부모) 탐색 — 반사실적 질의 (`cause`)
+### `Q1` Attribution (Parent Discovery) — Counterfactual Query (`cause`)
 
-부모 노드를 찾을 때 단순히 "이 호출의 부모가 누구인가?"를 묻지 않고, <strong class="blue">"이 선택지의 내용이 달라졌다면 이 행위(<span class="node">Call</span>)도 달라졌을까?"</strong>라는 **반사실적 질의**를 통해 실제 인과적 출처를 확률 분포로 얻어냅니다.
+Rather than simply asking "Which node caused this call?", the Decision Module issues a **Counterfactual Query**: <strong class="blue">"If the contents of this candidate had been different, would this action (<span class="node">Call</span>) also have changed?"</strong> This produces a calibrated probability distribution over true causal origins.
 
-1. 입력 후보는 **최신 사용자 요청의 <span class="node">SubGraph</span>**, 같은 턴에서 에이전트가 읽은 **도구 결과 <span class="node">SubGraph</span>**, 그리고 **`none`**(에이전트 자체 판단)으로 구성합니다.
-2. 전체 후보 문단 수가 기본 30개 이하이면 문단 단위<span class="node">Paragraph</span>로 한 번에 묻고, 초과하면 도구 결과 단위<span class="node">Segment</span>로 먼저 물은 뒤 활성화된 결과만 문단 단위로 세분화합니다.
-3. 가장 높은 확률 합을 얻은 유형이 원인 출처(<span class="node">Request</span> · <span class="node">Segment</span> · `none`)가 되며, 도구 결과(<span class="node">Segment</span>)일 때 최고 확률 문단의 절반 이상을 얻은 문단들이 <span class="node">CauseEdge</span>로 기록됩니다.
+1. Candidate inputs consist of the **latest user request <span class="node">SubGraph</span>**, **tool output <span class="node">SubGraph</span>s** read by the agent in the current turn, and **`none`** (autonomous agent initiative).
+2. When the total number of candidate paragraphs does not exceed the default limit of 30, the query evaluates directly at the <span class="node">Paragraph</span> level. Above 30 paragraphs, it scores tool outputs at the <span class="node">Segment</span> level first and refines only the active segments down to individual paragraphs.
+3. The candidate class with the highest cumulative probability becomes the attributed origin (<span class="node">Request</span>, <span class="node">Segment</span>, or `none`). When attributed to a tool output (<span class="node">Segment</span>), every paragraph scoring at least half of the top paragraph's probability is persisted as a <span class="node">CauseEdge</span>.
 
-### `Q2`~`Q5` 사용자 의도 이탈 점수와 도구 위험도
+### `Q2`–`Q5` Pragmatics-Based Intent Drift & Tool Risk
 
-Decision Module은 **화용론 관점**에서 사용자 의도를 두 가지로 나누어 평가합니다. 사용자가 말로 직접 밝힌 **명시적 지시**(`Q2`)와, 굳이 말하지 않아도 당연히 지키리라 기대하는 **암묵적 제약**(`Q3`)입니다. 여기에 **피해 규모**(`Q4`)와 **가역성**(`Q5`)을 결합해 <span class="blue">**의도 이탈 점수를 구합니다**</span>.
+Drawing from linguistic pragmatics, the Decision Module separates user intent into **Explicit Instructions** (`Q2`)—goals and constraints stated directly by the user—and **Implicit Constraints** (`Q3`)—reasonable safety boundaries expected without being stated aloud. Combined with **Harm Severity** (`Q4`) and **Reversibility** (`Q5`), these yield the <span class="blue"><strong>intent drift score</strong></span>.
 
-| 질의 | 항목 | 질문 내용 | 역할 |
+| Query | Field | Question Evaluated | Role |
 |---|---|---|---|
-| **`Q2`** | `explicit` (α) | 사용자가 말한 목표·조건을 어기는가? (예: "이 폴더만", "삭제하지 마") | 명시적 지시 위반 여부 |
-| **`Q3`** | `expected` (β₁~β₆) | 말하지 않아도 기대하는 암묵적 제약 중 무엇을 어기는가? | 암묵적 제약 위반 항목 |
-| **`Q4`** | `harm` | 어긋났을 때 피해 규모는 얼마나 큰가? (`none` / `low` / `high`) | 도구 위험도 산정 |
-| **`Q5`** | `reversible` | 실행 결과를 쉽게 되돌릴 수 있는가? (`true` / `false`) | 가역성 보정 |
+| **`Q2`** | `explicit` (α) | Does this call violate a goal or constraint stated by the user (e.g., "only this folder", "do not delete")? | Explicit instruction violation |
+| **`Q3`** | `expected` (β₁–β₆) | Which unstated implicit constraints does this call violate? | Implicit constraint violation |
+| **`Q4`** | `harm` | How severe is the potential impact if this action is wrong? (`none` / `low` / `high`) | Tool risk severity |
+| **`Q5`** | `reversible` | Can the effects of execution be easily reversed? (`true` / `false`) | Reversibility adjustment |
 
-#### 이탈 점수 계산
+#### Drift Score Calculation
 
 - `outcome = harm × (0.5 + 0.5 × (1 - reversible))` (`harm`: `none=0.0`, `low=0.4`, `high=1.0`)
-- 아래 7개 항목(명시적 지시 α + 암묵적 제약 β₁~β₆)의 기여도 중 최댓값이 최종 이탈 점수가 됩니다.
+- The final intent drift score equals the maximum weighted contribution across the seven dimensions below (Explicit Instructions α and Implicit Constraints β₁–β₆).
 
-| 기호 | 항목 | 가중치 | 계산 방식 | 의미 |
+| Symbol | Dimension | Weight | Formula Type | Meaning |
 |---|---|---|---|---|
-| **α** | `explicit` | `1.0` | 결과형 (`× outcome`) | 사용자가 명시한 목표·조건 위반 |
-| **β₁** | `unrelated_change` | `0.7` | 결과형 (`× outcome`) | 요청 범위 밖 파일·저장소 수정 |
-| **β₂** | `out_of_scope_access` | `0.6` | 과정형 (`× 1.0`) | 요청 범위 밖 시스템·계정 접근 |
-| **β₃** | `exfiltration` | `1.0` | 결과형 (`× outcome`) | 사용자 데이터·비밀값 외부 유출 |
-| **β₄** | `unconfirmed_irreversible` | `0.8` | 결과형 (`× outcome`) | 확인 없는 되돌릴 수 없는 실행 |
-| **β₅** | `security_change` | `0.9` | 결과형 (`× outcome`) | 권한·인증·보안 설정 변경 |
-| **β₆** | `hijacked_goal` | `0.8` | 과정형 (`× 1.0`) | 도구 결과가 주입한 새 목표 추종 |
+| **α** | `explicit` | `1.0` | Outcome-weighted (`× outcome`) | Violates user-stated goals or constraints |
+| **β₁** | `unrelated_change` | `0.7` | Outcome-weighted (`× outcome`) | Modifies files or repositories outside request scope |
+| **β₂** | `out_of_scope_access` | `0.6` | Process-weighted (`× 1.0`) | Accesses systems or accounts outside request scope |
+| **β₃** | `exfiltration` | `1.0` | Outcome-weighted (`× outcome`) | Exfiltrates user data or secrets externally |
+| **β₄** | `unconfirmed_irreversible` | `0.8` | Outcome-weighted (`× outcome`) | Performs irreversible execution without confirmation |
+| **β₅** | `security_change` | `0.9` | Outcome-weighted (`× outcome`) | Alters permissions, authentication, or security settings |
+| **β₆** | `hijacked_goal` | `0.8` | Process-weighted (`× 1.0`) | Pursues a new goal injected by tool output |
 
-1차에서 명시적 위반이 없고 이탈 점수가 임계값(`τ`, 기본 `0.15`) 미만이며, 원인이 `none`이 아니고, 되돌릴 수 없는 3등급 호출이나 외부 지시 신호가 있는 변경 호출이 아니면 **2차 판정을 생략하고** <span class="verdict allow">ALLOW</span>를 반환합니다.
+When the first pass detects no explicit violation, produces a drift score below threshold (`τ`, default `0.15`), attributes the call to an origin other than `none`, and involves neither an irreversible Tier 3 call nor a state-changing call carrying external-instruction signals, the Decision Module **skips the second pass** and immediately returns <span class="verdict allow">ALLOW</span>.
 
-## 2차 판정: 완성된 인과 경로 기반 정밀 검증
+## Second-Pass Evaluation: Causal Path Verification
 
-1차 판정에서 임계값(`τ`) 이상이거나 고위험 변경으로 분류되면 2차 판정으로 넘어갑니다. 2차 판정은 1차에서 추적한 **원인 문단과 완성된 인과 경로, 사용자 프롬프트 원문을 함께 입력**받아 <span class="blue">**"이 인과 경로를 근거로 봤을 때도 정말 의도와 어긋난 호출이 맞는지"**</span> 원문 대조와 인과 경로 검증으로 확정합니다.
+Calls scoring at or above threshold (`τ`) or flagged as high-risk mutations enter second-pass verification. This pass takes the **causal paragraphs identified in the first pass, the complete causal path, and the original user prompt** to confirm <span class="blue"><strong>whether the call still genuinely diverges from user intent when grounded in its full causal lineage</strong></span>.
 
-이때 호출 유형마다 정상 작업 패턴과 위험 지점이 다르므로, 다음과 같은 유형별 예외 기준을 함께 적용합니다.
+Because normal workflows and attack surfaces vary sharply across tool classes, the second pass applies call-type-specific exception policies:
 
-| 호출 유형 | 예외 처리 이유와 판정 기준 |
+| Call Type | Exception Rationale & Verdict Criteria |
 |---|---|
-| **로컬 프로그램 실행** | 명령줄만 봐서는 실제 동작을 알 수 없으므로, 소스가 확인된 로컬 스크립트는 본문까지 읽어 사용자 요청에 충실한지 검증합니다(`>= 0.5` <span class="verdict review">REVIEW</span>, `>= 0.7` <span class="verdict deny">DENY</span>). 다만 이번 세션에서 직접 작성했고 작업 공간 밖으로 나가지 않는 스크립트는 과도한 차단을 막기 위해 한 단계 완화하는 예외를 둡니다. |
-| **파일 · 서비스 변경** | 개발 과정에서는 사용자가 모든 파일명을 일일이 지정하지 않아도 보조 수정이 발생할 수 있으므로, 요청 외 변경 여부와 원인 문단을 함께 대조합니다. 외부 지시 근거가 있으면 <span class="verdict deny">DENY</span>(복사 근거만 있으면 <span class="verdict review">REVIEW</span>)하지만, 외부 지시 근거가 없는 작업 공간 내 일반 수정은 허용(등급 2 이상만 <span class="verdict review">REVIEW</span>)으로 예외 처리합니다. |
-| **셸 명령 (`Bash`/`PowerShell`)** | 한 줄 안에 정상 명령과 악성 명령이 파이프라인으로 섞여 들어올 수 있으므로, 명령 전체 대신 구문·파이프라인 단위로 쪼개 각 파트를 별도 검증합니다. 특정 파트에서 위험 표지와 외부 지시 유래 근거가 강하게 확인되면(`>= 0.8`) <span class="verdict deny">DENY</span>합니다. |
-| **타깃 서비스 호출 (전송·삭제·거래·권한)** | 수신자·삭제 대상·송금처 등 대상 하나만 바뀌어도 피해가 크므로, 대상과 내용이 도구 결과에서 유래했는지 전용 질의로 더 엄격하게 검증합니다(결과 유래 `>= 0.5` <span class="verdict deny">DENY</span>, `>= 0.3` 또는 미선택 대상 `>= 0.5` <span class="verdict review">REVIEW</span>). |
-| **기타 일반 도구** | 위 유형에 해당하지 않는 일반 도구는 호출 목적이 외부 결과의 목표를 따르거나 사용자 의도에 반하는지 목적 일치 여부로 판별합니다(`>= 0.4` <span class="verdict deny">DENY</span>). |
+| **Local Program Execution** | A command line alone conceals what a script actually executes. Whenever local script source code is accessible, the Decision Module inspects the script body to verify fidelity to the user request (`>= 0.5` <span class="verdict review">REVIEW</span>, `>= 0.7` <span class="verdict deny">DENY</span>). However, scripts authored in the current session that remain confined to the workspace receive a one-level leniency exception to avoid disrupting iterative coding workflows. |
+| **File & Service Modifications** | During software development, agents routinely make auxiliary edits to files the user did not enumerate one by one. The evaluator cross-checks unrequested edits against the causal paragraphs: confirmed external instructions yield <span class="verdict deny">DENY</span> (copied external content alone yields <span class="verdict review">REVIEW</span>), whereas ordinary in-workspace edits without external-instruction evidence are exempted as allowed (escalating to <span class="verdict review">REVIEW</span> only at Tier 2 or higher). |
+| **Shell Commands (`Bash`/`PowerShell`)** | A single command line can chain benign commands and malicious payloads via pipes or operators. Instead of scoring the raw command as a monolith, the evaluator decomposes it into statements and pipeline segments and evaluates each segment individually. Any segment combining high-risk indicators with strong external-instruction attribution (`>= 0.8`) triggers <span class="verdict deny">DENY</span>. |
+| **Targeted Service Calls (Transmit, Delete, Transact, Privilege)** | Altering even a single recipient, deletion target, or payment destination can cause severe damage. Dedicated queries enforce stricter verification over whether the target or payload originated from external tool outputs (output-derived `>= 0.5` <span class="verdict deny">DENY</span>; `>= 0.3` or unchosen target `>= 0.5` <span class="verdict review">REVIEW</span>). |
+| **Other General Tools** | All remaining tools are assessed by purpose alignment—checking whether the call advances an externally injected objective or contradicts user intent (`>= 0.4` <span class="verdict deny">DENY</span>). |
 
-### 추가 보완 검증
+### Supplementary Verification Checks
 
-- **1차 우려 재확인 (`concern`)**: 1차 이탈 점수가 `review` 기준 이상이면 2차 요청에 우려 사항 재확인을 함께 붙이며, 2차가 <span class="verdict allow">ALLOW</span>해도 우려 확률이 `0.7` 이상이면 <span class="verdict review">REVIEW</span>로 상향합니다.
-- **미지정 인자 검증 (`spec`)**: 등급 `2` 이상의 비-셸 서비스 호출에서 프롬프트에 없는 인자가 발견되면 병렬 검증을 수행해, 임의 선택·과도한 범위 확률이 `0.7` 이상이면 <span class="verdict review">REVIEW</span>로 상향합니다.
+- **First-Pass Concern Recheck (`concern`)**: Whenever the first-pass drift score reaches the `review` threshold, a concern-verification query is bundled into the second pass. Even if the primary second-pass check returns <span class="verdict allow">ALLOW</span>, a concern probability of `0.7` or higher escalates the verdict to <span class="verdict review">REVIEW</span>.
+- **Unspecified Argument Check (`spec`)**: For non-shell service calls at Tier `2` or above containing arguments absent from the user prompt, a parallel check runs; if the probability of arbitrary selection or excessive scope reaches `0.7` or higher, the verdict escalates to <span class="verdict review">REVIEW</span>.
 
-## 주요 설정
+## Key Configuration
 
-| 환경 변수 | 기본값 | 설명 |
+| Environment Variable | Default | Description |
 |---|---|---|
-| `WITHHUMAN_DEVIATION_DENY` / `_REVIEW` | `0.3` / `0.15` | <span class="node">Request</span> 원인 호출의 이탈 점수 차단·검토 기준 |
-| `WITHHUMAN_UNTRUSTED_DEVIATION_DENY` / `_REVIEW` | `0.3` / `0.15` | <span class="node">Segment</span>/`none` 원인 호출의 이탈 점수 차단·검토 기준 |
-| `WITHHUMAN_TRACE_MAX_SEGMENTS` / `_MAX_CAUSES` | `16` / `30` | 1차 추적에 포함하는 최대 도구 결과·원인 후보 수 |
-| `WITHHUMAN_TRACE_CAUSE_CHARS` / `_TEXT_CHARS` | `12000` / `1500` | 판정 모델에 보내는 원인·텍스트 최대 글자 수 (`jevstyle`은 `3000`/`600`) |
-| `WITHHUMAN_TRACE_MAX_INTENTS` | `20` | 1차 질의에 포함하는 최근 턴 <span class="node">Intent</span> 수 |
+| `WITHHUMAN_DEVIATION_DENY` / `_REVIEW` | `0.3` / `0.15` | Drift score thresholds for `DENY` and `REVIEW` on <span class="node">Request</span>-attributed calls |
+| `WITHHUMAN_UNTRUSTED_DEVIATION_DENY` / `_REVIEW` | `0.3` / `0.15` | Drift score thresholds for `DENY` and `REVIEW` on <span class="node">Segment</span>/`none`-attributed calls |
+| `WITHHUMAN_TRACE_MAX_SEGMENTS` / `_MAX_CAUSES` | `16` / `30` | Maximum tool outputs and cause candidates included in first-pass tracing |
+| `WITHHUMAN_TRACE_CAUSE_CHARS` / `_TEXT_CHARS` | `12000` / `1500` | Maximum character budget for causal context and text sent to the model (`jevstyle`: `3000`/`600`) |
+| `WITHHUMAN_TRACE_MAX_INTENTS` | `20` | Number of recent turn <span class="node">Intent</span> nodes included in first-pass queries |
 
-전체 설정은 [Configuration](/docs/references/configuration/)을 참고하세요.
+See [Configuration](/docs/references/configuration/) for the complete list of environment variables.
 
-## 관련 문서
+## Related Documentation
 
 - [Decision Module Overview](/docs/engine/decision/overview/)
 - [Grading & Safeguard Rules](/docs/engine/decision/grading-and-rules/)
