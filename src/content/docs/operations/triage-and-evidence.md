@@ -54,7 +54,7 @@ curl -X POST \
 
 ## 악성 출처 등록으로 재발 막기 (`distrusted_sources`)
 
-사건을 조사하다가 특정 문서 경로, 웹 URL, 또는 도구에 악성 지시가 심겨 있었다는 사실을 확인하면, 보안팀이 그 출처를 **신뢰하지 않는 출처**(`distrusted_sources`)로 등록할 수 있습니다. 등록한 시점부터 Decision Module은 다른 사용자나 다른 세션에서 그 출처를 읽고 실행하려는 도구 호출을 자동으로 더 강하게 제어합니다.
+사건을 조사하다가 특정 문서 경로, 웹 URL, 또는 도구에 악성 지시가 심겨 있었다는 사실을 확인하면, 보안팀이 그 출처를 **비신뢰 출처**(`distrusted_sources`)로 등록할 수 있습니다. 등록한 시점부터 Decision Module은 다른 사용자나 다른 세션에서 그 출처를 읽고 실행하려는 도구 호출을 자동으로 더 강하게 제어합니다.
 
 ### 등록 · 해제 API
 
@@ -76,7 +76,7 @@ curl -X POST \
 - **문서 읽기는 허용, 유발된 행동만 제어**: 에이전트가 그 출처를 읽는 행위 자체는 막지 않습니다. 대신 그 출처의 내용이 원인이 되어 실행하려는 **후속 도구 호출**에 적용됩니다.
 - **통과 예정 호출만 강화**: Decision Module이 원래 <span class="verdict allow">ALLOW</span>로 통과시키려던 호출만 강화합니다. 이미 <span class="verdict review">REVIEW</span>나 <span class="verdict deny">DENY</span>로 판정된 호출은 원래 판정과 규칙을 유지합니다.
 - **기본은 사용자 확인, 옵션으로 즉시 차단**: 기본 설정에서는 해당 호출을 <span class="verdict review">REVIEW</span>(`source::distrusted`)로 격상해 사용자 확인을 요구합니다. `.env`에 `WITHHUMAN_DISTRUSTED_SOURCE_DENY=1`을 켜 두면 즉시 <span class="verdict deny">DENY</span>합니다.
-- **조회 실패 시 차단 · 에이전트 비노출**: 판정 시점에 250ms 안에 불신 목록을 읽지 못하면 안전을 위해 <span class="verdict deny">DENY</span>(`source::unchecked`)합니다. 일치한 출처 정보는 관리자용 `nodes.trace_json`에만 기록하며 에이전트 응답에는 노출하지 않습니다.
+- **조회 실패 시 차단 · 에이전트 비노출**: 판정 시점에 250ms 안에 비신뢰 출처 목록을 읽지 못하면 안전을 위해 <span class="verdict deny">DENY</span>(`source::unchecked`)합니다. 일치한 출처 정보는 관리자용 `nodes.trace_json`에만 기록하며 에이전트 응답에는 노출하지 않습니다.
 
 ---
 

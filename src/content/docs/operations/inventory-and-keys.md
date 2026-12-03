@@ -134,6 +134,6 @@ curl -X POST \
 
 ## 다음 문서
 
-- [Triage & Evidence](/docs/operations/triage-and-evidence/): 세션 분류, 출처 불신 지정, 호출별 근거 JSON 조회
+- [Triage & Evidence](/docs/operations/triage-and-evidence/): 세션 분류, 비신뢰 출처 등록, 호출별 근거 JSON 조회
 - [EDR Integration (Wazuh)](/docs/operations/edr-wazuh/): Wazuh 매니저 동기화와 미보호 에이전트 탐지
 - [Viewer & Maintenance](/docs/operations/viewer-and-maintenance/): 읽기 전용 Viewer 접속과 유지보수 명령

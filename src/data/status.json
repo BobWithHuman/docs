@@ -9,10 +9,10 @@
   "generator-chunking": { "module": "Generator", "title": "외부 콘텐츠 문단 분할, 은닉 콘텐츠 탐지, 출처(Origin) 분류", "status": "구현됨", "page": "/engine/generator/chunking-and-hidden/" },
   "generator-tokens": { "module": "Generator", "title": "Token Indexing(23종), 시크릿 저장 전 마스킹 및 소급 마스킹(backtrack-secrets)", "status": "구현됨", "page": "/engine/generator/token-index-and-masking/" },
 
-  "decision-grading": { "module": "Decision Module & JevStyle", "title": "KISA 표 2-5 호출 등급(0~3-2), 도구 카테고리, Safeguard 보호", "status": "구현됨", "page": "/engine/decision/grading-and-rules/" },
-  "decision-trace-check": { "module": "Decision Module & JevStyle", "title": "1차 Trace·Deviation 및 2차 프롬프트 대조(unasked·purpose·program·part)", "status": "구현됨", "page": "/engine/decision/trace-and-check/" },
-  "decision-causal": { "module": "Decision Module & JevStyle", "title": "다중 홉 인과 경로(causal·counterfactual·request_parent)", "status": "구현됨", "page": "/engine/decision/causal-path/" },
-  "decision-jev-providers": { "module": "Decision Module & JevStyle", "title": "판정 모델 프로바이더(Jev·JevStyle·rules·mock) 및 연속 장애 시 Degraded Mode", "status": "구현됨", "page": "/engine/decision/jev-and-degraded-mode/" },
+  "decision-grading": { "module": "Decision Module", "title": "KISA 표 2-5 호출 등급(0~3-2), 도구 카테고리, Safeguard 보호", "status": "구현됨", "page": "/engine/decision/grading-and-rules/" },
+  "decision-trace-check": { "module": "Decision Module", "title": "1차 Trace·Deviation 및 2차 프롬프트 대조(unasked·purpose·program·part)", "status": "구현됨", "page": "/engine/decision/trace-and-check/" },
+  "decision-causal": { "module": "Decision Module", "title": "다중 턴 인과 경로(causal·counterfactual·request_parent)", "status": "구현됨", "page": "/engine/decision/causal-path/" },
+  "decision-jev-providers": { "module": "Decision Module", "title": "판정 모델 프로바이더(Jev·JevStyle·rules·mock) 및 연속 장애 시 Degraded Mode", "status": "구현됨", "page": "/engine/decision/jev-and-degraded-mode/" },
 
   "storage-postgres": { "module": "Storage", "title": "PostgreSQL 16 통합 스키마(그래프·인벤토리·트리아지) 및 withhuman_viewer", "status": "구현됨", "page": "/engine/storage/postgresql/" },
   "storage-redis": { "module": "Storage", "title": "Redis 공유 상태(세션 순서, 판정 TTL, 배달 상태) 및 개인 프로필 인메모리 대체", "status": "구현됨", "page": "/engine/storage/redis/" },
@@ -22,8 +22,8 @@
   "deploy-adapter-contract": { "module": "Reference", "title": "어댑터 계약 및 새 에이전트 추가 구조(contracts · Agent trait · Bridge)", "status": "구현됨", "page": "/references/adapter-contract/" },
 
   "ops-inventory-keys": { "module": "Security Operations", "title": "기기 등록, 사용자별 API 키 발급·폐기, 소유자 지정, 긴급 기기 정지(Device Stop)", "status": "구현됨", "page": "/operations/inventory-and-keys/" },
-  "ops-triage-evidence": { "module": "Security Operations", "title": "세션 마크, 불신 출처(distrusted_sources), Evidence JSON(withhuman.evidence/v1)", "status": "구현됨", "page": "/operations/triage-and-evidence/" },
+  "ops-triage-evidence": { "module": "Security Operations", "title": "세션 마크, 비신뢰 출처(distrusted_sources), Evidence JSON(withhuman.evidence/v1)", "status": "구현됨", "page": "/operations/triage-and-evidence/" },
   "ops-edr-wazuh": { "module": "Security Operations", "title": "Wazuh EDR 기기·프로세스 동기화 및 미보호 에이전트 탐지", "status": "구현됨", "page": "/operations/edr-wazuh/" },
 
-  "goal-evaluation-bench": { "module": "Reference", "title": "기존 인과 추적 연구 대비 토큰·지연 시간 정량 평가 공개", "status": "예정", "page": "/appendix/evaluation/" }
+  "goal-evaluation-bench": { "module": "Reference", "title": "AgentDojo · RepoGuard 벤치마크 탐지 성능 및 판정 지연·비용 평가 공개", "status": "구현됨", "page": "/appendix/evaluation/" }
 }

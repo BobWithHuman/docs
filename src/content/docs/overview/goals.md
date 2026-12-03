@@ -40,7 +40,7 @@ description: WithHuman 엔진이 달성하려는 목표, 대상, 그리고 다�
 - 에이전트 LLM을 다시 실행하거나 입력을 변형해 반복 실행하는 방식, **반사실 재실행을 쓰지 않아 연산 부담이 낮습니다**.
 - 현재 기본 운영에는 Jev를 사용하지만, 외부·개인 사용자는 무료 호환 모델인 **JevStyle**로 동일한 판정 구조를 **시험·운영할 수 있습니다**.
 
-기존 연구와 같은 조건에서 측정한 정량 비교 지표는 추후 공개 예정입니다. → [Evaluation](/docs/appendix/evaluation/)
+기존 연구와의 정량 비교 지표와 판정 지연·비용 측정 결과는 Evaluation 문서에서 확인할 수 있습니다. → [Evaluation](/docs/appendix/evaluation/)
 
 ### 5. 비전문가와 보안팀을 위한 가시성 (Visibility & Evidence)
 
@@ -48,7 +48,7 @@ description: WithHuman 엔진이 달성하려는 목표, 대상, 그리고 다�
 
 - 세션의 요청·의도·도구 호출·결과·원인 연결을 영속 실행 그래프로 기록해, **<span class="blue">"</span>이 호출이 어느 문서의 어느 문단 때문에 나왔는지<span class="blue">"</span>** 추적할 수 있게 합니다. → [Architecture at a Glance](/docs/getting-started/architecture/)
 - 판정마다 호출 정보, 결과, 원인 문단과 근거를 구조화된 기록으로 남겨 비전문가도 맥락을 이해할 수 있습니다.
-- 보안팀은 전용 Viewer로 세션 그래프를 조회하고, 위험 세션 분류와 불신 출처 지정으로 후속 호출을 즉시 통제할 수 있습니다. → [Triage & Evidence](/docs/operations/triage-and-evidence/)
+- 보안팀은 전용 Viewer로 세션 그래프를 조회하고, 위험 세션 분류와 비신뢰 출처 등록으로 후속 호출을 즉시 통제할 수 있습니다. → [Triage & Evidence](/docs/operations/triage-and-evidence/)
 
 ### 6. 런타임 비의존 Add-On (Runtime-Agnostic Add-on)
 
@@ -68,7 +68,7 @@ description: WithHuman 엔진이 달성하려는 목표, 대상, 그리고 다�
 | 대상 | 실행 구성 | 활용 목적 |
 |---|---|---|
 | 개인 개발자 | 로컬 단일 프로세스(`withhuman-local`) 또는 로컬 Docker Compose | 별도 인프라 없이 내 PC에서 에이전트가 어떤 근거로 도구를 호출하는지 관찰하고, 필요 시 직접 차단 정책을 적용 |
-| 기업 및 보안팀 | 중앙 배포(Docker Compose / AWS EKS) | 7종 에이전트 중앙 보호, 기기·사용자 키 관리, 분실·침해 기기 즉시 정지, 세션 트리아지·불신 출처 통제, EDR 연계 미보호 에이전트 탐지 |
+| 기업 및 보안팀 | 중앙 배포(Docker Compose / AWS EKS) | 7종 에이전트 중앙 보호, 기기·사용자 키 관리, 분실·침해 기기 즉시 정지, 세션 트리아지·비신뢰 출처 통제, EDR 연계 미보호 에이전트 탐지 |
 
 ## Non-goals
 
